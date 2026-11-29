@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## 2.0.0-beta.23 — 2026-11-29
 
 - **LecCheck has a website**: https://emanuel4100.github.io/LecCheck2/ shows what
   LecCheck does, and its download button picks the right file for your device. Every
   platform's download is there too, with its size and checksum.
+- **Cloud sync is in a closed beta**, by invitation. Signing in with an account that
+  isn't on the list yet says so, instead of a connection error, and LecCheck keeps
+  working on your device as before.
 
 ## 2.0.0-beta.22 — 2026-11-18
 

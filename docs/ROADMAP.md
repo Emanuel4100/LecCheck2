@@ -108,6 +108,12 @@
   inside the app; Teal, Amber, Indigo and a custom color; a button that finds one class's
   recording now, asks the group when several are recorded, asks before replacing a pasted
   link and lets you pick from the day's recordings; Change group on the course page.
+- **A website, closed beta for cloud sync** (2.0.0-beta.23): a minimal English page on
+  GitHub Pages with a download button for the visitor's platform, every download with its
+  size and SHA-256, and an FAQ; `pages.yml` publishes it with the Flatpak repository, and
+  the release waits for it before writing `update.json`. The server's whitelist for cloud
+  sync (`__directory__`, `/v1/admin`), usage points, and the app saying "Cloud sync is in a
+  closed beta" to an account that isn't invited.
 - **Panopto on every device** (2.0.0-beta.21): the setup and sign-in in an end-to-end
   encrypted vault in the user's Durable Object; other devices pair with a 6-digit code and
   share one Panopto sign-in; looks every 3 hours for the whole account; disconnect here or
@@ -142,15 +148,15 @@ These are built and compile, but have only been exercised in tests so far:
   ([DEVELOPMENT.md](DEVELOPMENT.md) "Testing on Windows"); the first in-app update is
   beta.22 → beta.23.
 
-## Next: 2.0.0-beta.23
+## Next: 2.0.0-beta.24
 
 - **Windows, experimental** (released in beta.22): no reminders, tray or start at login
   yet. Check on the Windows PC that a CI build (build 29 or lower) offers beta.22 and
   updates to it (Testing on Windows, step 8): the first real Windows update. The owner
   reviews its Hebrew (`remindersNotHere`, `updateSetupReady`, `updateFailedSetup`,
   `updateWindowsHint`, and the setup's `CloseLecCheck`), shipped unreviewed in beta.22.
-- **An older LecCheck opening a newer database** (fix in beta.23, before the next schema
-  change; found 2026-11-18):
+- **An older LecCheck opening a newer database** (fix before the next schema change;
+  found 2026-11-18):
   `app_database.dart` (schemaVersion 6) doesn't guard against a database whose version is
   higher than the app's. It can happen: the Windows setup installs an older build over a
   newer one without a word (build 29 went over build 901 in the update test), and so can a
@@ -164,18 +170,11 @@ These are built and compile, but have only been exercised in tests so far:
   `panoptoGroupNone`, the keys after `panoptoAskFindBody` in `app_he.arb`).
 - **More theme colors** (beta.22): Teal, Amber, Indigo, and a Custom color (a hue slider),
   per device. Next: the owner reviews the Hebrew, shipped unreviewed (`presetTeal`, `presetAmber`,
-  `presetIndigo`, `presetCustom`, `customColorTitle`) and, on Linux, regenerates the
-  goldens (`en_light_settings_appearance`, `desktop_settings` and the new
-  `en_light_custom_color`) and looks at them.
+  `presetIndigo`, `presetCustom`, `customColorTitle`). Goldens regenerated for beta.23.
 - Upload a syllabus and build the course from it (ask about the design first).
-- **A website** (built 2026-11-29, DEVELOPMENT.md "Website"): one minimal English page
-  at https://emanuel4100.github.io/LecCheck2/ with a download button for the visitor's
-  platform, features, screenshots (new `en_dark_*` goldens for dark mode), sync and
-  privacy (online sync in a closed beta, invite only), open source, every download with
-  its size and SHA-256, and an FAQ. `pages.yml` publishes it with the Flatpak repository;
-  the release keeps its Flatpak files as an artifact and waits for `pages.yml` before
-  writing `update.json`. It goes live with the next release (beta.22's Flatpak files
-  weren't kept). iPhone isn't offered on it yet.
+- **The website** (beta.23, DEVELOPMENT.md "Website"): iPhone isn't offered on it yet;
+  it says online sync is a closed beta, invite only (turn the server's whitelist on).
+  The owner reviews the Hebrew of `signInNotInvited`, shipped unreviewed in beta.23.
 - The semester-dates warning still says "outside the new dates" when it counts
   every-other-week sessions: new wording in English and Hebrew.
 - Check on a phone that Today is current right after unlocking it in the morning.
@@ -248,6 +247,7 @@ goes once nobody is left on the tarball.
   import asking for what's missing, a clearer Panopto setup guide.
 - Done in 2.0.0-beta.22: LecCheck for Windows (experimental), more theme colors and a
   custom one, Find in Panopto for one class and Change group.
+- Done in 2.0.0-beta.23: the website, and the closed beta for cloud sync.
 
 ## Panopto recordings: after the experimental release
 
