@@ -7,8 +7,8 @@ name: Release
 #   Secrets:   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
 #              ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, UPDATE_SIGNING_KEY,
 #              FLATPAK_GPG_KEY, and the server deploy secrets (deploy-server.yml)
-#   Pages:     source "GitHub Actions"; the github-pages environment lets v* tags
-#              deploy (docs/SETUP.md)
+#   Pages:     source "GitHub Actions"; pages.yml publishes the site from main
+#              (docs/SETUP.md)
 on:
   push:
     tags: ["v*"]
@@ -136,14 +136,20 @@ jobs:
           # Flatpak fetches just the files that changed.
           flatpak build-update-repo --gpg-sign="$GPG_KEY" --gpg-homedir="$GNUPGHOME" \
             --generate-static-deltas --title=LecCheck repo
-      - name: The site
+      - name: The Flatpak files of the site
         run: |
           OWNER="${GITHUB_REPOSITORY_OWNER,,}"
           python3 scripts/flatpak_site.py repo site app/linux/flatpak/leccheck-repo.asc \
             "https://$OWNER.github.io/${GITHUB_REPOSITORY#*/}"
-      - uses: actions/upload-pages-artifact@v5
+      # Kept for pages.yml, which publishes them with the website once the release
+      # is out (and keeps them another 90 days each time). A dry run's are
+      # flatpak-site-main: never published.
+      - uses: actions/upload-artifact@v7
         with:
+          name: flatpak-site-${{ github.ref_name }}
           path: site
+          retention-days: 90
+          include-hidden-files: true
 
   # The Windows setup (Inno Setup): Flutter builds Windows only on Windows.
   windows:
@@ -212,11 +218,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # create the GitHub Release
-      pages: write # publish the Flatpak repository
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+      actions: write # start pages.yml and follow it
     steps:
       - uses: actions/checkout@v7
       # The release's files only (not the Flatpak job's bundle or the Pages site).
@@ -267,6 +269,7 @@ jobs:
           ${BETA}
           ${CHANGES}
           ## Downloads
+          The website has a button for your device: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/
           - **Android**: \`LecCheck-$V-android-arm64.apk\` for most phones, or the universal \`LecCheck-$V-android.apk\`.
             Tip: add this repo to [Obtainium](https://obtainium.imranr.dev) for automatic updates.${OBTAINIUM}
           - **iPhone**: in AltStore or SideStore, add this source:
@@ -288,11 +291,34 @@ jobs:
           body_path: notes.md
           files: out/*
       # The Flatpak repository goes live before update.json announces the
-      # release (the Flatpak updates itself from it).
-      - name: Publish the Flatpak repository (GitHub Pages)
-        id: pages
+      # release (the Flatpak updates itself from it). pages.yml publishes it with
+      # the website: any of its runs that starts after the release exists
+      # publishes this one's (a newer queued run may replace ours; that's fine).
+      - name: Publish the website and the Flatpak repository (GitHub Pages)
         if: startsWith(github.ref, 'refs/tags/')
-        uses: actions/deploy-pages@v5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
+          count() {
+            gh run list --repo "$GITHUB_REPOSITORY" --workflow pages.yml --limit 30 \
+              --json createdAt,conclusion \
+              --jq "[.[] | select(.createdAt >= \"$START\" and .conclusion == \"$1\")] | length"
+          }
+          for _ in $(seq 1 90); do
+            sleep 20
+            if [ "$(count success)" -gt 0 ]; then
+              echo "The site is published"
+              exit 0
+            fi
+            if [ "$(count failure)" -gt 0 ]; then
+              echo "::error::The Website workflow (pages.yml) failed: apps aren't told about this release until it's published"
+              exit 1
+            fi
+          done
+          echo "::error::The Website workflow (pages.yml) didn't publish within 30 minutes"
+          exit 1
       # GitHub's "latest" release links skip pre-releases, so AltStore / SideStore
       # read the source from the altstore branch, which always has the newest one.
       # update.json there tells the Android, Linux and Windows apps about new releases

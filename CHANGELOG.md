@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **LecCheck has a website**: https://emanuel4100.github.io/LecCheck2/ shows what
+  LecCheck does, and its download button picks the right file for your device. Every
+  platform's download is there too, with its size and checksum.
+
 ## 2.0.0-beta.22 — 2026-11-18
 
 - **LecCheck for Windows is released.** The Windows build is out and ready on GitHub:

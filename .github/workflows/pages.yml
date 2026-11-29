@@ -1,0 +1,96 @@
+name: Website
+
+# Publishes the GitHub Pages site: the website (website/, scripts/build_site.py) with
+# the Flatpak repository of the newest release, which installed Flatpaks update from.
+# The only workflow that deploys Pages. It runs when the website changes on main, when
+# a release asks for it (release.yml waits for it before writing update.json), by hand,
+# and monthly: each run keeps the release's Flatpak files another 90 days.
+on:
+  push:
+    branches: [main]
+    paths:
+      - website/**
+      - scripts/build_site.py
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 1 * *"
+
+permissions:
+  contents: read
+
+# One at a time, never cancelling a deploy. A newer queued run may replace an older
+# queued one: every run publishes the newest state, so nothing is lost.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # the release's Flatpak files
+    outputs:
+      publish: ${{ steps.flatpak.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The newest release's Flatpak files
+        id: flatpak
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 1 \
+            --json tagName --jq '.[0].tagName')"
+          if [ -z "$TAG" ]; then
+            echo "::error::No release yet: the site needs a release's Flatpak repository"
+            exit 1
+          fi
+          # A release from before this workflow didn't keep its Flatpak files: the live
+          # site stays as it is until the next release.
+          git fetch --depth 1 origin tag "$TAG"
+          if ! git cat-file -e "$TAG:.github/workflows/pages.yml" 2>/dev/null; then
+            echo "::notice::$TAG came out before the website: it goes live with the next release"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          NAME="flatpak-site-$TAG"
+          # The newest copy (the release's own, or the last run of this workflow).
+          RUN="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$NAME&per_page=100" \
+            --jq '[.artifacts[] | select(.expired | not)] | sort_by(.created_at) | last | .workflow_run.id // empty')"
+          if [ -z "$RUN" ]; then
+            echo "::error::The Flatpak files of $TAG are gone (they're kept 90 days after each run of this workflow). Publish a release to bring the site back."
+            exit 1
+          fi
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name "$NAME" --dir "$RUNNER_TEMP/flatpak"
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          echo "Publishing $TAG's Flatpak repository (from run $RUN)"
+      - if: steps.flatpak.outputs.publish == 'true'
+        run: python3 scripts/build_site.py "$RUNNER_TEMP/site" --flatpak "$RUNNER_TEMP/flatpak"
+      # The same files again, so they outlive the release's copy.
+      - if: steps.flatpak.outputs.publish == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ runner.temp }}/flatpak
+          retention-days: 90
+          include-hidden-files: true
+      - if: steps.flatpak.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

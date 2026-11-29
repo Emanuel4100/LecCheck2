@@ -168,6 +168,14 @@ These are built and compile, but have only been exercised in tests so far:
   goldens (`en_light_settings_appearance`, `desktop_settings` and the new
   `en_light_custom_color`) and looks at them.
 - Upload a syllabus and build the course from it (ask about the design first).
+- **A website** (built 2026-11-29, DEVELOPMENT.md "Website"): one minimal English page
+  at https://emanuel4100.github.io/LecCheck2/ with a download button for the visitor's
+  platform, features, screenshots (new `en_dark_*` goldens for dark mode), sync and
+  privacy (online sync in a closed beta, invite only), open source, every download with
+  its size and SHA-256, and an FAQ. `pages.yml` publishes it with the Flatpak repository;
+  the release keeps its Flatpak files as an artifact and waits for `pages.yml` before
+  writing `update.json`. It goes live with the next release (beta.22's Flatpak files
+  weren't kept). iPhone isn't offered on it yet.
 - The semester-dates warning still says "outside the new dates" when it counts
   every-other-week sessions: new wording in English and Hebrew.
 - Check on a phone that Today is current right after unlocking it in the morning.
@@ -190,7 +198,8 @@ password manager and the FLATPAK_GPG_KEY secret; GitHub Pages serves the reposit
 
 **Flatpak, replacing the tarball**
 - From LecCheck's own GPG-signed repository on **GitHub Pages**, with a `.flatpakref`
-  (adds the remote, runtime from Flathub) and an install page (`scripts/flatpak_site.py`).
+  (adds the remote, runtime from Flathub) (`scripts/flatpak_site.py`); since 2.0.0-beta.23
+  the website's Download section is its install page.
   One `stable` branch while in beta; each release publishes a fresh repository.
 - Runtime **org.freedesktop.Platform 26.08** (smaller than GNOME's, supported to about
   Aug 2028). The bundle needs only GTK 3 and libsecret: `desktop_webview_window`

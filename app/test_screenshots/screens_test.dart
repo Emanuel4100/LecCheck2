@@ -626,6 +626,37 @@ void main() {
     await _shot(tester, 'he_dark_meeting_sheet');
   });
 
+  // The website's dark-mode pictures (scripts/build_site.py), beside the
+  // light ones above.
+  testWidgets('English · dark', (tester) async {
+    final c = await _pumpApp(tester, locale: 'en', mode: ThemeMode.dark);
+    await _shot(tester, 'en_dark_today');
+    await _go(tester, c, '/week');
+    await _shot(tester, 'en_dark_week');
+    await _go(tester, c, '/courses');
+    await _shot(tester, 'en_dark_courses');
+    await _go(tester, c, '/stats');
+    await _shot(tester, 'en_dark_stats');
+  });
+
+  testWidgets(
+    'Desktop · English · dark',
+    (tester) async {
+      final c = await _pumpApp(
+        tester,
+        locale: 'en',
+        mode: ThemeMode.dark,
+        size: const Size(1440, 900),
+        pixelRatio: 1,
+      );
+      await _go(tester, c, '/week');
+      await tester.tap(find.text('Data Structures').first);
+      await _settle(tester);
+      await _shot(tester, 'desktop_dark_week');
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.linux),
+  );
+
   testWidgets('Desktop · English · light', (tester) async {
     final c = await _pumpApp(
       tester,

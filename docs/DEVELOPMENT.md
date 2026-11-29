@@ -38,10 +38,11 @@ app/                      Flutter app
   third_party/            a stand-in for desktop_webview_window (no WebKitGTK)
 server/                   Cloudflare Worker sync server (TypeScript) — see server/README.md
 design/                   icon and logo sources — see design/README.md
+website/                  the website on GitHub Pages (see "Website" below)
 scripts/                  release helpers: update_manifest.py, flatpak_site.py,
-                          metainfo_releases.py, altstore_source.py, windows_build.ps1,
-                          windows_smoke_test.ps1, check_windows_runner.sh
-.github/workflows/        ci.yml, release.yml, deploy-server.yml
+                          build_site.py, metainfo_releases.py, altstore_source.py,
+                          windows_build.ps1, windows_smoke_test.ps1, check_windows_runner.sh
+.github/workflows/        ci.yml, release.yml, pages.yml, deploy-server.yml
 ```
 
 ## Everyday commands (from `app/`)
@@ -205,10 +206,11 @@ exec dbus-run-session -- bash -c '
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `ci.yml` | push to main, PRs | analyze + test the app, typecheck + test the server, check generated Drift code, build Linux, build the Windows setup and smoke-test it (artifact `windows-setup`) |
+| `ci.yml` | push to main, PRs | analyze + test the app, typecheck + test the server, check generated Drift code, build Linux, build the Windows setup and smoke-test it (artifact `windows-setup`), test and build the website |
 | `deploy-server.yml` | push to main touching `server/`, manual, and every release | test, deploy, smoke-test, roll back on failure (see below) |
 | `server-health.yml` | every 6 hours, manual | deep health check of the live server; a failure emails you |
-| `release.yml` | tag `v*` | signed Android APKs, unsigned iOS IPA, the Windows setup, AltStore source → GitHub Release, after the server for that commit is live; the Linux Flatpak into its GPG-signed repository on GitHub Pages; then `altstore-source.json` and `update.json` (the apps' update check) on the `altstore` branch |
+| `release.yml` | tag `v*` | signed Android APKs, unsigned iOS IPA, the Windows setup, AltStore source → GitHub Release, after the server for that commit is live; the Linux Flatpak's GPG-signed repository (artifact `flatpak-site-<tag>`), which `pages.yml` puts on GitHub Pages; then `altstore-source.json` and `update.json` (the apps' update check) on the `altstore` branch |
+| `pages.yml` | push to main touching `website/`, every release, manual, monthly | the website with the newest release's Flatpak repository → GitHub Pages (see "Website") |
 
 To release: bump `version:` in `app/pubspec.yaml`, then `git tag vX.Y.Z && git push --tags`.
 Required secrets and variables are listed in [SETUP.md](SETUP.md).
@@ -238,7 +240,7 @@ Required secrets and variables are listed in [SETUP.md](SETUP.md).
    sizes matching the release's assets, and `flatpakref`; `altstore-source.json` has the
    new build; `flatpak remote-info leccheck com.leccheck.app` shows the new version;
    the release has `LecCheck-<version>-windows-setup.exe`, and `update.json`'s `windows`
-   sha256 matches it.
+   sha256 matches it; the website shows the new version under its download button.
 
 **Trying the Flatpak on your own Linux PC**: the manifest is
 `app/linux/flatpak/com.leccheck.app.yml`. It packages the release bundle, so build that
@@ -258,6 +260,35 @@ flatpak run com.leccheck.app//test
 
 A build with the *previous* build number still sees the real release in the update window.
 Its data is in `~/.var/app/com.leccheck.app` like the real Flatpak's.
+
+## Website
+
+https://emanuel4100.github.io/LecCheck2/ is one plain page: `website/index.html`,
+`style.css` and `main.js`, with no framework or build tools. Its download buttons read
+`update.json` on the `altstore` branch (the apps' update check), so a release updates them
+with nothing to rebuild: `stable` once there is one, otherwise `beta`. The big button
+picks the visitor's platform; iPhone and Mac visitors are told it isn't there yet. The
+screenshots are app goldens (`en_light_*`, `en_dark_*`, `desktop_week`,
+`desktop_dark_week`), which `scripts/build_site.py` copies in.
+
+Preview it:
+
+```bash
+python3 scripts/build_site.py /tmp/leccheck-site && python3 -m http.server -d /tmp/leccheck-site
+node --test website/main.test.js     # platform detection, sizes, dates
+```
+
+**Publishing.** GitHub Pages holds one site per repository, and this one also serves the
+Flatpak repository that installed Flatpaks update from (`repo/`, `leccheck.flatpakref`,
+`screenshots/` for the metainfo). Only `pages.yml` deploys it: it takes the newest
+release's Flatpak files (the artifact `flatpak-site-<tag>`) and the website from main,
+and `build_site.py` refuses to replace a Flatpak file with a website one. It runs when
+`website/` changes on main, when a release starts it (the release waits for it before
+writing `update.json`, so the Flatpak repository is live first), by hand, and monthly.
+Each run uploads the Flatpak files again, because artifacts last 90 days: if the site
+isn't published for 90 days (the monthly run stopped, say), `pages.yml` fails and asks
+for a release. A release from before the website (2.0.0-beta.22 and older) never kept its
+Flatpak files: then `pages.yml` leaves the live site as it is, with a notice.
 
 ## Windows
 

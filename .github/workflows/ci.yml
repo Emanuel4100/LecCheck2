@@ -109,3 +109,15 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  website:
+    name: Website (test + build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node --test website/main.test.js
+      # Every file the page needs is there (the screenshots are app goldens).
+      - run: python3 scripts/build_site.py "$RUNNER_TEMP/site"

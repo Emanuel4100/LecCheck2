@@ -153,29 +153,24 @@ rm -rf "$GNUPGHOME"
 **Back it up.** Flatpak checks every update against this key: a new one means everyone
 installs LecCheck again.
 
-Then turn on GitHub Pages for the repository with **GitHub Actions** as the source, and
-let release tags publish to it (the `github-pages` environment allows only the default
-branch at first):
+Then turn on GitHub Pages for the repository with **GitHub Actions** as the source. The
+Website workflow (`pages.yml`) publishes the site, with the Flatpak repository, from the
+default branch, which the `github-pages` environment allows from the start:
 
 ```bash
 gh api -X POST repos/OWNER/REPO/pages -f build_type=workflow
-gh api -X PUT repos/OWNER/REPO/environments/github-pages \
-  -F deployment_branch_policy[protected_branches]=false \
-  -F deployment_branch_policy[custom_branch_policies]=true
-gh api -X POST repos/OWNER/REPO/environments/github-pages/deployment-branch-policies \
-  -f name='v*' -f type=tag
-gh api -X POST repos/OWNER/REPO/environments/github-pages/deployment-branch-policies \
-  -f name=main -f type=branch
 ```
+
+The site goes live with the first release (it needs that release's Flatpak repository).
 
 ## 5. Releasing
 
 1. Bump `version:` in `app/pubspec.yaml` (e.g. `2.0.1+11`).
 2. `git tag v2.0.1 && git push --tags`.
 
-The **Release** workflow builds a signed Android APK, an unsigned iPhone IPA
-and the Linux Flatpak, publishes them with an AltStore/SideStore source, and puts the
-Flatpak in its repository on GitHub Pages.
+The **Release** workflow builds a signed Android APK, an unsigned iPhone IPA, the Windows
+setup and the Linux Flatpak, publishes them with an AltStore/SideStore source, and has the
+Website workflow put the Flatpak in its repository on GitHub Pages, beside the website.
 
 ## 6. Installing
 
