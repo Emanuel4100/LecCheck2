@@ -85,8 +85,14 @@ class _ScriptedLinker extends RecordingLinker {
   LinkerReport fixedReport = const LinkerReport();
   List<FoundEntry> fixedFound = const [];
 
+  List<String> fixedSubfolders = const [];
+
   @override
   LinkerReport get report => fixedReport;
+
+  @override
+  Future<List<String>> subfolders(List<PanoptoFolderRef> folders) async =>
+      fixedSubfolders;
 
   @override
   List<FoundEntry> get found => fixedFound;
@@ -418,5 +424,36 @@ void main() {
     await container.read(panoptoProvider.notifier).reload();
     await _settle(tester);
     expect(find.textContaining('Nothing new · '), findsOneWidget);
+  });
+
+  testWidgets('the course page says which sub-folders it reads', (
+    tester,
+  ) async {
+    final (container, repo, linker) = await _start(tester);
+    linker.fixedSubfolders = const [
+      'Lectures',
+      'Recitations',
+      'Lectures › Week 1',
+    ];
+    await tester.runAsync(
+      () => repo.setPanoptoFolders('c1', const [
+        PanoptoFolderRef(
+          id: '11111111-2222-4333-8444-555555555555',
+          name: '2026-27 -> 67504_1-אלגוריתמים',
+        ),
+      ]),
+    );
+    container.read(routerProvider).go('/courses/c1');
+    await _settle(tester);
+    await tester.scrollUntilVisible(
+      find.textContaining('Also reads'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.textContaining('Also reads: Lectures, Recitations'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Week 1'), findsNothing);
   });
 }

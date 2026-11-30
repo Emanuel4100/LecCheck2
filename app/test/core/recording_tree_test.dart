@@ -220,6 +220,14 @@ void main() {
       ]),
       containsAll(['Lectures', 'Recitations', 'Lectures › Week 6']),
     );
+    final text = lookReportText(report.courses);
+    expect(text, contains('Read: whole lists, '));
+    expect(text, contains('  Recitations › Week 1: 1 recording (whole list)'));
+    expect(
+      text,
+      contains('practice from folder "Recitations", group 2 from name'),
+    );
+    expect(text, contains('in Recitations › Week 3'));
   });
 
   test('links found are listed for 7 days, once per class', () async {

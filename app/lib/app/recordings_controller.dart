@@ -168,6 +168,22 @@ final panoptoFoldersProvider =
       retry: (_, _) => null,
     );
 
+/// The folders right inside a course's Panopto folders that this device
+/// reads too, from what it remembers; read again after each look.
+final panoptoSubfoldersProvider = FutureProvider.family<List<String>, String>((
+  ref,
+  courseId,
+) async {
+  ref.watch(panoptoProvider.select((v) => v.report.at));
+  final folders = ref.watch(panoptoFoldersProvider).value?[courseId];
+  if (folders == null || folders.isEmpty) return const [];
+  final paths = await ref.read(recordingLinkerProvider).subfolders(folders);
+  return [
+    for (final p in paths)
+      if (!p.contains(' › ')) p,
+  ];
+}, retry: (_, _) => null);
+
 /// The Panopto group chosen per meeting id.
 final panoptoGroupsProvider = StreamProvider<Map<String, String>>(
   (ref) => ref.watch(repositoryProvider).watchPanoptoGroups(),

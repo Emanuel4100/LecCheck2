@@ -153,6 +153,7 @@ class _CourseCard extends ConsumerWidget {
             child: Text(
               [
                 for (final f in look.folders) 'Folder: ${f.name}',
+                ...courseReadLines(look),
                 if (look.error != null) 'Error: ${look.error}',
                 if (look.skipped == null)
                   'Start times read as '

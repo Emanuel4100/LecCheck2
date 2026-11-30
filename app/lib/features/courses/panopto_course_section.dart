@@ -37,6 +37,8 @@ class PanoptoCourseSection extends ConsumerWidget {
     final view = ref.watch(panoptoProvider);
     final folders = ref.watch(panoptoFoldersProvider).value?[course.id];
     final groups = ref.watch(panoptoGroupsProvider).value ?? const {};
+    final subfolders =
+        ref.watch(panoptoSubfoldersProvider(course.id)).value ?? const [];
     final connected = view.status == PanoptoStatus.connected;
     if (!connected && (folders == null || folders.isEmpty)) {
       return const SizedBox.shrink();
@@ -56,7 +58,16 @@ class PanoptoCourseSection extends ConsumerWidget {
           subtitle: Text(switch (folders) {
             null => l.panoptoFolderAuto,
             [] => l.panoptoFolderNone,
-            _ => folders.map((f) => f.name).join('\n'),
+            _ => [
+              ...folders.map((f) => f.name),
+              if (subfolders.isNotEmpty)
+                l.panoptoAlsoReads(
+                  [
+                    ...subfolders.take(4),
+                    if (subfolders.length > 4) '…',
+                  ].join(', '),
+                ),
+            ].join('\n'),
           }),
           trailing: connected
               ? TextButton(

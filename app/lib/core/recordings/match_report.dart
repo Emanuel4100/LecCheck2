@@ -160,13 +160,20 @@ String sessionLabel(Occurrence s) =>
     '${_day(s.date)} ${_hm(s.startMin)} ${s.type.key}'
     '${s.location.isEmpty ? '' : ' @ ${s.location}'}';
 
-/// "Tue 2026-11-10 10:00 110 min "80430 2026-11-10 שעור א" (קפלן, שעור א)".
+/// "Tue 2026-11-10 10:00 110 min "80430 2026-11-10 שעור א" (קפלן, lecture
+/// group א)", with its folder below the course's and where its type and
+/// group came from when not its description.
 String recordingLabel(RecordingDetail d) {
   final r = d.recording;
+  String from(Clue? clue) =>
+      clue == null || clue.source == ClueSource.description
+      ? ''
+      : ' from $clue';
   final extra = [
     ?r.room,
-    if (r.type != null || r.group != null)
-      [?r.type?.key, if (r.group != null) 'group ${r.group}'].join(' '),
+    if (r.type != null) '${r.type!.key}${from(r.typeFrom)}',
+    if (r.group != null) 'group ${r.group}${from(r.groupFrom)}',
+    if (r.folders.isNotEmpty) 'in ${r.folders.join(' › ')}',
   ];
   return '${_day(d.start.date)} ${_hm(d.start.minute)} '
       '${(r.durationSec / 60).round()} min "${r.name}"'
@@ -190,6 +197,24 @@ String recordingReason(RecordingDetail d) {
   };
 }
 
+String folderReadText(FolderRead r) => switch (r) {
+  FolderRead.whole => 'whole list',
+  FolderRead.newOnly => 'only what\'s new',
+  FolderRead.remembered => 'remembered, not asked',
+  FolderRead.failed => 'not read',
+};
+
+/// How a course's look read Panopto: "Read: only what's new, 4 requests",
+/// then a line per folder.
+List<String> courseReadLines(CourseLook c) => [
+  if (c.read != null)
+    'Read: ${c.read}, ${c.requests} request${c.requests == 1 ? '' : 's'}'
+        '${c.capped ? '; more folders than LecCheck reads, the rest skipped' : ''}',
+  for (final f in c.folderLooks)
+    '  ${f.path}: ${f.recordings} recording${f.recordings == 1 ? '' : 's'} '
+        '(${folderReadText(f.read)}${f.problem == null ? '' : ': ${f.problem}'})',
+];
+
 /// The whole look as text, to copy into a bug report or a chat.
 String lookReportText(List<CourseLook> courses, {DateTime? at}) {
   final out = StringBuffer('Panopto matching details');
@@ -206,6 +231,7 @@ String lookReportText(List<CourseLook> courses, {DateTime? at}) {
     for (final f in c.folders) {
       out.writeln('Folder: ${f.name}');
     }
+    courseReadLines(c).forEach(out.writeln);
     if (c.error != null) out.writeln('Error: ${c.error}');
     final d = c.details;
     out.writeln(
