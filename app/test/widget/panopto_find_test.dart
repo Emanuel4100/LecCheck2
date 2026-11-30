@@ -263,11 +263,33 @@ void main() {
     await tester.runAsync(() => repo.setRecordingUrl(session, rec.viewerUrl));
     await _settle(tester);
     await _tapFind(tester);
+    // In the sheet itself, not a snack bar behind it.
     expect(
-      find.text("Your link is this class's recording in Panopto"),
+      find.descendant(
+        of: find.byKey(const ValueKey('find-note')),
+        matching: find.text("Your link is this class's recording in Panopto"),
+      ),
       findsOneWidget,
     );
+    expect(find.byType(SnackBar), findsNothing);
     expect(container.read(sessionProvider(session.id))!.recordingAuto, false);
+  });
+
+  testWidgets('an automatic look that finds it too soon shows nothing', (
+    tester,
+  ) async {
+    final (container, _, _) = await _start(tester);
+    final busy = <bool>[];
+    container.listen(
+      panoptoProvider.select((v) => v.busy),
+      (_, b) => busy.add(b),
+    );
+    // The scripted linker doesn't look (too soon), like most focus changes.
+    await tester.runAsync(
+      () => container.read(panoptoProvider.notifier).lookIfDue(),
+    );
+    await _settle(tester);
+    expect(busy, isNot(contains(true)));
   });
 
   testWidgets('several groups: asks, saves the group, fills the link', (

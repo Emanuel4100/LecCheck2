@@ -305,9 +305,14 @@ class RecordingLinker {
   /// "Found recently" shows the links found in this time.
   static const foundFor = Duration(days: 7);
 
+  /// After the account said another device looked, automatic looks don't
+  /// ask again for this long.
+  static const askAgain = Duration(minutes: 30);
+
   static const _reportKey = 'panopto.report';
   static const _startedKey = 'panopto.started';
   static const _foundKey = 'panopto.found';
+  static const _deniedKey = 'panopto.denied';
 
   /// The links found in the last [foundFor], newest first.
   List<FoundEntry> get found {
@@ -370,6 +375,7 @@ class RecordingLinker {
     await prefs.remove(_reportKey);
     await prefs.remove(_startedKey);
     await prefs.remove(_foundKey);
+    await prefs.remove(_deniedKey);
     await _cache.clear();
   }
 
@@ -412,6 +418,17 @@ class RecordingLinker {
     final now = _clock();
     SharedLook? shared;
     if (!afterClass) {
+      bool within(String key, Duration d) {
+        final at = prefs.getInt(key);
+        return at != null && now.millisecondsSinceEpoch - at < d.inMilliseconds;
+      }
+
+      // Too soon by what this device knows: no request at all (a desktop
+      // "comes back" every time its window gets the focus).
+      if (!force &&
+          (within(_startedKey, interval) || within(_deniedKey, askAgain))) {
+        return null;
+      }
       // With the account's vault, the 3 hours count for every device.
       try {
         shared = await connection.claimLook(force: force);
@@ -419,12 +436,8 @@ class RecordingLinker {
         // No answer: this device's own time decides, and the look shows why.
         DevLog.add('Panopto: the account\'s look not claimed ($e)');
       }
-      if (shared != null && !shared.ok) return null;
-      final started = prefs.getInt(_startedKey);
-      if (shared == null &&
-          !force &&
-          started != null &&
-          now.millisecondsSinceEpoch - started < interval.inMilliseconds) {
+      if (shared != null && !shared.ok) {
+        await prefs.setInt(_deniedKey, now.millisecondsSinceEpoch);
         return null;
       }
       // Before looking, so a second trigger meanwhile doesn't look again.

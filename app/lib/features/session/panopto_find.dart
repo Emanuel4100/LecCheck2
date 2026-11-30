@@ -19,33 +19,32 @@ import '../settings/panopto_section.dart';
 /// the user's and saves it for the meeting. A link the user pasted is only
 /// replaced when they say so. Nothing fits: says why, and offers the day's
 /// recordings to pick from.
-Future<void> findInPanopto(
+///
+/// Returns what to tell the user in the sheet (null: nothing). Not a
+/// snack bar: that would show behind the sheet or dialog.
+Future<String?> findInPanopto(
   BuildContext context,
   WidgetRef ref,
   Occurrence session,
 ) => _find(context, ref, session, asked: false);
 
-Future<void> _find(
+Future<String?> _find(
   BuildContext context,
   WidgetRef ref,
   Occurrence session, {
   required bool asked,
 }) async {
   final l = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
   final controller = ref.read(panoptoProvider.notifier);
   final repo = ref.read(repositoryProvider);
-  void say(String text) =>
-      messenger.showSnackBar(SnackBar(content: Text(text)));
 
   final SessionCheck check;
   try {
     check = await controller.checkSession(session);
   } on PanoptoException catch (e) {
-    say(panoptoErrorText(e.code, l));
-    return;
+    return panoptoErrorText(e.code, l);
   }
-  if (!context.mounted) return;
+  if (!context.mounted) return null;
 
   final own = session.recordingUrl?.trim() ?? '';
   final pasted = own.isNotEmpty && !session.recordingAuto;
@@ -53,8 +52,7 @@ Future<void> _find(
     if (pasted) {
       // recordingIdOf gives the id in lower case.
       if (RecordingMatcher.recordingIdOf(own) == found.id.toLowerCase()) {
-        say(l.panoptoLinkMatches);
-        return;
+        return l.panoptoLinkMatches;
       }
       final replace = await showDialog<bool>(
         context: context,
@@ -73,11 +71,10 @@ Future<void> _find(
           ],
         ),
       );
-      if (replace != true) return;
+      if (replace != true) return null;
     }
     await repo.useFoundRecording(session, found.viewerUrl);
-    say(l.panoptoFoundHere);
-    return;
+    return l.panoptoFoundHere;
   }
 
   if (check.question case final question? when !asked) {
@@ -102,14 +99,14 @@ Future<void> _find(
         ],
       ),
     );
-    if (group == null || !context.mounted) return;
+    if (group == null || !context.mounted) return null;
     // Saved for the meeting; its other sessions are found again too.
     await controller.answer(
       courseId: session.courseId,
       meetingId: session.meetingId,
       group: group,
     );
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
     final fresh = ref.read(sessionProvider(session.id)) ?? session;
     return _find(context, ref, fresh, asked: true);
   }
@@ -143,7 +140,7 @@ Future<void> _find(
       ],
     ),
   );
-  if (pick != true || !context.mounted) return;
+  if (pick != true || !context.mounted) return null;
   final chosen = await showAppSheet<PanoptoRecording>(
     context: context,
     scrollControlled: true,
@@ -152,6 +149,7 @@ Future<void> _find(
   );
   // Picked by hand: the user's own link, which looks never move.
   if (chosen != null) await repo.setRecordingUrl(session, chosen.viewerUrl);
+  return null;
 }
 
 /// The course's recordings on the session's day.

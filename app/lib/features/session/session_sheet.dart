@@ -76,6 +76,9 @@ class SessionSheet extends ConsumerStatefulWidget {
 class _SessionSheetState extends ConsumerState<SessionSheet> {
   final _notes = TextEditingController();
   final _recording = TextEditingController();
+
+  /// What the last Find in Panopto said.
+  String? _findNote;
   final _notesFocus = FocusNode();
   final _recordingFocus = FocusNode();
   Timer? _notesTimer;
@@ -235,7 +238,11 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
             tooltip: l.panoptoFindHere,
             onPressed: panopto.busy
                 ? null
-                : () => findInPanopto(context, ref, session),
+                : () async {
+                    setState(() => _findNote = null);
+                    final note = await findInPanopto(context, ref, session);
+                    if (mounted) setState(() => _findNote = note);
+                  },
             icon: panopto.busy
                 ? const SizedBox.square(
                     dimension: 18,
@@ -425,12 +432,38 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
                 ),
                 onTapOutside: (_) => _recordingFocus.unfocus(),
                 onChanged: (text) {
+                  if (_findNote != null) setState(() => _findNote = null);
                   _recordingTimer?.cancel();
                   _recordingTimer = Timer(
                     const Duration(milliseconds: 600),
                     () => repo.setRecordingUrl(session, text),
                   );
                 },
+              ),
+            // What Find in Panopto found, in the sheet itself.
+            if (_findNote case final note?)
+              Padding(
+                key: const ValueKey('find-note'),
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      LecIcons.info,
+                      size: 18,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        note,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             if (links.isNotEmpty) ...[
               const SizedBox(height: 20),

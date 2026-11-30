@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -328,24 +330,49 @@ class PanoptoController extends Notifier<PanoptoView> {
   /// new, without holding back the next automatic look. False when another
   /// look was running (try again later).
   Future<bool> lookAfterClass(String courseId) async {
-    if (state.busy) return false;
+    if (_running != null || state.busy) return false;
     await _look(force: false, courseId: courseId, afterClass: true);
     return true;
   }
 
+  /// The look running now, if any.
+  Future<void>? _running;
+
+  /// A look. One asked for (a button) shows as busy right away and waits
+  /// for an automatic one that's running. An automatic one shows only once
+  /// it really looks: most of the time it finds it's too soon, and nothing
+  /// on the screen should flicker for that.
   Future<void> _look({
     required bool force,
     String? courseId,
     bool afterClass = false,
   }) async {
-    if (state.busy) return;
-    state = state.copyWith(busy: true);
+    while (_running != null) {
+      if (!force) return;
+      await _running;
+    }
+    // Find in Panopto or Change group is reading Panopto.
+    if (state.busy && !force) return;
+    final done = Completer<void>();
+    _running = done.future;
+    var shown = false;
+    void show() {
+      if (shown) return;
+      shown = true;
+      state = state.copyWith(busy: true);
+    }
+
+    if (force) show();
+    LinkerReport? report;
     try {
-      final report = await _linker.run(
+      report = await _linker.run(
         force: force,
         courseId: courseId,
         afterClass: afterClass,
-        onProgress: (p) => state = state.copyWith(progress: () => p),
+        onProgress: (p) {
+          show();
+          state = state.copyWith(progress: () => p);
+        },
       );
       if (report != null) {
         final fresh = {for (final c in report.courses) c.courseId};
@@ -360,9 +387,12 @@ class PanoptoController extends Notifier<PanoptoView> {
     } on Object catch (e) {
       debugPrint('Panopto look failed: $e');
     } finally {
-      state = state.copyWith(busy: false, progress: () => null);
-      await reload();
+      if (shown) state = state.copyWith(busy: false, progress: () => null);
+      _running = null;
+      done.complete();
     }
+    // Only after a look: reading the connection asks the server.
+    if (report != null || shown) await reload();
   }
 
   /// The user picked [group]'s recordings for [meetingId]: links found for

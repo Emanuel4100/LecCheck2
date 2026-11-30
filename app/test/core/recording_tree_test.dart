@@ -403,6 +403,43 @@ void main() {
     expect(report.courses.single.capped, isTrue);
   });
 
+  test('too soon: an automatic look asks the account nothing', () async {
+    final counting = _CountingConnection(
+      lock: MemoryLock(),
+      client: panopto.client,
+      browser: panopto.browser,
+      clock: () => now,
+      redirectUrl: 'https://sync.example/v1/panopto/done',
+      networkRetry: Duration.zero,
+    );
+    await counting.connect(FakePanopto.setup);
+    linker = RecordingLinker(
+      repo: repo,
+      connection: counting,
+      prefs: prefs,
+      cache: cache,
+      clock: () => now,
+    );
+    week(1);
+    expect(await linker.run(courseId: algorithms.id), isNotNull);
+    expect(counting.claims, 1);
+    // Within 3 hours of this device's look (a window getting the focus).
+    now = now.add(const Duration(hours: 1));
+    expect(await linker.run(courseId: algorithms.id), isNull);
+    expect(counting.claims, 1);
+    // Later, another device has looked: asked once, then not for 30 min.
+    now = now.add(const Duration(hours: 3));
+    counting.open = false;
+    expect(await linker.run(courseId: algorithms.id), isNull);
+    now = now.add(const Duration(minutes: 10));
+    expect(await linker.run(courseId: algorithms.id), isNull);
+    expect(counting.claims, 2);
+    now = now.add(const Duration(minutes: 25));
+    counting.open = true;
+    expect(await linker.run(courseId: algorithms.id), isNotNull);
+    expect(counting.claims, 3);
+  });
+
   test('a look after class neither waits for nor delays the others', () async {
     week(1);
     expect(await linker.run(courseId: algorithms.id), isNotNull);
@@ -435,4 +472,26 @@ void main() {
       isTrue,
     );
   });
+}
+
+/// A connection with an account vault whose looks are counted: [open] says
+/// whether the account lets this device look now.
+class _CountingConnection extends PanoptoConnection {
+  _CountingConnection({
+    required super.lock,
+    super.client,
+    super.browser,
+    super.clock,
+    super.redirectUrl,
+    super.networkRetry,
+  });
+
+  var claims = 0;
+  var open = true;
+
+  @override
+  Future<SharedLook?> claimLook({required bool force}) async {
+    claims++;
+    return SharedLook(open || force ? 1 : null, null);
+  }
 }
