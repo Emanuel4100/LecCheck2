@@ -929,7 +929,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get presetTeal => 'טורקיז';
 
   @override
-  String get presetAmber => 'ענבר';
+  String get presetAmber => 'אַמְבָּר';
 
   @override
   String get presetIndigo => 'אינדיגו';
@@ -1694,7 +1694,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateWindowsHint =>
-      'העותק הזה של LecCheck לא הותקן בתוכנית ההתקנה שלה, ולכן הוא לא יכול להתעדכן בעצמו: אפשר להוריד את ההתקנה מדף הגרסה.';
+      'העותק הזה של LecCheck לא הותקן בתוכנית ההתקנה שלה, ולכן הוא לא יכול להתעדכן בעצמו: אפשר להוריד את ההתקנה מהאתר.';
 
   @override
   String get updateCopyCommand => 'העתקת הפקודה';
@@ -2389,7 +2389,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String panoptoProgressMatching(String course) {
-    return '$course · מתאימה הקלטות לשיעורים';
+    return '$course · מתאם הקלטות לשיעורים';
   }
 
   @override
@@ -2418,15 +2418,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא נמצאו קישורים ב־7 הימים האחרונים.';
 
   @override
-  String get panoptoAfterClass => 'חיפוש אחרי כל שיעור';
+  String get panoptoAfterClass => 'בצע חיפוש לאחר כל שיעור';
 
   @override
   String get panoptoAfterClassSubtitle =>
-      '15 דקות אחרי שהשיעור נגמר, ושוב אם ההקלטה עוד לא שם';
+      '15 דקות אחרי שהשיעור נגמר, ושוב אם ההקלטה עוד לא נמצאה';
 
   @override
   String panoptoAlsoReads(String folders) {
-    return 'קוראת גם את: $folders';
+    return 'קורא גם את: $folders';
   }
 
   @override
@@ -2615,16 +2615,16 @@ class AppLocalizationsHe extends AppLocalizations {
       'מחקתם את הקישור. LecCheck יכולה למלא את ההקלטה של השיעור הזה מ־Panopto, או להשאיר אותו ריק.';
 
   @override
-  String get panoptoFindHere => 'חיפוש ב־Panopto';
+  String get panoptoFindHere => 'חפש ב־Panopto';
 
   @override
   String get panoptoFoundHere => 'ההקלטה של השיעור נמצאה ב־Panopto';
 
   @override
-  String get panoptoLinkMatches => 'הקישור שלכם הוא ההקלטה של השיעור ב־Panopto';
+  String get panoptoLinkMatches => 'הקישור שלך הוא ההקלטה של השיעור ב־Panopto';
 
   @override
-  String get panoptoReplaceTitle => 'להחליף את הקישור שלכם?';
+  String get panoptoReplaceTitle => 'להחליף את הקישור שלך?';
 
   @override
   String panoptoReplaceBody(String name) {
@@ -2638,7 +2638,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get panoptoReplace => 'להחליף';
 
   @override
-  String get panoptoWhichGroupTitle => 'באיזו קבוצה אתם?';
+  String get panoptoWhichGroupTitle => 'באיזו קבוצה אתם נמצאים?';
 
   @override
   String get panoptoNothingTitle => 'אין הקלטה לשיעור הזה';
