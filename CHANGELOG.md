@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2.0.0-beta.24)
+## 2.0.0-beta.24 — 2026-11-30
 
 - **Panopto finds recordings in sub-folders.** A course whose recordings sit in folders
   inside its own (Lectures and Recitations, each with a folder per week) gets them now. The
@@ -18,6 +18,9 @@
 - **Recordings right after class.** While LecCheck is open, it looks for a class's recording
   15 minutes after the class ends, and again later if it isn't there yet. Settings →
   Panopto recordings → **Look after each class** turns it off.
+- **Fixes**: on a computer, LecCheck no longer flashes "Looking for recordings…" every time
+  its window gets the focus, and **Find in Panopto**'s answer shows in the class's window
+  instead of behind it.
 
 ## 2.0.0-beta.23 — 2026-11-29
 

@@ -55,6 +55,18 @@
   </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.0.0-beta.24" date="2026-11-30" type="development">
+      <description>
+        <ul>
+          <li><em>Panopto finds recordings in sub-folders.</em> A course whose recordings sit in folders inside its own (Lectures and Recitations, each with a folder per week) gets them now. The course page says which folders it reads.</li>
+          <li><em>Lecture or practice, from the closest clue.</em> Recordings named by hand ("Lecture 5", "תרגול 3") or kept in a "Recitations" or "קבוצה 2" folder go to the right class: the recording's description, then its name, then its folder, then the folders above. "תרגול 3" is practice number 3, not group 3.</li>
+          <li><em>Faster looks.</em> Your device remembers what it already read, so the automatic looks ask Panopto only for new recordings, and skip a course whose finished classes all have a link. <em>Look for recordings now</em> still reads everything.</li>
+          <li><em>See what it's doing.</em> While it looks, a bar fills course by course ("2 of 4 courses", "Algorithms · reading "Recitations › Week 5""). Then "Found 3 new links" opens <em>Found recently</em>, the links of the last 7 days; tap one to open its class.</li>
+          <li><em>Recordings right after class.</em> While LecCheck is open, it looks for a class's recording 15 minutes after the class ends, and again later if it isn't there yet. Settings → Panopto recordings → <em>Look after each class</em> turns it off.</li>
+          <li><em>Fixes</em>: on a computer, LecCheck no longer flashes "Looking for recordings…" every time its window gets the focus, and <em>Find in Panopto</em>'s answer shows in the class's window instead of behind it.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.0-beta.23" date="2026-11-29" type="development">
       <description>
         <ul>
@@ -126,22 +138,6 @@
           <li><em>Reception hours</em>: turn them on in Settings → Courses, add them to a course like a meeting, and they show on Week as an outline. They never count toward attendance.</li>
           <li><em>Import a timetable with a chatbot</em>: copy LecCheck's prompt, give it to your own chatbot with a screenshot or file of your schedule, and bring back what it writes. It's checked and previewed, and only adds a new semester.</li>
           <li><em>Clearer Hebrew</em>: statuses read as nouns, like נוכחות and היעדרות, and other awkward wording is fixed.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.0.0-beta.16" date="2026-10-31" type="development">
-      <description>
-        <ul>
-          <li><em>Typing on desktop no longer loses letters.</em> A key that's also a shortcut (T, the digits in a session's notes, Home, the arrows) was taken by the shortcut even in a text field, so the letter never appeared.</li>
-          <li><em>LecCheck looks for updates every time it starts</em>, not once a day.</li>
-          <li><em>The countdown on Today shows days</em> from 24 hours on, like "2d 3h".</li>
-          <li><em>Delete cloud data asks you to type DELETE</em> first.</li>
-          <li><em>A Today button on Week</em>, in words, takes you back to this week. The icon was easy to miss.</li>
-          <li><em>Ctrl+Z on Week</em> undoes your last change: a move, a quick add or a mark.</li>
-          <li><em>The mouse wheel changes the week</em>: Shift+wheel, a sideways scroll, or the wheel over the day names. The plain wheel still scrolls the hours and Ctrl+wheel still zooms.</li>
-          <li><em>Choose the tab LecCheck opens on</em>, for each device, in Settings.</li>
-          <li>A keyring that doesn't answer can't stop a sign-out halfway.</li>
-          <li>Linux releases are only the Flatpak now: the tarball and <code>install.sh</code> are gone. Installs from 2.0.0-beta.15 move from inside the app.</li>
         </ul>
       </description>
     </release>

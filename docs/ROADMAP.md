@@ -114,6 +114,13 @@
   the release waits for it before writing `update.json`. The server's whitelist for cloud
   sync (`__directory__`, `/v1/admin`), usage points, and the app saying "Cloud sync is in a
   closed beta" to an account that isn't invited.
+- **Panopto in sub-folders, faster looks, progress** (2.0.0-beta.24): every folder inside
+  a course's Panopto folder (Lectures/Recitations › Week N); a recording's type and group
+  from the most specific clue (its description, name, folder, the folders above);
+  automatic looks read only what's new and skip courses with nothing waiting, remembered
+  on the device; a progress bar and Found recently; a look 15 minutes after each class;
+  no flicker when the window gets the focus. The owner's Hebrew for these and for
+  beta.22's strings.
 - **Panopto on every device** (2.0.0-beta.21): the setup and sign-in in an end-to-end
   encrypted vault in the user's Durable Object; other devices pair with a 6-digit code and
   share one Panopto sign-in; looks every 3 hours for the whole account; disconnect here or
@@ -148,23 +155,12 @@ These are built and compile, but have only been exercised in tests so far:
   ([DEVELOPMENT.md](DEVELOPMENT.md) "Testing on Windows"); the first in-app update is
   beta.22 → beta.23.
 
-## Next: 2.0.0-beta.24
+## Next: 2.0.0-beta.25
 
-- **Panopto: sub-folders, only what's new, progress, after each class** (built 2026-11-30
-  on the `beta-24` branch, not pushed; decisions in [PANOPTO.md](PANOPTO.md) "Decisions"):
-  every folder inside a course's folder (67504's Lectures/Recitations › Week N); type and
-  group from the most specific clue (description, name, folder, folders above);
-  automatic looks read only what's new and skip courses with nothing waiting; a progress
-  bar and "Found N new links" → Found recently; a look 15 minutes after each class. Next:
-  the owner tries it on the Linux build and the phone (with someone's 67504, or a course
-  with sub-folders) and checks Matching details; reviews the new strings' Hebrew on the
-  review page (`panoptoProgress*`, `panoptoFoundNew`, `panoptoNothingNew`,
-  `panoptoFoundRecently*`, `panoptoAfterClass*`, `panoptoAlsoReads`).
 - **Windows, experimental** (released in beta.22): no reminders, tray or start at login
   yet. Check on the Windows PC that a CI build (build 29 or lower) offers beta.22 and
-  updates to it (Testing on Windows, step 8): the first real Windows update. The owner
-  reviews its Hebrew (`remindersNotHere`, `updateSetupReady`, `updateFailedSetup`,
-  `updateWindowsHint`, and the setup's `CloseLecCheck`), shipped unreviewed in beta.22.
+  updates to it (Testing on Windows, step 8): the first real Windows update. Its Hebrew
+  was reviewed for beta.24.
 - **An older LecCheck opening a newer database** (fix before the next schema change;
   found 2026-11-18):
   `app_database.dart` (schemaVersion 6) doesn't guard against a database whose version is
@@ -176,18 +172,16 @@ These are built and compile, but have only been exercised in tests so far:
   LecCheck") with Export backup; maybe the setup warns before a downgrade. Tests in
   `test/drift`.
 - **Find in Panopto for one class, Change group** (beta.22, PANOPTO.md idea 5): the owner
-  tries it on the PC and phone and reviews the Hebrew, shipped unreviewed (`panoptoFindHere` …
-  `panoptoGroupNone`, the keys after `panoptoAskFindBody` in `app_he.arb`).
-- **More theme colors** (beta.22): Teal, Amber, Indigo, and a Custom color (a hue slider),
-  per device. Next: the owner reviews the Hebrew, shipped unreviewed (`presetTeal`, `presetAmber`,
-  `presetIndigo`, `presetCustom`, `customColorTitle`). Goldens regenerated for beta.23.
+  tries it on the phone (Hebrew reviewed for beta.24).
 - Upload a syllabus and build the course from it (ask about the design first).
 - **The website** (beta.23, DEVELOPMENT.md "Website"): iPhone isn't offered on it yet;
   it says online sync is a closed beta, invite only (turn the server's whitelist on).
-  The owner reviews the Hebrew of `signInNotInvited`, shipped unreviewed in beta.23.
 - The semester-dates warning still says "outside the new dates" when it counts
   every-other-week sessions: new wording in English and Hebrew.
 - Check on a phone that Today is current right after unlocking it in the morning.
+- **Panopto, beta.24**: the owner tries sub-folders with a course like 67504, looks after
+  each class, and Found recently on the phone; the Hebrew of `panoptoProgressCourses` and
+  `panoptoFoundNew` (plural forms) wasn't marked on the review page.
 - **Panopto recordings** (experimental since beta.20, see [PANOPTO.md](PANOPTO.md)): the
   owner tries it on the phone and approves the Hebrew strings (the `panopto*`,
   `tourPanopto*` and `tourLater` keys); pictures for the setup guide when ready; then
@@ -269,6 +263,9 @@ goes once nobody is left on the tarball.
 - Done in 2.0.0-beta.22: LecCheck for Windows (experimental), more theme colors and a
   custom one, Find in Panopto for one class and Change group.
 - Done in 2.0.0-beta.23: the website, and the closed beta for cloud sync.
+- Done in 2.0.0-beta.24: Panopto in sub-folders, reading only what's new, a progress bar,
+  looking after each class (the Obsidian note's diff search, sub-folder bug, progress bar
+  and auto search after a class).
 
 ## Panopto recordings: after the experimental release
 
