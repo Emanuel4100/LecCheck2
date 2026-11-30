@@ -325,6 +325,79 @@ void main() {
         expect(panopto.apiRequests, hasLength(2));
       },
     );
+
+    test('child folders, with their parent', () async {
+      final course = panopto.addFolder('2026-27 -> 67504_1-אלגוריתמים');
+      final lectures = panopto.addFolder('Lectures', parent: course);
+      panopto.addFolder('Recitations', parent: course);
+      panopto.addFolder('Week 1', parent: lectures);
+      final children = await api.childFolders(course.id);
+      expect(
+        [for (final f in children) (f.name, f.parentId)],
+        [('Lectures', course.id), ('Recitations', course.id)],
+      );
+      expect(await api.childFolders(children.first.id), hasLength(1));
+      final found = await api.searchFolders('67504');
+      expect((found.single.id, found.single.parentId), (course.id, null));
+      final week = (await api.childFolders(lectures.id)).single;
+      expect((await api.folder(week.id))?.parentId, lectures.id);
+    });
+
+    test('only new recordings: stops at a page with a known one', () async {
+      final folder = panopto.addFolder('67504');
+      final all = [
+        for (var i = 0; i < 120; i++)
+          panopto.addRecording(
+                folder,
+                'Lecture $i',
+                DateTime(2026, 10, 1).add(Duration(hours: i * 12)),
+              )['Id']!
+              as String,
+      ];
+      // The newest 30 are new: page 0 (the newest 50) holds known ones.
+      final known = all.take(90).toSet();
+      final fresh = await api.newRecordings(folder.id, known: known);
+      expect(panopto.requestsFor(folder, 'sessions'), 1);
+      expect(fresh, hasLength(50));
+      // A known recording still processing, further down, keeps it going.
+      final again = await api.newRecordings(
+        folder.id,
+        known: known,
+        unfinished: {all[10]},
+      );
+      expect(panopto.requestsFor(folder, 'sessions'), 1 + 3);
+      expect(again.map((r) => r.id), contains(all[10]));
+      // Nothing known: read to the end.
+      expect(
+        await api.newRecordings(folder.id, known: const {}),
+        hasLength(120),
+      );
+    });
+
+    test('a recording read back from its JSON is the same', () async {
+      final folder = panopto.addFolder('67504');
+      panopto.addRecording(
+        folder,
+        '67504 2026-11-25 תרגיל ב',
+        DateTime(2026, 11, 25, 12),
+        description: 'יום ד 12:00 - 13:45\nרוטברג 101\nתרגיל ב',
+        status: 3,
+      );
+      final r = (await api.folderRecordings(folder.id)).single;
+      final back = PanoptoApi.recordingFromJson(
+        PanoptoApi.recordingToJson(r),
+        site: FakePanopto.site,
+      )!;
+      expect(
+        (back.id, back.name, back.description, back.wallStart, back.utcStart),
+        (r.id, r.name, r.description, r.wallStart, r.utcStart),
+      );
+      expect(
+        (back.durationSec, back.complete, back.viewerUrl, back.folderId),
+        (r.durationSec, false, r.viewerUrl, folder.id),
+      );
+      expect((back.group, back.room), ('ב', 'רוטברג 101'));
+    });
   });
 
   group('parsing', () {

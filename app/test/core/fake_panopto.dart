@@ -58,20 +58,94 @@ class FakePanopto {
         accessToken == null) {
       return http.Response('', 401);
     }
+    final page = int.tryParse(request.url.queryParameters['pageNumber'] ?? '');
     if (path == '/Panopto/api/v1/folders/search') {
-      final page = request.url.queryParameters['pageNumber'];
-      return page == '0'
-          ? _fixture('folders_search.json')
-          : _json({'Results': []});
+      final query = request.url.queryParameters['searchQuery'] ?? '';
+      if (tree.isEmpty || query == '80430') {
+        return page == 0
+            ? _fixture('folders_search.json')
+            : _json({'Results': []});
+      }
+      return _page([
+        for (final f in tree.values)
+          if (f.name.contains(query)) f.toJson(),
+      ], page!);
     }
     if (path == '/Panopto/api/v1/folders/$folderId/sessions') {
-      final page = int.parse(request.url.queryParameters['pageNumber']!);
-      return page < folderPages
+      return page! < folderPages
           ? _fixture('folder_sessions_p$page.json')
           : _json({'Results': []});
     }
+    final folderPath = RegExp(
+      r'^/Panopto/api/v1/folders/([0-9a-f-]+)(/children|/sessions)?$',
+    ).firstMatch(path);
+    final folder = tree[folderPath?.group(1)];
+    if (folder != null) {
+      return switch (folderPath!.group(2)) {
+        '/children' => _page([
+          for (final f in tree.values)
+            if (f.parentId == folder.id) f.toJson(),
+        ], page!),
+        // Newest first, as by CreatedDate.
+        '/sessions' => _page([
+          for (final r in folder.recordings.reversed)
+            {...r, 'Folder': folder.id},
+        ], page!),
+        _ => _json(folder.toJson()),
+      };
+    }
     return http.Response('{"Error":"not found"}', 404);
   });
+
+  /// Folders other than the 80430 fixture's, by id (see [addFolder]).
+  final tree = <String, FakeFolder>{};
+  var _ids = 0;
+
+  /// A folder in [parent] (null: at the top, found by search).
+  FakeFolder addFolder(String name, {FakeFolder? parent}) {
+    final folder = FakeFolder(
+      '00000000-0000-4000-9000-${(++_ids).toString().padLeft(12, '0')}',
+      name,
+      parentId: parent?.id,
+    );
+    tree[folder.id] = folder;
+    return folder;
+  }
+
+  /// A recording in [folder], created after the ones added before. [start]
+  /// is the class's wall-clock time (sent marked UTC, as HUJI does).
+  Map<String, Object?> addRecording(
+    FakeFolder folder,
+    String name,
+    DateTime start, {
+    String description = '',
+    int status = 4,
+    int minutes = 110,
+  }) {
+    final id =
+        '00000000-0000-4000-a000-${(++_ids).toString().padLeft(12, '0')}';
+    final json = <String, Object?>{
+      'Id': id,
+      'Name': name,
+      'Description': description,
+      'StartTime': '${start.toIso8601String().split('.').first}Z',
+      'Duration': minutes * 60.0,
+      'Status': status,
+      'IsWebcast': false,
+      'Urls': {'ViewerUrl': 'https://$site/Panopto/Pages/Viewer.aspx?id=$id'},
+    };
+    folder.recordings.add(json);
+    return json;
+  }
+
+  /// Requests for one folder's [part] (`sessions` or `children`).
+  int requestsFor(FakeFolder folder, String part) => [
+    for (final r in apiRequests)
+      if (r.url.path == '/Panopto/api/v1/folders/${folder.id}/$part') r,
+  ].length;
+
+  static http.Response _page(List<Map<String, Object?>> all, int page) =>
+      _json({'Results': all.skip(page * 50).take(50).toList()});
 
   /// Requests to the API (not the token endpoint).
   List<http.Request> get apiRequests => [
@@ -150,4 +224,22 @@ class MemoryLock implements RefreshLock {
     _tail = result.then((_) {}, onError: (Object _) {});
     return result;
   }
+}
+
+/// A folder in [FakePanopto.tree].
+class FakeFolder {
+  FakeFolder(this.id, this.name, {this.parentId});
+  final String id;
+  String name;
+  final String? parentId;
+
+  /// Oldest first; listed newest first.
+  final recordings = <Map<String, Object?>>[];
+
+  Map<String, Object?> toJson() => {
+    'Id': id,
+    'Name': name,
+    'Description': null,
+    'ParentFolder': parentId == null ? null : {'Id': parentId, 'Name': ''},
+  };
 }

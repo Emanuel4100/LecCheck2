@@ -48,6 +48,9 @@ class PanoptoApi {
   /// Panopto lists 50 per page; reading stops at an empty page anyway.
   static const maxPages = 20;
 
+  /// Requests sent so far (each try counts), for Matching details.
+  int requests = 0;
+
   /// Folders whose name matches [query] (a course number finds the course's
   /// folder at HUJI: `2026-27 -> 80430_1-מבוא להסתברות…`).
   Future<List<PanoptoFolderRef>> searchFolders(String query) async {
@@ -59,28 +62,52 @@ class PanoptoApi {
       });
       if (results.isEmpty) break;
       for (final f in results) {
-        final id = f['Id'];
-        if (id is! String) continue;
-        found.add(
-          PanoptoFolderRef(
-            id: id.toLowerCase(),
-            name: cleanName(f['Name'] as String? ?? ''),
-          ),
-        );
+        final folder = _folderFromJson(f);
+        if (folder != null) found.add(folder);
       }
     }
     return found;
+  }
+
+  /// The folders directly inside folder [id].
+  Future<List<PanoptoFolderRef>> childFolders(String id) async {
+    final found = <PanoptoFolderRef>[];
+    for (var page = 0; page < maxPages; page++) {
+      final results = await _results('folders/$id/children', {
+        'sortField': 'Name',
+        'sortOrder': 'Asc',
+        'pageNumber': '$page',
+      });
+      if (results.isEmpty) break;
+      for (final f in results) {
+        final folder = _folderFromJson(f, parentId: id);
+        if (folder != null) found.add(folder);
+      }
+    }
+    return found;
+  }
+
+  static PanoptoFolderRef? _folderFromJson(
+    Map<String, Object?> json, {
+    String? parentId,
+  }) {
+    final id = json['Id'];
+    if (id is! String) return null;
+    final parent = json['ParentFolder'];
+    final parentOf = parent is Map ? parent['Id'] : null;
+    return PanoptoFolderRef(
+      id: id.toLowerCase(),
+      name: cleanName(json['Name'] as String? ?? ''),
+      parentId: parentOf is String ? parentOf.toLowerCase() : parentId,
+    );
   }
 
   /// One folder, or null when it doesn't exist or isn't visible.
   Future<PanoptoFolderRef?> folder(String id) async {
     try {
       final json = await _get('folders/$id');
-      if (json is! Map || json['Id'] is! String) return null;
-      return PanoptoFolderRef(
-        id: (json['Id'] as String).toLowerCase(),
-        name: cleanName(json['Name'] as String? ?? ''),
-      );
+      if (json is! Map) return null;
+      return _folderFromJson(json.cast());
     } on PanoptoException catch (e) {
       if (e.code == 'not_found' || e.code == 'forbidden') return null;
       rethrow;
@@ -92,6 +119,38 @@ class PanoptoApi {
   Future<List<PanoptoRecording>> folderRecordings(
     String folderId, {
     LocalDate? since,
+  }) => _recordings(folderId, since: since);
+
+  /// A folder's recordings added since it was read: newest first, until a
+  /// page holds one of the [known] ids and every id in [unfinished] (known
+  /// recordings still being recorded or processed) has been seen again; or
+  /// down to [since], as [folderRecordings]. Panopto lists by the time a
+  /// recording was created, which is when it starts.
+  Future<List<PanoptoRecording>> newRecordings(
+    String folderId, {
+    required Set<String> known,
+    Set<String> unfinished = const {},
+    LocalDate? since,
+  }) {
+    final waiting = {...unfinished};
+    var sawKnown = false;
+    return _recordings(
+      folderId,
+      since: since,
+      enough: (page) {
+        for (final r in page) {
+          if (known.contains(r.id)) sawKnown = true;
+          waiting.remove(r.id);
+        }
+        return sawKnown && waiting.isEmpty;
+      },
+    );
+  }
+
+  Future<List<PanoptoRecording>> _recordings(
+    String folderId, {
+    LocalDate? since,
+    bool Function(List<PanoptoRecording> page)? enough,
   }) async {
     final recordings = <PanoptoRecording>[];
     for (var page = 0; page < maxPages; page++) {
@@ -102,9 +161,11 @@ class PanoptoApi {
       });
       if (results.isEmpty) break;
       var older = 0;
+      final read = <PanoptoRecording>[];
       for (final json in results) {
         final r = recordingFromJson(json, site: site);
         if (r == null) continue;
+        read.add(r);
         if (since != null && r.wallStart.date.isBefore(since)) {
           older++;
         } else {
@@ -112,6 +173,7 @@ class PanoptoApi {
         }
       }
       if (since != null && older == results.length) break;
+      if (enough != null && enough(read)) break;
     }
     return recordings;
   }
@@ -140,6 +202,7 @@ class PanoptoApi {
       final token = await _token(refresh: refreshNow);
       refreshNow = false;
       final http.Response response;
+      requests++;
       try {
         response = await _http
             .get(
@@ -190,18 +253,39 @@ class PanoptoApi {
     if (wall == null) return null;
     final urls = json['Urls'];
     final viewer = urls is Map ? urls['ViewerUrl'] : null;
+    final folder = json['Folder'];
     return PanoptoRecording(
       id: id.toLowerCase(),
       name: json['Name'] as String? ?? '',
       description: json['Description'] as String? ?? '',
       wallStart: wall,
       utcStart: realTime(start),
+      startText: start,
       durationSec: (json['Duration'] as num?)?.toDouble() ?? 0,
       complete: isComplete(json['Status']),
       viewerUrl: viewer is String && viewer.isNotEmpty
           ? viewer
           : 'https://$site/Panopto/Pages/Viewer.aspx?id=$id',
+      folderId: folder is String ? folder.toLowerCase() : null,
     );
+  }
+
+  /// [r] as the API sends it, for [recordingFromJson] to read back (the
+  /// recordings remembered on the device).
+  static Map<String, Object?> recordingToJson(PanoptoRecording r) => {
+    'Id': r.id,
+    'Name': r.name,
+    'Description': r.description,
+    'StartTime': r.startText ?? _wallText(r.wallStart),
+    'Duration': r.durationSec,
+    'Status': r.complete ? 4 : 3,
+    'Urls': {'ViewerUrl': r.viewerUrl},
+    'Folder': ?r.folderId,
+  };
+
+  static String _wallText(RecordingTime t) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${t.date}T${two(t.minute ~/ 60)}:${two(t.minute % 60)}:00';
   }
 
   /// Complete (4) or Archived (6), as a number or a name: the API documents

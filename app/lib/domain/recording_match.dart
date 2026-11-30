@@ -9,7 +9,7 @@ typedef RecordingTime = ({LocalDate date, int minute});
 
 /// A Panopto folder chosen for a course.
 class PanoptoFolderRef {
-  const PanoptoFolderRef({required this.id, required this.name});
+  const PanoptoFolderRef({required this.id, required this.name, this.parentId});
 
   factory PanoptoFolderRef.fromJson(Map<String, Object?> json) =>
       PanoptoFolderRef(
@@ -20,6 +20,10 @@ class PanoptoFolderRef {
   /// A GUID, lower case.
   final String id;
   final String name;
+
+  /// The folder it's in, when Panopto said (lower case). Only in memory:
+  /// [toJson] leaves it out, so the synced format stays `{id, name}`.
+  final String? parentId;
 
   Map<String, Object?> toJson() => {'id': id, 'name': name};
 
@@ -61,6 +65,7 @@ class PanoptoRecording {
     required this.viewerUrl,
     this.description = '',
     this.utcStart,
+    this.startText,
     this.folderId,
     this.folders = const [],
   }) : _details = RecordingDetails.parse(name, description, folders);
@@ -77,6 +82,9 @@ class PanoptoRecording {
   /// `StartTime` read as real UTC and converted to the device's time zone:
   /// right if a site sends true UTC.
   final RecordingTime? utcStart;
+
+  /// `StartTime` as Panopto sent it, for remembering the recording.
+  final String? startText;
   final double durationSec;
 
   /// Done recording and processing (status Complete or Archived).
@@ -117,6 +125,7 @@ class PanoptoRecording {
         viewerUrl: viewerUrl,
         description: description,
         utcStart: utcStart,
+        startText: startText,
         folderId: folderId,
         folders: folders,
       );
