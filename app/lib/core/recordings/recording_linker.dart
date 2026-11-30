@@ -12,6 +12,7 @@ import '../dev/dev_log.dart';
 import 'match_report.dart';
 import 'panopto_api.dart';
 import 'panopto_connection.dart';
+import 'recording_cache.dart';
 
 /// A group question from the last look, with its course.
 class OpenGroupQuestion {
@@ -140,6 +141,74 @@ class SessionCheck {
   final bool noFolder;
 }
 
+/// How much of Panopto a look reads.
+enum LookMode {
+  /// Every folder's whole list: a button, or a changed folder or group.
+  full,
+
+  /// Only what's new since this device last read (automatic looks), and
+  /// nothing for a course whose finished classes all have a link.
+  newOnly,
+}
+
+/// What a look is doing, for the progress bar.
+enum LookStep { folders, reading, matching }
+
+class LookProgress {
+  const LookProgress({
+    required this.course,
+    required this.courses,
+    required this.courseName,
+    required this.step,
+    this.folder,
+    this.foldersDone = 0,
+    this.folders = 0,
+  });
+
+  /// The course being looked at, from 0.
+  final int course;
+  final int courses;
+  final String courseName;
+  final LookStep step;
+
+  /// The folder being read: its path below the course's folder
+  /// (`Recitations › Week 5`), or the course folder's name.
+  final String? folder;
+  final int foldersDone;
+  final int folders;
+
+  /// How far the whole look is, 0 to 1.
+  double get fraction {
+    if (courses == 0) return 0;
+    final within = switch (step) {
+      LookStep.folders => 0.0,
+      LookStep.reading => foldersDone / (folders + 1),
+      LookStep.matching => folders / (folders + 1),
+    };
+    return ((course + within) / courses).clamp(0.0, 1.0);
+  }
+}
+
+/// A folder of a course's tree: [path] is the names below the course's
+/// folder (empty for the course's folder itself).
+class _TreeFolder {
+  const _TreeFolder(this.ref, this.path, this.depth);
+  final PanoptoFolderRef ref;
+  final List<String> path;
+  final int depth;
+
+  String get label => path.isEmpty ? ref.name : path.join(' › ');
+}
+
+/// What reading a course's folders gave.
+class _CourseRead {
+  const _CourseRead(this.recordings, this.errors, this.folders, this.capped);
+  final List<PanoptoRecording> recordings;
+  final List<String> errors;
+  final List<FolderLook> folders;
+  final bool capped;
+}
+
 /// Finds each session's Panopto recording and fills in its link, on this
 /// device (the links reach the user's other devices through sync).
 class RecordingLinker {
@@ -147,12 +216,15 @@ class RecordingLinker {
     required this.repo,
     required this.connection,
     required this.prefs,
+    RecordingCache? cache,
     DateTime Function()? clock,
-  }) : _clock = clock ?? DateTime.now;
+  }) : _clock = clock ?? DateTime.now,
+       _cache = cache ?? RecordingCache.onDevice();
 
   final ScheduleRepository repo;
   final PanoptoConnection connection;
   final SharedPreferencesWithCache prefs;
+  final RecordingCache _cache;
   final DateTime Function() _clock;
 
   /// Looks run by themselves at most this often.
@@ -160,6 +232,24 @@ class RecordingLinker {
 
   /// Semesters that ended this long ago still get their links.
   static const afterSemester = Duration(days: 30);
+
+  /// A course's folders are read this deep below its own, and at most this
+  /// many in all (67504: 2 levels, about 31 folders by the semester's end).
+  static const maxDepth = 4;
+  static const maxFolders = 80;
+
+  /// Requests sent side by side.
+  static const parallel = 3;
+
+  /// Automatic looks ask a folder for its sub-folders again after this
+  /// (only folders that had some: where a new "Week 9" appears).
+  static const treeAge = Duration(hours: 24);
+
+  /// Automatic looks read a folder whose newest recording is this recent.
+  static const recentDays = 14;
+
+  /// … or whose recordings are this close to a class still waiting.
+  static const nearDays = 3;
 
   static const _reportKey = 'panopto.report';
   static const _startedKey = 'panopto.started';
@@ -177,34 +267,66 @@ class RecordingLinker {
   Future<void> clearReport() async {
     await prefs.remove(_reportKey);
     await prefs.remove(_startedKey);
+    await _cache.clear();
+  }
+
+  /// The sub-folders this device reads with [folders] (a course's), as
+  /// paths below them, from what it remembers.
+  Future<List<String>> subfolders(List<PanoptoFolderRef> folders) async {
+    final cache = await _cache.folders();
+    final paths = <String>[];
+    final seen = <String>{for (final f in folders) f.id};
+    var level = [for (final f in folders) (f.id, <String>[])];
+    for (var depth = 0; depth < maxDepth && level.isNotEmpty; depth++) {
+      level = [
+        for (final (id, path) in level)
+          for (final c in cache[id]?.children ?? const <PanoptoFolderRef>[])
+            if (seen.add(c.id)) (c.id, [...path, c.name]),
+      ];
+      paths.addAll([for (final (_, path) in level) path.join(' › ')]);
+    }
+    return paths;
   }
 
   /// Looks for recordings unless a look ran in the last [interval]
-  /// ([force]: look anyway). [courseId]: only that course. Returns the
+  /// ([force]: look anyway). [courseId]: only that course. [mode]: by
+  /// default the whole lists when [force], only what's new otherwise.
+  /// [afterClass]: a look right after a class: always runs, and neither
+  /// claims the account's look nor delays the next one. Returns the
   /// report, or null when it didn't look (not connected, or too soon).
-  Future<LinkerReport?> run({bool force = false, String? courseId}) async {
+  Future<LinkerReport?> run({
+    bool force = false,
+    String? courseId,
+    LookMode? mode,
+    bool afterClass = false,
+    void Function(LookProgress)? onProgress,
+  }) async {
+    final how = mode ?? (force ? LookMode.full : LookMode.newOnly);
     if (await connection.status() != PanoptoStatus.connected) return null;
     // Android's daily task runs in another isolate with its own cache.
     await prefs.reloadCache();
+    _cache.reload();
     final now = _clock();
-    // With the account's vault, the 3 hours count for every device.
     SharedLook? shared;
-    try {
-      shared = await connection.claimLook(force: force);
-    } on PanoptoException catch (e) {
-      // No answer: this device's own time decides, and the look shows why.
-      DevLog.add('Panopto: the account\'s look not claimed ($e)');
+    if (!afterClass) {
+      // With the account's vault, the 3 hours count for every device.
+      try {
+        shared = await connection.claimLook(force: force);
+      } on PanoptoException catch (e) {
+        // No answer: this device's own time decides, and the look shows why.
+        DevLog.add('Panopto: the account\'s look not claimed ($e)');
+      }
+      if (shared != null && !shared.ok) return null;
+      final started = prefs.getInt(_startedKey);
+      if (shared == null &&
+          !force &&
+          started != null &&
+          now.millisecondsSinceEpoch - started < interval.inMilliseconds) {
+        return null;
+      }
+      // Before looking, so a second trigger meanwhile doesn't look again.
+      await prefs.setInt(_startedKey, now.millisecondsSinceEpoch);
     }
-    if (shared != null && !shared.ok) return null;
-    final started = prefs.getInt(_startedKey);
-    if (shared == null &&
-        !force &&
-        started != null &&
-        now.millisecondsSinceEpoch - started < interval.inMilliseconds) {
-      return null;
-    }
-    // Before looking, so a second trigger meanwhile doesn't look again.
-    await prefs.setInt(_startedKey, now.millisecondsSinceEpoch);
 
     final previous = report;
     var written = 0;
@@ -231,75 +353,124 @@ class RecordingLinker {
       );
       final folders = await repo.panoptoFolders();
       final groups = await repo.panoptoGroups();
-      for (final data in window.semesters) {
-        for (final course in data.courses) {
-          if (courseId != null && course.id != courseId) continue;
-          CourseLook skip(String why) => CourseLook(
+      final courses = [
+        for (final data in window.semesters)
+          for (final course in data.courses)
+            if (courseId == null || course.id == courseId) (data, course),
+      ];
+      for (final (index, (data, course)) in courses.indexed) {
+        void progress(
+          LookStep step, {
+          String? folder,
+          int done = 0,
+          int total = 0,
+        }) => onProgress?.call(
+          LookProgress(
+            course: index,
+            courses: courses.length,
+            courseName: course.name,
+            step: step,
+            folder: folder,
+            foldersDone: done,
+            folders: total,
+          ),
+        );
+        progress(LookStep.folders);
+        CourseLook skip(String why) => CourseLook(
+          courseId: course.id,
+          courseName: course.name,
+          code: course.code,
+          skipped: why,
+        );
+        final requestsBefore = api.requests;
+        final refs = await _foldersOf(api, course, data.semester, folders);
+        if (refs == null) {
+          final hasCode = course.code.trim().isNotEmpty;
+          if (hasCode) chooseFolder.add(course.id);
+          looks.add(
+            skip(
+              hasCode
+                  ? 'no single folder found by the course number'
+                  : 'no course number to find its folder by',
+            ),
+          );
+          continue;
+        }
+        if (refs.isEmpty) {
+          looks.add(skip('folder set to none'));
+          continue;
+        }
+        final sessions = window.index.forCourse(course.id);
+        // Nothing waiting: no request, the remembered recordings only.
+        final offline =
+            how == LookMode.newOnly &&
+            !sessions.any((s) => RecordingMatcher.isWaiting(s, now));
+        final read = await _readCourse(
+          api,
+          refs,
+          data.semester,
+          mode: how,
+          offline: offline,
+          sessions: sessions,
+          onFolder: (label, done, total) => progress(
+            LookStep.reading,
+            folder: label,
+            done: done,
+            total: total,
+          ),
+        );
+        progress(
+          LookStep.matching,
+          total: read.folders.length,
+          done: read.folders.length,
+        );
+        final result = RecordingMatcher.match(
+          recordings: read.recordings,
+          sessions: sessions,
+          meetings: data.meetingsOf(course.id),
+          groups: groups,
+          now: now,
+          courseCode: course.code,
+        );
+        for (final MapEntry(key: meetingId, value: group)
+            in result.learnedGroups.entries) {
+          await repo.setPanoptoGroup(meetingId, group);
+          DevLog.add('Panopto: group $group learned from pasted links');
+        }
+        final wrote = await repo.setFoundRecordings(result.links);
+        written += wrote;
+        questions.addAll([
+          for (final q in result.questions) OpenGroupQuestion(course.id, q),
+        ]);
+        looks.add(
+          CourseLook(
             courseId: course.id,
             courseName: course.name,
             code: course.code,
-            skipped: why,
-          );
-          final refs = await _foldersOf(api, course, data.semester, folders);
-          if (refs == null) {
-            final hasCode = course.code.trim().isNotEmpty;
-            if (hasCode) chooseFolder.add(course.id);
-            looks.add(
-              skip(
-                hasCode
-                    ? 'no single folder found by the course number'
-                    : 'no course number to find its folder by',
-              ),
-            );
-            continue;
-          }
-          if (refs.isEmpty) {
-            looks.add(skip('folder set to none'));
-            continue;
-          }
-          final (recordings, folderErrors) = await _read(
-            api,
-            refs,
-            data.semester,
-          );
-          final result = RecordingMatcher.match(
-            recordings: recordings,
-            sessions: window.index.forCourse(course.id),
-            meetings: data.meetingsOf(course.id),
-            groups: groups,
-            now: now,
-            courseCode: course.code,
-          );
-          for (final MapEntry(key: meetingId, value: group)
-              in result.learnedGroups.entries) {
-            await repo.setPanoptoGroup(meetingId, group);
-            DevLog.add('Panopto: group $group learned from pasted links');
-          }
-          final wrote = await repo.setFoundRecordings(result.links);
-          written += wrote;
-          questions.addAll([
-            for (final q in result.questions) OpenGroupQuestion(course.id, q),
-          ]);
-          looks.add(
-            CourseLook(
-              courseId: course.id,
-              courseName: course.name,
-              code: course.code,
-              folders: refs,
-              recordingsRead: recordings.length,
-              error: folderErrors.isEmpty ? null : folderErrors.join('; '),
-              details: result.details,
-              written: wrote,
-            ),
-          );
-        }
+            folders: refs,
+            recordingsRead: read.recordings.length,
+            error: read.errors.isEmpty ? null : read.errors.join('; '),
+            details: result.details,
+            written: wrote,
+            read: offline
+                ? 'from memory: no class waiting for a link'
+                : how == LookMode.full
+                ? 'whole lists'
+                : 'only what\'s new',
+            requests: api.requests - requestsBefore,
+            folderLooks: read.folders,
+            capped: read.capped,
+          ),
+        );
       }
     } on PanoptoException catch (e) {
       error = e.code;
       DevLog.add('Panopto look failed: $e');
       // A passing problem (no connection yet, Panopto busy) doesn't wait
       // 3 hours: the next start or return to the app looks again.
-      if (e.isPassing) await _giveBack(shared);
+      if (e.isPassing && !afterClass) await _giveBack(shared);
+    } finally {
+      await _cache.save(now);
     }
     final next = LinkerReport(
       at: _clock(),
@@ -319,8 +490,9 @@ class RecordingLinker {
 
   /// What Panopto has for one [session], asked from its session sheet
   /// ("Find in Panopto"). The session's own link (pasted or removed) is
-  /// left out, so the answer can be compared with it. Writes nothing, and
-  /// doesn't count as the account's look. Throws [PanoptoException].
+  /// left out, so the answer can be compared with it. Reads the course's
+  /// whole lists, writes no link, and doesn't count as the account's look.
+  /// Throws [PanoptoException].
   Future<SessionCheck> check(Occurrence session) async {
     final api = await connection.api();
     if (api == null) throw const PanoptoException('reconnect');
@@ -335,7 +507,7 @@ class RecordingLinker {
       await repo.panoptoFolders(),
     );
     if (refs == null || refs.isEmpty) return const SessionCheck(noFolder: true);
-    final (recordings, _) = await _read(api, refs, data.semester);
+    final recordings = await _readWhole(api, refs, data.semester, sessions);
     final result = RecordingMatcher.match(
       recordings: recordings,
       sessions: [
@@ -394,7 +566,7 @@ class RecordingLinker {
       await repo.panoptoFolders(),
     );
     if (refs == null || refs.isEmpty) return const [];
-    final (recordings, _) = await _read(api, refs, data.semester);
+    final recordings = await _readWhole(api, refs, data.semester, sessions);
     final meetingSessions = [
       for (final s in sessions)
         // Every past session of the meeting, its own links left out, so
@@ -485,25 +657,237 @@ class RecordingLinker {
     return found;
   }
 
-  /// The folders' recordings since a week before the semester, and the
-  /// problems of folders that couldn't be read.
-  Future<(List<PanoptoRecording>, List<String>)> _read(
+  /// The recordings of [refs] and every folder inside them, whole lists
+  /// (and remembered for the next look).
+  Future<List<PanoptoRecording>> _readWhole(
     PanoptoApi api,
     List<PanoptoFolderRef> refs,
     SemesterInfo semester,
+    List<Occurrence> sessions,
   ) async {
-    final recordings = <PanoptoRecording>[];
-    final errors = <String>[];
-    for (final folder in refs) {
-      final (found, problem) = await _recordingsOf(
+    _cache.reload();
+    try {
+      final read = await _readCourse(
         api,
-        folder,
-        since: semester.start.addDays(-7),
+        refs,
+        semester,
+        mode: LookMode.full,
+        sessions: sessions,
       );
-      recordings.addAll(found);
-      if (problem != null) errors.add('${folder.name}: $problem');
+      return read.recordings;
+    } finally {
+      await _cache.save(_clock());
     }
-    return (recordings, errors);
+  }
+
+  /// Reads the recordings of [roots] (a course's folders) and of every
+  /// folder inside them, since a week before the semester: whole lists in
+  /// [LookMode.full]; otherwise only what's new, and only in folders that
+  /// may have something new. [offline]: no request at all, only what this
+  /// device remembers.
+  Future<_CourseRead> _readCourse(
+    PanoptoApi api,
+    List<PanoptoFolderRef> roots,
+    SemesterInfo semester, {
+    required LookMode mode,
+    required List<Occurrence> sessions,
+    bool offline = false,
+    void Function(String label, int done, int total)? onFolder,
+  }) async {
+    final now = _clock();
+    final cache = await _cache.folders();
+    final since = semester.start.addDays(-7);
+    final full = mode == LookMode.full && !offline;
+
+    // The tree, a level at a time.
+    final tree = <_TreeFolder>[];
+    final seen = <String>{};
+    final relisted = <String>{};
+    var capped = false;
+    var level = [
+      for (final r in roots)
+        if (seen.add(r.id)) _TreeFolder(r, const [], 0),
+    ];
+    while (level.isNotEmpty) {
+      final room = maxFolders - tree.length;
+      if (level.length > room) {
+        level = level.sublist(0, room);
+        capped = true;
+      }
+      tree.addAll(level);
+      final parents = [
+        for (final f in level)
+          if (f.depth < maxDepth) f,
+      ];
+      if (parents.isEmpty) break;
+      final children = await _pool(parents, (f) async {
+        final cached = cache[f.ref.id];
+        final known = cached?.children;
+        final at = cached?.childrenAt;
+        final stale = at == null || now.difference(at) > treeAge;
+        final ask =
+            !offline && (full || known == null || (known.isNotEmpty && stale));
+        if (!ask) return known ?? const <PanoptoFolderRef>[];
+        final found = await _childrenOf(api, f.ref.id);
+        cache.putIfAbsent(f.ref.id, CachedFolder.new)
+          ..name = f.ref.name
+          ..children = found
+          ..childrenAt = now;
+        relisted.add(f.ref.id);
+        return found;
+      });
+      level = [
+        for (final (i, f) in parents.indexed)
+          for (final c in children[i])
+            if (seen.add(c.id))
+              _TreeFolder(c, [...f.path, c.name], f.depth + 1),
+      ];
+    }
+
+    // Then each folder's recordings.
+    final waiting = [
+      for (final s in sessions)
+        if (RecordingMatcher.isWaiting(s, now)) s.date,
+    ];
+    var done = 0;
+    final reads = await _pool(tree, (f) async {
+      onFolder?.call(f.label, done, tree.length);
+      final id = f.ref.id;
+      final cached = cache[id];
+      final kind = offline
+          ? FolderRead.remembered
+          : full || cached?.readAt == null
+          ? FolderRead.whole
+          : _worthReading(cached!, waiting, now, relisted.contains(id))
+          ? FolderRead.newOnly
+          : FolderRead.remembered;
+      String? problem;
+      try {
+        switch (kind) {
+          case FolderRead.whole:
+            final list = await api.folderRecordings(id, since: since);
+            cache.putIfAbsent(id, CachedFolder.new)
+              ..name = f.ref.name
+              ..recordings = list
+              ..fullAt = now
+              ..readAt = now;
+          case FolderRead.newOnly:
+            final entry = cached!;
+            final fresh = await api.newRecordings(
+              id,
+              known: {for (final r in entry.recordings) r.id},
+              unfinished: {
+                for (final r in entry.recordings)
+                  if (!r.complete) r.id,
+              },
+              since: since,
+            );
+            final byId = {
+              for (final r in entry.recordings) r.id: r,
+              for (final r in fresh) r.id: r,
+            };
+            entry
+              ..name = f.ref.name
+              ..recordings = (byId.values.toList()
+                ..sort((a, b) => _startOf(b).compareTo(_startOf(a))))
+              ..readAt = now;
+          case FolderRead.remembered:
+          case FolderRead.failed:
+        }
+      } on PanoptoException catch (e) {
+        // A folder that's gone or no longer visible gives no recordings;
+        // other errors stop the look.
+        if (e.code != 'not_found' && e.code != 'forbidden') rethrow;
+        problem = e.code;
+      }
+      done++;
+      onFolder?.call(f.label, done, tree.length);
+      final recordings = problem != null
+          ? const <PanoptoRecording>[]
+          : [
+              for (final r in cache[id]?.recordings ?? const [])
+                if (!r.wallStart.date.isBefore(since)) r.inFolder(id, f.path),
+            ];
+      return (
+        recordings,
+        FolderLook(
+          path: f.label,
+          recordings: recordings.length,
+          read: problem == null ? kind : FolderRead.failed,
+          problem: problem,
+        ),
+      );
+    });
+    return _CourseRead(
+      [for (final (list, _) in reads) ...list],
+      [
+        for (final (_, look) in reads)
+          if (look.problem != null) '${look.path}: ${look.problem}',
+      ],
+      [for (final (_, look) in reads) look],
+      capped,
+    );
+  }
+
+  /// Whether an automatic look should ask a folder it read before for
+  /// what's new: one with a recording still processing, a recent one, or
+  /// recordings near a class still waiting for its link; an empty one
+  /// with no folders inside (a week made ahead), or with folders whose
+  /// list was asked for again in this look (once a day).
+  static bool _worthReading(
+    CachedFolder folder,
+    List<LocalDate> waiting,
+    DateTime now,
+    bool relisted,
+  ) {
+    final recordings = folder.recordings;
+    if (recordings.isEmpty) {
+      return (folder.children?.isEmpty ?? true) || relisted;
+    }
+    if (recordings.any((r) => !r.complete)) return true;
+    final dates = [for (final r in recordings) r.wallStart.date]
+      ..sort((a, b) => a.compareTo(b));
+    final today = LocalDate.today(now);
+    if (dates.last.daysUntil(today) <= recentDays) return true;
+    final from = dates.first.addDays(-nearDays);
+    final to = dates.last.addDays(nearDays);
+    return waiting.any((d) => !d.isBefore(from) && !d.isAfter(to));
+  }
+
+  static int _startOf(PanoptoRecording r) =>
+      r.wallStart.date.epochDay * 1440 + r.wallStart.minute;
+
+  /// A folder's sub-folders; none when it's gone or not visible.
+  static Future<List<PanoptoFolderRef>> _childrenOf(
+    PanoptoApi api,
+    String id,
+  ) async {
+    try {
+      return await api.childFolders(id);
+    } on PanoptoException catch (e) {
+      if (e.code == 'not_found' || e.code == 'forbidden') return const [];
+      rethrow;
+    }
+  }
+
+  /// [work] on each of [items], [parallel] at a time; results in order.
+  static Future<List<R>> _pool<T, R>(
+    List<T> items,
+    Future<R> Function(T) work,
+  ) async {
+    final results = List<R?>.filled(items.length, null);
+    var next = 0;
+    Future<void> worker() async {
+      while (next < items.length) {
+        final i = next++;
+        results[i] = await work(items[i]);
+      }
+    }
+
+    await Future.wait([
+      for (var i = 0; i < parallel && i < items.length; i++) worker(),
+    ]);
+    return [for (final r in results) r as R];
   }
 
   /// Lets the next start look again: gives back the account's claim, or
@@ -517,27 +901,11 @@ class RecordingLinker {
     }
   }
 
-  /// A folder that's gone or no longer visible gives no recordings (and
-  /// its error code); other errors stop the look.
-  Future<(List<PanoptoRecording>, String?)> _recordingsOf(
-    PanoptoApi api,
-    PanoptoFolderRef folder, {
-    required LocalDate since,
-  }) async {
-    try {
-      return (await api.folderRecordings(folder.id, since: since), null);
-    } on PanoptoException catch (e) {
-      if (e.code == 'not_found' || e.code == 'forbidden') {
-        return (const <PanoptoRecording>[], e.code);
-      }
-      rethrow;
-    }
-  }
-
   /// The course's folders found by its number: the one folder whose name
-  /// has it, or the one of the semester's academic year (`2026-27`). Null
-  /// when there's no number, nothing, or several to choose from; `[]` is
-  /// never returned, so "none" stays the user's choice.
+  /// has it (a folder found with folders inside it: the top one), or the
+  /// one of the semester's academic year (`2026-27`). Null when there's no
+  /// number, nothing, or several to choose from; `[]` is never returned,
+  /// so "none" stays the user's choice.
   static Future<List<PanoptoFolderRef>?> _findFolders(
     PanoptoApi api,
     CourseInfo course,
@@ -546,9 +914,14 @@ class RecordingLinker {
     final code = course.code.trim();
     if (code.isEmpty) return null;
     final number = RegExp('(^|\\D)${RegExp.escape(code)}(\\D|\$)');
-    final found = [
+    final matching = [
       for (final f in await api.searchFolders(code))
         if (number.hasMatch(f.name)) f,
+    ];
+    final ids = {for (final f in matching) f.id};
+    final found = [
+      for (final f in matching)
+        if (!ids.contains(f.parentId)) f,
     ];
     if (found.length == 1) return found;
     final year = academicYear(semester.start);

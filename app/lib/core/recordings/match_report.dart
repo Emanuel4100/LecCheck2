@@ -14,6 +14,10 @@ class CourseLook {
     this.error,
     this.details = MatchDetails.empty,
     this.written = 0,
+    this.read,
+    this.requests = 0,
+    this.folderLooks = const [],
+    this.capped = false,
   });
 
   final String courseId;
@@ -33,6 +37,18 @@ class CourseLook {
   /// Links written by this look.
   final int written;
 
+  /// How Panopto was read: whole lists, only what's new, or from memory.
+  final String? read;
+
+  /// Requests sent to Panopto for this course.
+  final int requests;
+
+  /// Each folder read, the course's own first.
+  final List<FolderLook> folderLooks;
+
+  /// More folders than [RecordingLinker.maxFolders]: the rest weren't read.
+  final bool capped;
+
   /// Sessions up to now, by outcome.
   Map<SessionOutcome, int> get sessionCounts =>
       _count(details.sessions.map((s) => s.outcome));
@@ -48,6 +64,38 @@ class CourseLook {
     }
     return counts;
   }
+}
+
+/// How a look read one folder.
+enum FolderRead {
+  /// Its whole list.
+  whole,
+
+  /// Only what's new since this device read it.
+  newOnly,
+
+  /// Not asked: what this device remembers.
+  remembered,
+
+  /// Gone or not visible.
+  failed,
+}
+
+/// One folder of a course's look, for Developer mode.
+class FolderLook {
+  const FolderLook({
+    required this.path,
+    required this.recordings,
+    required this.read,
+    this.problem,
+  });
+
+  /// Its path below the course's folder (`Recitations › Week 5`), or the
+  /// course folder's name.
+  final String path;
+  final int recordings;
+  final FolderRead read;
+  final String? problem;
 }
 
 /// Sessions that could have had a found link but didn't.

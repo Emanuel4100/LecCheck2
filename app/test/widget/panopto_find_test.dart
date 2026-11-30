@@ -80,8 +80,13 @@ class _ScriptedLinker extends RecordingLinker {
   ) async => groups;
 
   @override
-  Future<LinkerReport?> run({bool force = false, String? courseId}) async =>
-      null;
+  Future<LinkerReport?> run({
+    bool force = false,
+    String? courseId,
+    LookMode? mode,
+    bool afterClass = false,
+    void Function(LookProgress)? onProgress,
+  }) async => null;
 }
 
 Future<(ProviderContainer, ScheduleRepository, _ScriptedLinker)> _start(

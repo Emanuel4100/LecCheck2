@@ -922,6 +922,10 @@ abstract final class RecordingMatcher {
 
   static int _rank(bool good) => good ? 0 : 1;
 
+  /// A session that may get a link and has none yet: what a look is for.
+  static bool isWaiting(Occurrence s, DateTime now) =>
+      _mayFill(s, now) && s.recordingUrl == null;
+
   /// Sessions that may get a link: over, not canceled, real classes, and
   /// either without a link or with one found automatically. A link cleared
   /// by hand is `''` and stays cleared.

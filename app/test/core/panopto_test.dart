@@ -302,10 +302,11 @@ void main() {
       ]);
     });
 
-    test('a folder is read page by page until an empty one', () async {
+    test('a folder is read page by page until one isn\'t full', () async {
       final all = await api.folderRecordings(FakePanopto.folderId);
       expect(all, hasLength(58));
-      expect(panopto.apiRequests, hasLength(3));
+      // 50, then 8: no need to ask for page 2.
+      expect(panopto.apiRequests, hasLength(2));
     });
 
     test(
@@ -365,6 +366,7 @@ void main() {
         known: known,
         unfinished: {all[10]},
       );
+      // Down to page 2, the one holding it (20: the last).
       expect(panopto.requestsFor(folder, 'sessions'), 1 + 3);
       expect(again.map((r) => r.id), contains(all[10]));
       // Nothing known: read to the end.

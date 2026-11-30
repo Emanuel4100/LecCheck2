@@ -45,7 +45,9 @@ class PanoptoApi {
   final http.Client _http;
   final Future<String> Function({bool refresh}) _token;
 
-  /// Panopto lists 50 per page; reading stops at an empty page anyway.
+  /// Panopto lists 50 per page (HUJI, 2026-11-16): a page with fewer is
+  /// the last one, and reading stops at an empty page anyway.
+  static const pageSize = 50;
   static const maxPages = 20;
 
   /// Requests sent so far (each try counts), for Matching details.
@@ -65,6 +67,7 @@ class PanoptoApi {
         final folder = _folderFromJson(f);
         if (folder != null) found.add(folder);
       }
+      if (results.length < pageSize) break;
     }
     return found;
   }
@@ -83,6 +86,7 @@ class PanoptoApi {
         final folder = _folderFromJson(f, parentId: id);
         if (folder != null) found.add(folder);
       }
+      if (results.length < pageSize) break;
     }
     return found;
   }
@@ -174,6 +178,7 @@ class PanoptoApi {
       }
       if (since != null && older == results.length) break;
       if (enough != null && enough(read)) break;
+      if (results.length < pageSize) break;
     }
     return recordings;
   }
@@ -196,11 +201,11 @@ class PanoptoApi {
   Future<Object?> _get(String path, [Map<String, String>? query]) async {
     final url = Uri.https(site, '/Panopto/api/v1/$path', query);
     var refreshed = false;
-    var refreshNow = false;
+    String? refused;
     var networkRetried = false;
     while (true) {
-      final token = await _token(refresh: refreshNow);
-      refreshNow = false;
+      final token = await _tokenFor(refused);
+      refused = null;
       final http.Response response;
       requests++;
       try {
@@ -227,7 +232,8 @@ class PanoptoApi {
             throw const PanoptoException('bad_answer');
           }
         case 401 when !refreshed:
-          refreshed = refreshNow = true;
+          refreshed = true;
+          refused = token;
           continue;
         case 401:
           throw const PanoptoException('reconnect', 'API refused the token');
@@ -240,6 +246,19 @@ class PanoptoApi {
       }
     }
   }
+
+  /// The token to send: a new one when [refused] was refused. Requests
+  /// running side by side share one refresh, and one refreshed meanwhile.
+  Future<String> _tokenFor(String? refused) async {
+    if (refused == null) return _latest = await _token();
+    if (_latest != null && _latest != refused) return _latest!;
+    final pending = _refreshing ??= _token(refresh: true)
+        .whenComplete(() => _refreshing = null);
+    return _latest = await pending;
+  }
+
+  String? _latest;
+  Future<String>? _refreshing;
 
   /// A recording from the API, or null without an id or start time.
   static PanoptoRecording? recordingFromJson(
