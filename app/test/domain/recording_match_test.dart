@@ -582,12 +582,20 @@ void main() {
     test('the name alone', () {
       final details = RecordingDetails.parse('67010 2024-11-04 סמינריון א', '');
       expect(details.type, isNull);
+      // An automatic name: whatever follows the type is the group.
       expect(
         RecordingDetails.parse('80430 2026-11-16 תרגול 02', '').group,
-        '02',
+        '2',
       );
     });
 
+    test('groups are compared without quote marks and leading zeros', () {
+      expect(RecordingDetails.normalizeGroup("ו'"), 'ו');
+      expect(RecordingDetails.normalizeGroup('ו׳'), 'ו');
+      expect(RecordingDetails.normalizeGroup('06'), '6');
+      expect(RecordingDetails.normalizeGroup('00'), '0');
+      expect(RecordingDetails.normalizeGroup(' B '), 'B');
+    });
     test('other course numbers in the folder are left out', () {
       final other = PanoptoApi.recordingFromJson({
         'Id': 'x',
@@ -611,6 +619,136 @@ void main() {
       );
       expect(RecordingMatcher.recordingIdOf('https://youtu.be/x'), isNull);
       expect(RecordingMatcher.recordingIdOf(''), isNull);
+    });
+  });
+
+  group('clues: the most specific wins', () {
+    (SessionType?, String?, String?, String?) clues(
+      String name, {
+      String description = '',
+      List<String> folders = const [],
+    }) {
+      final d = RecordingDetails.parse(name, description, folders);
+      return (d.type, d.group, d.typeFrom?.toString(), d.groupFrom?.toString());
+    }
+
+    test('a hand-made name: a number is the class\'s number, not a group', () {
+      expect(clues('תרגול 3'), (SessionType.practice, null, 'name', null));
+      expect(clues('Lecture 5 - sorting'), (
+        SessionType.lecture,
+        null,
+        'name',
+        null,
+      ));
+      expect(clues('recitation 2'), (SessionType.practice, null, 'name', null));
+      expect(clues('Lab 1'), (SessionType.lab, null, 'name', null));
+      expect(clues('תרגול ב'), (SessionType.practice, 'ב', 'name', 'name'));
+      expect(clues('הרצאה 4 קבוצה 2'), (
+        SessionType.lecture,
+        '2',
+        'name',
+        'name',
+      ));
+      // Not whole words.
+      expect(clues('Lectureship talk'), (null, null, null, null));
+      expect(clues('Collaboration'), (null, null, null, null));
+    });
+
+    test('the folder it\'s in, then the folders above', () {
+      // 67504: Recitations › Week 5.
+      expect(clues('Algorithms 25/11', folders: ['Recitations', 'Week 5']), (
+        SessionType.practice,
+        null,
+        'folder "Recitations"',
+        null,
+      ));
+      expect(clues('תרגול 3', folders: ['תרגולים', 'קבוצה 2']), (
+        SessionType.practice,
+        '2',
+        'name',
+        'folder "קבוצה 2"',
+      ));
+      expect(clues('Week 3 recording', folders: ['Lectures']), (
+        SessionType.lecture,
+        null,
+        'folder "Lectures"',
+        null,
+      ));
+      expect(clues('x', folders: ['תרגולים - קבוצה א\'']), (
+        SessionType.practice,
+        'א',
+        'folder "תרגולים - קבוצה א\'"',
+        'folder "תרגולים - קבוצה א\'"',
+      ));
+      // The nearest folder wins.
+      expect(
+        clues('x', folders: ['Lectures', 'Recitations']).$1,
+        SessionType.practice,
+      );
+      // A folder only counts when it starts with the word.
+      expect(clues('x', folders: ['Old lectures archive']), (
+        null,
+        null,
+        null,
+        null,
+      ));
+    });
+
+    test('the name wins over folders, the description over both', () {
+      expect(
+        clues('Lecture 7', folders: ['Recitations']).$1,
+        SessionType.lecture,
+      );
+      final r = named('80430 2026-11-16 תרגיל א');
+      final moved = r.inFolder('f', ['Lectures', 'קבוצה ג']);
+      expect((moved.type, moved.group), (SessionType.practice, 'א'));
+      expect(moved.typeFrom.toString(), 'description');
+    });
+
+    test(
+      'a hand-named recording in a practices folder fits a practice only',
+      () {
+        final lectureOnly = [_meetings.last]; // Thursday 12:00 lecture
+        final r = PanoptoRecording(
+          id: 'h',
+          name: '80430 12.11 12-14',
+          wallStart: (date: d('2026-11-12'), minute: 12 * 60),
+          durationSec: 6000,
+          complete: true,
+          viewerUrl: 'https://example/h',
+          folders: const ['Recitations', 'Week 5'],
+        );
+        expect(match(recordings: [r], meetings: lectureOnly).links, isEmpty);
+        final asLecture = r.inFolder('f', const ['Lectures', 'Week 5']);
+        expect(
+          match(recordings: [asLecture], meetings: lectureOnly).links.length,
+          1,
+        );
+      },
+    );
+
+    test('a group chosen as 06 takes recordings of group 6', () {
+      final meeting = weekly(
+        id: 'p',
+        type: SessionType.practice,
+        weekday: DateTime.thursday,
+        startMin: 12 * 60,
+        endMin: 13 * 60 + 45,
+      );
+      PanoptoRecording rec(String id, String group) => PanoptoRecording(
+        id: id,
+        name: '80430 2026-11-12 תרגיל $group',
+        wallStart: (date: d('2026-11-12'), minute: 12 * 60),
+        durationSec: 6000,
+        complete: true,
+        viewerUrl: 'https://example/$id',
+      );
+      final result = match(
+        recordings: [rec('a', '5'), rec('b', '6')],
+        meetings: [meeting],
+        groups: {'p': '06'},
+      );
+      expect(result.links.single.recording.id, 'b');
     });
   });
 }

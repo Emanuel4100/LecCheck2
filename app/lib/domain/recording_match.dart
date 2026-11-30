@@ -61,7 +61,9 @@ class PanoptoRecording {
     required this.viewerUrl,
     this.description = '',
     this.utcStart,
-  }) : _details = RecordingDetails.parse(name, description);
+    this.folderId,
+    this.folders = const [],
+  }) : _details = RecordingDetails.parse(name, description, folders);
 
   /// Panopto's session id (a GUID, lower case).
   final String id;
@@ -80,31 +82,93 @@ class PanoptoRecording {
   /// Done recording and processing (status Complete or Archived).
   final bool complete;
   final String viewerUrl;
+
+  /// The folder it was read from.
+  final String? folderId;
+
+  /// The names of the folders between the course's folder and this
+  /// recording, top first: `[Recitations, Week 5]`. Empty when it sits in
+  /// the course's folder itself.
+  final List<String> folders;
   final RecordingDetails _details;
 
   String? get room => _details.room;
   SessionType? get type => _details.type;
 
-  /// The group letter, e.g. "ו" in `תרגיל ו`; null when unknown.
+  /// The group letter, e.g. "ו" in `תרגיל ו`, normalized
+  /// ([RecordingDetails.normalizeGroup]); null when unknown.
   String? get group => _details.group;
 
   /// Has the official slot from the timetable: an automatic recording.
   bool get scheduled => _details.scheduled;
+
+  /// Where [type] and [group] were read from.
+  Clue? get typeFrom => _details.typeFrom;
+  Clue? get groupFrom => _details.groupFrom;
+
+  /// The same recording found in [folders] (a folder tree read again).
+  PanoptoRecording inFolder(String? folderId, List<String> folders) =>
+      PanoptoRecording(
+        id: id,
+        name: name,
+        wallStart: wallStart,
+        durationSec: durationSec,
+        complete: complete,
+        viewerUrl: viewerUrl,
+        description: description,
+        utcStart: utcStart,
+        folderId: folderId,
+        folders: folders,
+      );
 }
 
-/// What a recording's name and description say about it. HUJI's automatic
-/// recordings are named `80430 2026-11-16 תרגיל א`, and their description
-/// lines are the course number, its English and Hebrew names, the slot
-/// (`יום ב 12:00 - 13:45`), the room and the type with the group.
+/// Where a recording's type or group was read.
+enum ClueSource { description, name, folder }
+
+class Clue {
+  const Clue(this.source, [this.folder]);
+  final ClueSource source;
+
+  /// The folder's name ([ClueSource.folder]).
+  final String? folder;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Clue && other.source == source && other.folder == folder;
+
+  @override
+  int get hashCode => Object.hash(source, folder);
+
+  @override
+  String toString() =>
+      source == ClueSource.folder ? 'folder "$folder"' : source.name;
+}
+
+/// What a recording's description, name and folders say about it. The most
+/// specific clue wins, for the type and the group separately: the
+/// description, then the name, then the folder it's in, then the folders
+/// above it.
+///
+/// HUJI's automatic recordings are named `80430 2026-11-16 תרגיל א`, and
+/// their description lines are the course number, its English and Hebrew
+/// names, the slot (`יום ב 12:00 - 13:45`), the room and the type with the
+/// group. Other recordings are named by hand (`Lecture 5`, `תרגול 3`) and
+/// may sit in folders such as `Recitations › Week 5` or `תרגולים › קבוצה 2`.
 class RecordingDetails {
   const RecordingDetails({
     this.room,
     this.type,
     this.group,
     this.scheduled = false,
+    this.typeFrom,
+    this.groupFrom,
   });
 
-  factory RecordingDetails.parse(String name, String description) {
+  factory RecordingDetails.parse(
+    String name,
+    String description, [
+    List<String> folders = const [],
+  ]) {
     final lines = [
       for (final l in description.split(RegExp(r'\r?\n')))
         if (l.trim().isNotEmpty) l.trim(),
@@ -112,12 +176,15 @@ class RecordingDetails {
     String? room;
     SessionType? type;
     String? group;
+    Clue? typeFrom;
+    Clue? groupFrom;
     var scheduled = false;
     for (var i = 0; i < lines.length; i++) {
       final kind = _typeAndGroup.firstMatch(lines[i]);
       if (kind != null) {
         type = typeOfWord(kind.group(1)!);
         group = kind.group(2);
+        typeFrom = groupFrom = const Clue(ClueSource.description);
       }
       if (_slot.hasMatch(lines[i])) {
         scheduled = true;
@@ -128,18 +195,29 @@ class RecordingDetails {
         }
       }
     }
-    if (type == null) {
-      final fromName = _typeAndGroupAtEnd.firstMatch(name.trim());
-      if (fromName != null) {
-        type = typeOfWord(fromName.group(1)!);
-        group = fromName.group(2);
+    void take((SessionType?, String?) clue, Clue from) {
+      final (t, g) = clue;
+      if (type == null && t != null) {
+        type = t;
+        typeFrom = from;
       }
+      if (group == null && g != null) {
+        group = g;
+        groupFrom = from;
+      }
+    }
+
+    take(_fromName(name.trim()), const Clue(ClueSource.name));
+    for (final folder in folders.reversed) {
+      take(_fromFolder(folder.trim()), Clue(ClueSource.folder, folder.trim()));
     }
     return RecordingDetails(
       room: room,
       type: type,
-      group: group,
+      group: group == null ? null : normalizeGroup(group!),
       scheduled: scheduled,
+      typeFrom: typeFrom,
+      groupFrom: groupFrom,
     );
   }
 
@@ -147,20 +225,108 @@ class RecordingDetails {
   final SessionType? type;
   final String? group;
   final bool scheduled;
+  final Clue? typeFrom;
+  final Clue? groupFrom;
 
-  static const _words = 'שעור|שיעור|הרצאה|תרגיל|תרגול|מעבדה';
-  static final _typeAndGroup = RegExp('^($_words)\\s+(\\S+)\$');
-  static final _typeAndGroupAtEnd = RegExp('($_words)\\s+(\\S+)\$');
+  static const _lectureWords = [
+    'שעור', 'שיעור', 'הרצאה', 'שעורים', 'שיעורים', 'הרצאות', //
+    'lecture', 'lectures',
+  ];
+  static const _practiceWords = [
+    'תרגיל', 'תרגול', 'תרגילים', 'תרגולים', //
+    'practice', 'practices', 'recitation', 'recitations', 'tutorial',
+    'tutorials',
+  ];
+  static const _labWords = ['מעבדה', 'מעבדות', 'lab', 'labs'];
+
+  /// The words as one alternation, longest first so plurals win.
+  static final _anyWord = ([
+    ..._lectureWords,
+    ..._practiceWords,
+    ..._labWords,
+  ]..sort((a, b) => b.length.compareTo(a.length))).join('|');
+
+  /// HUJI's own words, as in automatic descriptions and names.
+  static const _hujiWords = 'שעור|שיעור|הרצאה|תרגיל|תרגול|מעבדה';
+  static final _typeAndGroup = RegExp('^($_hujiWords)\\s+(\\S+)\$');
+  static final _typeAndGroupAtEnd = RegExp('($_hujiWords)\\s+(\\S+)\$');
   static final _slot = RegExp(
     r'^יום\s+\S+\s+\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}$',
   );
 
-  static SessionType? typeOfWord(String word) => switch (word) {
-    'שעור' || 'שיעור' || 'הרצאה' => SessionType.lecture,
-    'תרגיל' || 'תרגול' => SessionType.practice,
-    'מעבדה' => SessionType.lab,
-    _ => null,
-  };
+  /// An automatic name: the course number, then the date.
+  static final _automaticName = RegExp(
+    r'^\d{4,}(?:_\d+)?\s+\d{4}-\d{2}-\d{2}\s',
+  );
+
+  /// A type word as a whole word anywhere.
+  static final _wordInText = RegExp(
+    '(?<![\\p{L}])($_anyWord)(?![\\p{L}])',
+    unicode: true,
+    caseSensitive: false,
+  );
+
+  /// A folder named by its type: `Lectures`, `תרגולים - קבוצה 2`.
+  static final _wordFirst = RegExp(
+    '^($_anyWord)(?![\\p{L}])',
+    unicode: true,
+    caseSensitive: false,
+  );
+
+  /// A type word followed by one Hebrew letter at the end: `תרגול ב`.
+  static final _letterAtEnd = RegExp(
+    '(?<![\\p{L}])(?:$_anyWord)\\s+([\\u05D0-\\u05EA][\'\\u05F3]?)\$',
+    unicode: true,
+    caseSensitive: false,
+  );
+
+  /// `קבוצה 2`, `Group B`.
+  static final _groupWord = RegExp(
+    '(?<![\\p{L}])(?:קבוצה|group)\\s*([\\p{L}\\d]+[\'\\u05F3]?)',
+    unicode: true,
+    caseSensitive: false,
+  );
+
+  static (SessionType?, String?) _fromName(String name) {
+    if (_automaticName.hasMatch(name)) {
+      final m = _typeAndGroupAtEnd.firstMatch(name);
+      if (m != null) return (typeOfWord(m.group(1)!), m.group(2));
+    }
+    final word = _wordInText.firstMatch(name);
+    return (
+      word == null ? null : typeOfWord(word.group(1)!),
+      _groupWord.firstMatch(name)?.group(1) ??
+          _letterAtEnd.firstMatch(name)?.group(1),
+    );
+  }
+
+  static (SessionType?, String?) _fromFolder(String folder) {
+    final word = _wordFirst.firstMatch(folder);
+    return (
+      word == null ? null : typeOfWord(word.group(1)!),
+      _groupWord.firstMatch(folder)?.group(1) ??
+          _letterAtEnd.firstMatch(folder)?.group(1),
+    );
+  }
+
+  static SessionType? typeOfWord(String word) {
+    final w = word.toLowerCase();
+    if (_lectureWords.contains(w)) return SessionType.lecture;
+    if (_practiceWords.contains(w)) return SessionType.practice;
+    if (_labWords.contains(w)) return SessionType.lab;
+    return null;
+  }
+
+  /// A group as compared: quote marks and spaces dropped, and leading zeros
+  /// of a number (`ו'` is `ו`, `02` is `2`).
+  static String normalizeGroup(String group) {
+    final g = group.replaceAll(RegExp('[\'"\\u05F3\\u05F4\\s]'), '');
+    if (RegExp(r'^\d+$').hasMatch(g)) {
+      final n = g.replaceFirst(RegExp('^0+'), '');
+      return n.isEmpty ? '0' : n;
+    }
+    return g;
+  }
 }
 
 /// A recording to link to a session.
@@ -487,7 +653,9 @@ abstract final class RecordingMatcher {
         continue;
       }
       candidates = typed;
-      final chosen = chosenGroups[s.meetingId] ?? '';
+      final chosen = RecordingDetails.normalizeGroup(
+        chosenGroups[s.meetingId] ?? '',
+      );
       if (chosen.isNotEmpty) {
         final mine = [
           for (final r in candidates)

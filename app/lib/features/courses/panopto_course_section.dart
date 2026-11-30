@@ -278,7 +278,9 @@ class _GroupSheetState extends ConsumerState<_GroupSheet> {
                 const SizedBox(height: 8),
                 GroupChoice(
                   options: options,
-                  selected: widget.current.isEmpty ? null : widget.current,
+                  selected: widget.current.isEmpty
+                      ? null
+                      : RecordingDetails.normalizeGroup(widget.current),
                   allowNone: widget.current.isNotEmpty,
                   onSave: (group) => Navigator.pop(context, group),
                 ),
