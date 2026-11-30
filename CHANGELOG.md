@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased (2.0.0-beta.24)
+
+- **Panopto finds recordings in sub-folders.** A course whose recordings sit in folders
+  inside its own (Lectures and Recitations, each with a folder per week) gets them now. The
+  course page says which folders it reads.
+- **Lecture or practice, from the closest clue.** Recordings named by hand ("Lecture 5",
+  "תרגול 3") or kept in a "Recitations" or "קבוצה 2" folder go to the right class: the
+  recording's description, then its name, then its folder, then the folders above.
+  "תרגול 3" is practice number 3, not group 3.
+- **Faster looks.** Your device remembers what it already read, so the automatic looks ask
+  Panopto only for new recordings, and skip a course whose finished classes all have a
+  link. **Look for recordings now** still reads everything.
+- **See what it's doing.** While it looks, a bar fills course by course ("2 of 4 courses",
+  "Algorithms · reading "Recitations › Week 5""). Then "Found 3 new links" opens **Found
+  recently**, the links of the last 7 days; tap one to open its class.
+- **Recordings right after class.** While LecCheck is open, it looks for a class's recording
+  15 minutes after the class ends, and again later if it isn't there yet. Settings →
+  Panopto recordings → **Look after each class** turns it off.
+
 ## 2.0.0-beta.23 — 2026-11-29
 
 - **LecCheck has a website**: https://emanuel4100.github.io/LecCheck2/ shows what

@@ -150,6 +150,16 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Next: 2.0.0-beta.24
 
+- **Panopto: sub-folders, only what's new, progress, after each class** (built 2026-11-30
+  on the `beta-24` branch, not pushed; decisions in [PANOPTO.md](PANOPTO.md) "Decisions"):
+  every folder inside a course's folder (67504's Lectures/Recitations › Week N); type and
+  group from the most specific clue (description, name, folder, folders above);
+  automatic looks read only what's new and skip courses with nothing waiting; a progress
+  bar and "Found N new links" → Found recently; a look 15 minutes after each class. Next:
+  the owner tries it on the Linux build and the phone (with someone's 67504, or a course
+  with sub-folders) and checks Matching details; reviews the new strings' Hebrew on the
+  review page (`panoptoProgress*`, `panoptoFoundNew`, `panoptoNothingNew`,
+  `panoptoFoundRecently*`, `panoptoAfterClass*`, `panoptoAlsoReads`).
 - **Windows, experimental** (released in beta.22): no reminders, tray or start at login
   yet. Check on the Windows PC that a CI build (build 29 or lower) offers beta.22 and
   updates to it (Testing on Windows, step 8): the first real Windows update. The owner
@@ -185,6 +195,17 @@ These are built and compile, but have only been exercised in tests so far:
 - **Panopto on every device** (beta.21): the owner checks on real devices that the
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
+
+From the owner's note, not planned yet (ask about each before building): a diff when
+restoring a backup; starting a semester midway (what to do with past classes); a main
+subject per meeting; the import suggestion missing for a new user; a hands-on guide for
+adding courses with the chatbot prompt; the semester name typed into the chatbot prompt
+instead of the title box; the after-class notification showing outside the session
+screen, and its "watch later" doing nothing; a step in the Panopto guide to copy the
+Client ID and secret before Next; a new version scheme; stable names for everything
+("bedrock naming"); a better data structure and test suite; Panopto matching beyond HUJI's
+conventions. Off the app: a donation page, a mascot and a better logo, a web version
+(WASM), a Google Calendar plugin.
 
 On hold: Linux above 60 Hz, crash reporting. Later: a
 translation platform, the way open source apps do it; a backup server; a more desktop-like

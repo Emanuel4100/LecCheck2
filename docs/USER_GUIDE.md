@@ -126,8 +126,15 @@ Then:
 - LecCheck finds each course's Panopto folder by its **course number**. To pick another
   folder (or none), open the course: the **Panopto recordings** part has a **Change**
   button that searches folders or takes a pasted folder link.
+- **Folders inside the course's folder are read too**, at every level (for example
+  Lectures and Recitations, each with a folder per week). The course page says which:
+  "Also reads: Lectures, Recitations".
 - A class gets the recording that started closest to its time (moved sessions included),
   once the recording is finished. Canceled sessions get none.
+- Lectures get lecture recordings and practices practice ones. LecCheck tells them apart by
+  the closest clue: the recording's description, then its name ("תרגול 3", "Lecture 5"),
+  then the folder it's in ("Recitations", "קבוצה 2"), then the folders above. A number
+  after the type is the class's number, not a group.
 - When several groups are recorded at your class's time (two practice groups, say), the
   course page asks **which group's recordings are yours**, with a suggestion from links you
   pasted before or from the room. The answer is remembered; **Change** next to it on the
@@ -146,7 +153,16 @@ Then:
 - With Developer mode on, **Matching details** (in Settings → Panopto recordings) shows why
   each session got a link or not, and can copy it all as text for a bug report.
 - It looks when the app starts or comes back (at most every 3 hours), on Android once a day
-  in the background, and when you tap **Look for recordings now**.
+  in the background, and when you tap **Look for recordings now**. These automatic looks
+  ask Panopto only for recordings added since the last one, and skip a course whose
+  finished classes all have a link. **Look for recordings now**, **Look now** on the
+  course page, **Find in Panopto** and changing a folder or group read everything again.
+- While it looks, a bar under **Look for recordings now** fills course by course and says
+  what it's reading. Then "Found 3 new links" (or "Nothing new") opens **Found recently**:
+  every link found in the last 7 days; tap one to open its class.
+- **Look after each class** (on unless you turn it off, per device): while LecCheck is
+  open, it looks for a class's recording 15 minutes after the class ends, and again after
+  30 minutes, 1 hour and 2 hours if it isn't there yet.
 - **Your other devices** (signed in to LecCheck) don't need the setup: Settings →
   Panopto recordings shows **Set up on …** with **Use it here**. Tap it, open LecCheck on
   the device you set it up on, check that both show the same 6-digit code, and tap

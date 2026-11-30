@@ -21,10 +21,18 @@ built yet).
   this build has a server and the device isn't connected. While experimental, "Next"
   leads and "Set it up" is the other choice; flip `PanoptoFeature.experimental` and "Set
   it up" leads, with "Later".
-- **Finding links**: each course's folder by its number, then every finished recording
-  goes to the class it fits best. Found links show everywhere a pasted link does
-  (Catch up on recordings, Today's button, the icons), marked "Found in Panopto" in the
-  session.
+- **Finding links**: each course's folder by its number, with every folder inside it
+  (beta.24), then every finished recording goes to the class it fits best. Found links
+  show everywhere a pasted link does (Catch up on recordings, Today's button, the icons),
+  marked "Found in Panopto" in the session.
+- **Reading only what's new** (beta.24): the device remembers what it read; automatic
+  looks ask only for newer recordings, and nothing for a course whose finished classes all
+  have a link. Buttons read everything.
+- **Progress and Found recently** (beta.24): a bar under "Look for recordings now" (course
+  by course, the folder being read), then "Found N new links" opening the links of the
+  last 7 days.
+- **Look after each class** (beta.24, on by default, per device): 15 minutes after a class
+  ends, then 30 minutes, 1 hour and 2 hours while it has no link; only while the app runs.
 - **The course page** has a Panopto part: the folder (Change: search, a pasted folder
   link, by the course number, or none), the group question when several groups are
   recorded at a meeting's time, the groups remembered (Ask again), and "Look now".
@@ -34,7 +42,8 @@ built yet).
 - **Developer mode → Matching details**: why each session got a link or not, why each
   recording wasn't used, copyable as text.
 - **Where it runs**: at start and when the app comes back (at most every 3 hours), in
-  Android's daily background task (then a sync), and on "Look now".
+  Android's daily background task (then a sync), after each class (while the app runs),
+  and on "Look now".
 - **One setup for every device** (signed in to LecCheck): connecting puts the setup and
   sign-in in the account's vault, encrypted with a key only the devices hold. Another
   device shows "Set up on <device>" with **Use it here**: both devices show a 6-digit
@@ -57,10 +66,13 @@ Code:
 | `app/lib/core/recordings/panopto_vault.dart` | The vault key, AES-GCM sealing, the server client (`VaultClient`) |
 | `app/lib/core/recordings/panopto_pairing.dart` | Pairing: the crypto, the new device's request, the answering device |
 | `app/lib/features/settings/panopto_pairing.dart` | "Use it here" and "Allow" dialogs |
-| `app/lib/core/recordings/recording_linker.dart` | The runner: folders, matching, writing, the report |
+| `app/lib/core/recordings/recording_linker.dart` | The runner: folders and their trees, what to read, matching, writing, the report, progress, Found recently |
+| `app/lib/core/recordings/recording_cache.dart` | What this device read: folders, sub-folders, recordings (`panopto_recordings.json`) |
+| `app/lib/app/after_class_looks.dart` | Looks after each class |
 | `app/lib/core/recordings/match_report.dart` | Matching details per course, and the text report |
 | `app/lib/app/recordings_controller.dart` | Providers, `PanoptoController`, `PanoptoFeature.experimental` |
-| `app/lib/features/settings/panopto_section.dart` | Settings section, setup page, connect/disconnect dialogs |
+| `app/lib/features/settings/panopto_section.dart` | Settings section (progress, result line, after-class switch), setup page, connect/disconnect dialogs |
+| `app/lib/features/settings/panopto_found_page.dart` | Found recently |
 | `app/lib/features/courses/panopto_course_section.dart` | The course page's part and the folder picker |
 | `app/lib/features/developer/panopto_debug_page.dart` | Matching details (English only) |
 | `app/lib/features/session/session_sheet.dart` | "Found in Panopto", the question after removing a link |
@@ -69,7 +81,7 @@ Code:
 | `server/src/panopto.ts` | The redirect page, the vault and pairing routes |
 | `server/src/panopto-vault.ts` | The vault and pairing in the user's Durable Object |
 | `app/test/fixtures/panopto/` | The real 80430 folder of 2026-11-16 (ids and links replaced) |
-| `app/test/core/fake_panopto.dart` | A fake Panopto that behaves like HUJI's site |
+| `app/test/core/fake_panopto.dart` | A fake Panopto that behaves like HUJI's site, with folder trees like 67504's |
 | `app/test/core/fake_vault.dart` | A fake of the server's vault endpoints, and per-device secure storage |
 
 ## How it behaves
@@ -115,9 +127,23 @@ Code:
 A recording fits a session when it starts from 30 minutes before the session to its end,
 on the session's date (its moved date and time, if moved). Then, in this order:
 
-1. **Type**: lectures don't take recordings named as practices (`תרגיל`, `תרגול`) and
-   practices don't take lectures (`שעור`, `שיעור`, `הרצאה`); labs `מעבדה`. "Other"
-   meetings take any. Hand-named recordings have no type and fit any.
+1. **Type**: lectures don't take practice recordings and practices don't take lectures;
+   labs likewise. "Other" meetings take any; a recording whose type nothing says fits any.
+   A recording's type and group come from **the most specific clue** (beta.24), each on
+   its own:
+   1. its description: the line `<type> <X>` (X is the group, whatever it is);
+   2. its name: a type word as a whole word anywhere (`Lecture 5`, `תרגול 3`); a group
+      only from an automatic name (`80430 2026-11-16 תרגיל א`: whatever follows the
+      type), a type word followed by one Hebrew letter (`תרגול ב`), or `קבוצה X` /
+      `Group X`. A number after the type in a hand-made name is the class's number;
+   3. the folder it's in, then each folder above (not the course's own folder): a name
+      starting with a type word (`Lectures`, `תרגולים - קבוצה 2`), or with `קבוצה X` /
+      `Group X`. `Week 5` says nothing.
+
+   Type words: lecture `שעור שיעור הרצאה שעורים שיעורים הרצאות lecture(s)`; practice
+   `תרגיל תרגול תרגילים תרגולים practice(s) recitation(s) tutorial(s)`; lab `מעבדה
+   מעבדות lab(s)`. Groups are compared without quote marks, spaces and leading zeros
+   (`ו'` = `ו`, `02` = `2`).
 2. **Different groups** (practice ד and ו both at 10:00):
    - The meeting has a group (chosen, or learned from pasted links): only that group's
      recordings and ones without a group count.
@@ -144,14 +170,49 @@ or 6 Archived), recordings whose name starts with another course number.
 
 - Semesters running now or ended in the last 30 days.
 - Courses with folders; a course without folders gets them by its number (the one
-  folder whose name has it, or the one of the semester's academic year, `2026-27`).
-  Several → "Choose its Panopto folder".
+  folder whose name has it, or the one of the semester's academic year, `2026-27`; a
+  folder found with one inside it that also has the number: the top one). Several →
+  "Choose its Panopto folder".
+- **Every folder inside a course's folder** (`GET folders/{id}/children`), breadth first,
+  up to 4 levels below and 80 folders in all (67504: course → Lectures, Recitations →
+  Week 1…14, about 31 folders). Recordings of other years in them match no class date.
+  Only the course's own folders are saved (`{id, name}`, synced); the tree is remembered
+  on the device.
 - With the vault, the 3 hours count for the whole account (the server keeps the last
   look's time): a device skips its look when another one looked. "Look now" always looks.
   A look that failed for a passing reason (no connection, Panopto's 5xx) gives its time
   back, so the next start looks again.
 - Each folder's recordings by `CreatedDate`, newest first, 50 a page, until a page is all
-  older than a week before the semester: 1–3 requests per course.
+  older than a week before the semester, or isn't full (the last page).
+- **Full or new only** (beta.24). Full reads (every folder's whole list, every folder's
+  sub-folders): "Look for recordings now", the course page's "Look now", Find in Panopto,
+  Change group, a changed folder or group, connecting. Automatic looks (start, return,
+  Android's daily task, after a class) read only what's new:
+  - a course whose finished classes all have a link (or are canceled, or removed) sends no
+    request: it's matched again from what the device remembers;
+  - sub-folders are listed again only for folders that had some, once a day (where a new
+    "Week 9" appears); a leaf folder isn't asked again until a full read;
+  - a folder is read when it was never read, is empty and has no sub-folders (a week made
+    ahead) or had its sub-folders listed again, holds a recording still processing, has a
+    recording from the last 14 days, or has recordings within 3 days of a class waiting
+    for its link. Others are taken from memory; a recording added late to an old week
+    folder waits for a full read;
+  - reading a folder for what's new stops at the first page holding a known recording,
+    once every known unfinished one has been seen again.
+
+  Typical: the owner's four courses, 1 request each; 67504 about 4–6 instead of ~35.
+- Up to 3 requests at a time; requests side by side share one token refresh.
+- **The device's memory**: `<app support>/panopto_recordings.json` (per folder: name,
+  sub-folders and when listed, recordings since a week before the semester, when read
+  whole or new). Written whole (temp file, then rename). Unreadable → empty → full
+  reads. Not synced, not in backups; cleared on Disconnect; folders unread for 60 days
+  dropped. Android's background isolate reads and writes the same file.
+- **Look after each class**: while the app runs and the switch is on, 15 minutes after a
+  class (of a course with a folder, or a number to find one) ends, a new-only look at that
+  course; again at 30 minutes, 1 hour and 2 hours while it has no link. It doesn't claim
+  the account's 3-hour look or delay it. After a long absence only the latest due check
+  runs; nothing past 2 hours 15 minutes. Planned at start, on return, when the schedule
+  or the connection changes, and after midnight.
 - `StartTime` is read as wall-clock digits (how HUJI sends it), unless reading it as real
   UTC fits more recordings to sessions.
 
@@ -161,7 +222,8 @@ or 6 Archived), recordings whose name starts with another course number.
 |---|---|
 | Found links (`recordingFound`), removed links (`''`) | The vault key (secure storage), or without a LecCheck sign-in the Client ID, secret and tokens |
 | The vault (server only, encrypted): Client ID, secret, tokens | |
-| Folders per course (`courses.panoptoFolders`) | The last look's report: time, links written, error |
+| Folders per course (`courses.panoptoFolders`) | The last look's report: time, links written, error; Found recently (7 days, `panopto.found`) |
+| | The folders and recordings read (`panopto_recordings.json`); "Look after each class" (`panopto.afterClass`) |
 | Groups per meeting (`meetings.panoptoGroup`) | Open group questions, courses to choose a folder for |
 | | Whether the warning was shown; matching details (memory only) |
 
@@ -180,11 +242,11 @@ Each with what it means for a user, and the likely fix.
    class time one can be taken even if another group made it; they never cause a group
    question. *Fix: parse more name patterns; prefer automatic recordings of the chosen
    group; read the folder's recorder or room if the API gives it.*
-4. **Names and descriptions are parsed the HUJI way** (course number first, `שעור`/`תרגיל`
-   and a group letter, `יום ב 12:00 - 13:45`, the room on the next line). Another
-   university's names give no type or group: no questions, closest start only. Group
-   letters are compared exactly (`ו` ≠ `ו'`, `06` ≠ `6`). *Fix: normalize letters; a
-   per-site parser.*
+4. **Names and descriptions are parsed mostly the HUJI way** (course number first,
+   `שעור`/`תרגיל` and a group letter, `יום ב 12:00 - 13:45`, the room on the next line).
+   Since beta.24 English type words and folder names count too, and groups are compared
+   without quote marks or leading zeros. A group letter and a group number (`ב` and `2`)
+   are still different groups. *Fix: a per-site parser.*
 5. **Canceled sessions never get a link**, even when Panopto shows the class happened (13
    of the owner's canceled sessions have recordings). *Fix: "Canceled but recorded" hint.*
 6. **Make-up classes** (a recording of the user's group at a time with no session) are
@@ -223,7 +285,8 @@ Each with what it means for a user, and the likely fix.
     The setup guide has no pictures yet. HUJI could turn user-created clients off; then
     links are pasted by hand again.
 17. **Matching details live in memory** for this run of the app (not after a restart, not
-    from Android's background look).
+    from Android's background look). The recordings read are remembered since beta.24, so
+    a look with nothing waiting rebuilds them without a request.
 18. **Desktop sign-in** uses loopback port 43823, like Google sign-in.
 19. **Rate limits are unknown** (no headers seen). The 3-hour throttle keeps requests few.
 20. **Pairing needs LecCheck open on a device with the key.** There's no push to wake a
@@ -237,6 +300,12 @@ Each with what it means for a user, and the likely fix.
     LecCheck account never uses the key.
 23. **A beta.20 device whose account already has a vault** keeps its own connection until
     "Use it here" (Settings says so); pairing then revokes its own sign-in.
+24. **New-only looks miss changes to old recordings** (renamed, deleted, moved into an old
+    week folder) until a full read ("Look for recordings now").
+25. **A page under 50 is taken as the last one.** If a Panopto site listed fewer per page,
+    only the first page of each folder would be read.
+26. **Look after each class runs only while the app does** (no background task on phones
+    for it); every open device that's connected looks.
 
 ## Ideas to make it better
 
@@ -256,11 +325,18 @@ Roughly by value:
 8. **"N new recordings"** on Catch up on recordings.
 9. **Use the description's slot** (`יום ב 12:00 - 13:45`) to confirm a match or to match
    recordings that started late.
-10. **Normalize group letters** and parse other universities' names.
+10. ~~**Normalize group letters**~~ (quote marks, leading zeros: beta.24); parse other
+    universities' names.
 11. **Pairing from a notification**: ask on the phone with a notification instead of
     waiting for the app to be opened (needs push, or a short background poll).
 12. **Search inside recordings** (`folders/{id}/sessions/search` finds words in the
     lecture, without timestamps) and **thumbnails** (public images).
+13. **Folders as groups**: when parallel sub-folders (Group A, Group B) both have a
+    recording at a class's time and their names give no group, ask "which folder is
+    yours?" like the group question.
+14. **A notification** when a missed class's recording is found.
+15. **Look after each class on Android in the background** (a one-off WorkManager task
+    at the class's end + 15 minutes).
 
 ## Debugging a missing link
 
@@ -430,6 +506,21 @@ Devices or server, compared:
 | When links appear | When a connected device runs: opening the app, Android's daily task, "Look now" | On a schedule, even if no device runs |
 | New code | App, plus a tiny redirect page on the server | Account registry, the server writing user data with its own clock, cron, limits |
 
+For beta.24 (owner, 2026-11-30, from the Obsidian note; the sub-folder layout from the
+owner's screenshots of course 67504):
+
+| Question | Decision |
+|---|---|
+| "Diff" means | Both: only new recordings, and skip courses with nothing waiting |
+| When to read everything | "Look for recordings now", the course page's "Look now", Find in Panopto, changing a folder or group |
+| Sub-folders | All levels, automatically; the course page lists them |
+| Type and group clues | The most specific wins: description, name, its folder, folders above |
+| Progress | A bar and a step line under the button; "Found N new links" / "Nothing new" after |
+| Found list | Everything found in the last 7 days |
+| After each class | 15 min, then 30 min, 1 h, 2 h; on by default; while the app runs |
+| Course page "Look now" | Whole lists |
+| Not now | A Stop button; progress on the course page |
+
 For the vault and pairing (owner, 2026-11-17, after the Linux app asked for the setup
 again):
 
@@ -558,6 +649,15 @@ only reads; the code comparison stops one that swaps in its own key.
 
 ## Tests
 
+- `test/domain/recording_match_test.dart` (also): clues from names and folders, numbers
+  that aren't groups, normalized groups, a hand-named recording in a practices folder.
+- `test/core/recording_tree_test.dart`: 67504's tree (week folders typed by their
+  parent), new-only looks (which folders are read, request counts), nothing waiting = no
+  request, a new week folder the next day, a deleted recording forgotten by a full read, a
+  processing one asked again, an unreadable memory file, the 80-folder cap, the top
+  folder from search, looks after class not throttled, progress, Found recently.
+- `test/core/after_class_looks_test.dart`: when each check is due, the latest only after
+  an absence, a link ending the checks, off, a look already running, midnight.
 - `test/domain/recording_match_test.dart`: the real folder against the owner's meetings
   (each meeting's recordings, the parallel groups' question, suggestions from links and
   room, a chosen or learned group), canceled, removed and pasted links, not over yet and
