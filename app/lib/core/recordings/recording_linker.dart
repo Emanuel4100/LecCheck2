@@ -112,6 +112,57 @@ class LinkerReport {
   };
 }
 
+/// A link a look found, for "Found recently" (kept 7 days on the device).
+class FoundEntry {
+  const FoundEntry({
+    required this.sessionId,
+    required this.courseId,
+    required this.courseName,
+    required this.date,
+    required this.startMin,
+    required this.type,
+    required this.at,
+  });
+
+  static FoundEntry? fromJson(Map<String, Object?> json) {
+    final date = LocalDate.tryParse(json['date'] as String?);
+    final at = json['at'];
+    final session = json['session'];
+    if (date == null || at is! int || session is! String) return null;
+    return FoundEntry(
+      sessionId: session,
+      courseId: json['course'] as String? ?? '',
+      courseName: json['name'] as String? ?? '',
+      date: date,
+      startMin: json['start'] as int? ?? 0,
+      type: SessionType.fromKey(json['type'] as String?),
+      at: DateTime.fromMillisecondsSinceEpoch(at),
+    );
+  }
+
+  final String sessionId;
+  final String courseId;
+
+  /// The course's name when it was found (the course may be gone since).
+  final String courseName;
+  final LocalDate date;
+  final int startMin;
+  final SessionType type;
+
+  /// When it was found.
+  final DateTime at;
+
+  Map<String, Object?> toJson() => {
+    'session': sessionId,
+    'course': courseId,
+    'name': courseName,
+    'date': date.toIso(),
+    'start': startMin,
+    'type': type.key,
+    'at': at.millisecondsSinceEpoch,
+  };
+}
+
 /// What Panopto has for one session ([RecordingLinker.check]).
 class SessionCheck {
   const SessionCheck({
@@ -251,8 +302,59 @@ class RecordingLinker {
   /// … or whose recordings are this close to a class still waiting.
   static const nearDays = 3;
 
+  /// "Found recently" shows the links found in this time.
+  static const foundFor = Duration(days: 7);
+
   static const _reportKey = 'panopto.report';
   static const _startedKey = 'panopto.started';
+  static const _foundKey = 'panopto.found';
+
+  /// The links found in the last [foundFor], newest first.
+  List<FoundEntry> get found {
+    final raw = prefs.getString(_foundKey);
+    if (raw == null) return const [];
+    try {
+      final since = _clock().subtract(foundFor);
+      return [
+          for (final e in jsonDecode(raw) as List)
+            if (e is Map) ?FoundEntry.fromJson(e.cast()),
+        ].where((e) => e.at.isAfter(since)).toList()
+        ..sort((a, b) => b.at.compareTo(a.at));
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// Adds the links a look wrote to [found]; a session found again keeps
+  /// only its newest entry.
+  Future<void> _remember(
+    List<(FoundRecording, String)> written,
+    DateTime at,
+  ) async {
+    if (written.isEmpty) return;
+    final fresh = [
+      for (final (f, courseName) in written)
+        FoundEntry(
+          sessionId: f.session.id,
+          courseId: f.session.courseId,
+          courseName: courseName,
+          date: f.session.date,
+          startMin: f.session.startMin,
+          type: f.session.type,
+          at: at,
+        ),
+    ];
+    final ids = {for (final e in fresh) e.sessionId};
+    final all = [
+      ...fresh,
+      for (final e in found)
+        if (!ids.contains(e.sessionId)) e,
+    ];
+    await prefs.setString(
+      _foundKey,
+      jsonEncode([for (final e in all) e.toJson()]),
+    );
+  }
 
   LinkerReport get report {
     final raw = prefs.getString(_reportKey);
@@ -267,6 +369,7 @@ class RecordingLinker {
   Future<void> clearReport() async {
     await prefs.remove(_reportKey);
     await prefs.remove(_startedKey);
+    await prefs.remove(_foundKey);
     await _cache.clear();
   }
 
@@ -343,6 +446,7 @@ class RecordingLinker {
     ];
     String? error;
     final looks = <CourseLook>[];
+    final newLinks = <(FoundRecording, String)>[];
     try {
       final api = await connection.api();
       if (api == null) return null;
@@ -437,7 +541,9 @@ class RecordingLinker {
           await repo.setPanoptoGroup(meetingId, group);
           DevLog.add('Panopto: group $group learned from pasted links');
         }
-        final wrote = await repo.setFoundRecordings(result.links);
+        final changed = await repo.setFoundRecordings(result.links);
+        newLinks.addAll([for (final f in changed) (f, course.name)]);
+        final wrote = changed.length;
         written += wrote;
         questions.addAll([
           for (final q in result.questions) OpenGroupQuestion(course.id, q),
@@ -471,6 +577,7 @@ class RecordingLinker {
       if (e.isPassing && !afterClass) await _giveBack(shared);
     } finally {
       await _cache.save(now);
+      await _remember(newLinks, _clock());
     }
     final next = LinkerReport(
       at: _clock(),

@@ -2349,11 +2349,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String panoptoLastLook(String when) {
-    return 'חיפוש אחרון: $when';
-  }
-
-  @override
   String panoptoFoundCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2370,6 +2365,69 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoLookNow => 'חיפוש הקלטות עכשיו';
+
+  @override
+  String panoptoProgressCourses(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'קורס $done מתוך $total',
+      one: 'קורס $done מתוך 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String panoptoProgressFolders(String course) {
+    return '$course · מחפשת את התיקיות';
+  }
+
+  @override
+  String panoptoProgressReading(String course, String folder) {
+    return '$course · קוראת את \"$folder\"';
+  }
+
+  @override
+  String panoptoProgressMatching(String course) {
+    return '$course · מתאימה הקלטות לשיעורים';
+  }
+
+  @override
+  String panoptoFoundNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נמצאו $count קישורים חדשים',
+      one: 'נמצא קישור חדש אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get panoptoNothingNew => 'אין חדש';
+
+  @override
+  String get panoptoFoundRecently => 'נמצאו לאחרונה';
+
+  @override
+  String get panoptoFoundRecentlyIntro =>
+      'קישורים שנמצאו ב־Panopto ב־7 הימים האחרונים. אפשר להקיש על אחד כדי לפתוח את השיעור.';
+
+  @override
+  String get panoptoFoundRecentlyEmpty =>
+      'לא נמצאו קישורים ב־7 הימים האחרונים.';
+
+  @override
+  String get panoptoAfterClass => 'חיפוש אחרי כל שיעור';
+
+  @override
+  String get panoptoAfterClassSubtitle =>
+      '15 דקות אחרי שהשיעור נגמר, ושוב אם ההקלטה עוד לא שם';
+
+  @override
+  String panoptoAlsoReads(String folders) {
+    return 'קוראת גם את: $folders';
+  }
 
   @override
   String get panoptoReconnect => 'התחברות מחדש';

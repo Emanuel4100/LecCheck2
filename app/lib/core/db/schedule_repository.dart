@@ -669,21 +669,22 @@ class ScheduleRepository {
 
   /// Saves links found in Panopto, in their own column: the user's link
   /// (pasted or removed) always wins over them, also when it reaches this
-  /// device later through sync. Returns how many changed.
-  Future<int> setFoundRecordings(Iterable<FoundRecording> found) =>
-      db.transaction(() async {
-        var written = 0;
-        for (final f in found) {
-          final row = await _find(_overrides, f.session.id);
-          final live = row != null && !row.deleted;
-          if (live && row.recordingUrl != null) continue;
-          final url = f.recording.viewerUrl;
-          if (live && row.recordingFound == url) continue;
-          await _patchOverride(f.session, {'recordingFound': url});
-          written++;
-        }
-        return written;
-      });
+  /// device later through sync. Returns the ones that changed.
+  Future<List<FoundRecording>> setFoundRecordings(
+    Iterable<FoundRecording> found,
+  ) => db.transaction(() async {
+    final written = <FoundRecording>[];
+    for (final f in found) {
+      final row = await _find(_overrides, f.session.id);
+      final live = row != null && !row.deleted;
+      if (live && row.recordingUrl != null) continue;
+      final url = f.recording.viewerUrl;
+      if (live && row.recordingFound == url) continue;
+      await _patchOverride(f.session, {'recordingFound': url});
+      written.add(f);
+    }
+    return written;
+  });
 
   /// Empties the links found in Panopto (all, or only [courseId]'s or
   /// [meetingId]'s), so they can be found again. Links the user pasted stay.

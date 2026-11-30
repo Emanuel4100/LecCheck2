@@ -10,6 +10,7 @@ import '../../app/widgets/common.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../core/recordings/panopto_api.dart';
 import '../../core/recordings/panopto_connection.dart';
+import '../../core/recordings/recording_linker.dart';
 import '../../domain/local_date.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../developer/developer_page.dart';
@@ -24,6 +25,66 @@ String panoptoErrorText(String code, AppLocalizations l) => switch (code) {
   'network' => l.panoptoErrorNetwork,
   _ => l.panoptoErrorOther(code),
 };
+
+/// A look's progress: a bar that fills course by course, how many courses,
+/// and what it's doing.
+class LookProgressView extends StatelessWidget {
+  const LookProgressView({super.key, required this.progress});
+
+  final LookProgress progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final p = progress;
+    final step = switch (p.step) {
+      LookStep.folders => l.panoptoProgressFolders(p.courseName),
+      LookStep.reading => l.panoptoProgressReading(
+        p.courseName,
+        p.folder ?? '',
+      ),
+      LookStep.matching => l.panoptoProgressMatching(p.courseName),
+    };
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: p.fraction),
+                  duration: MediaQuery.disableAnimationsOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 250),
+                  builder: (_, value, _) =>
+                      LinearProgressIndicator(value: value),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                l.panoptoProgressCourses(p.course + 1, p.courses),
+                style: muted,
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            step,
+            style: muted,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 /// A small "Experimental" label.
 class ExperimentalBadge extends StatelessWidget {
@@ -118,11 +179,7 @@ class PanoptoSection extends ConsumerWidget {
               title: Text(l.panoptoConnectedTo(view.site ?? '')),
               subtitle: Text(
                 [
-                  [
-                    if (report.at != null)
-                      l.panoptoLastLook(_when(context, report.at!)),
-                    l.panoptoFoundCount(found),
-                  ].join(' · '),
+                  l.panoptoFoundCount(found),
                   if (view.shared) l.panoptoShared,
                 ].join('\n'),
               ),
@@ -148,7 +205,7 @@ class PanoptoSection extends ConsumerWidget {
               child: Text(l.panoptoUseHere),
             ),
           ),
-        if (view.busy) const LinearProgressIndicator(),
+        if (view.busy && view.progress == null) const LinearProgressIndicator(),
         if (view.status == PanoptoStatus.connected) ...[
           if (report.error != null && report.error != 'reconnect')
             ListTile(
@@ -169,6 +226,30 @@ class PanoptoSection extends ConsumerWidget {
             enabled: !view.busy,
             onTap: controller.lookNow,
           ),
+          if (view.progress case final progress?)
+            LookProgressView(progress: progress)
+          else if (report.at != null && report.error == null && !view.busy)
+            ListTile(
+              key: const ValueKey('panoptoResult'),
+              leading: Icon(
+                report.written > 0 ? LecIcons.check : LecIcons.info,
+              ),
+              title: Text(
+                [
+                  if (report.written > 0)
+                    l.panoptoFoundNew(report.written)
+                  else
+                    l.panoptoNothingNew,
+                  _when(context, report.at!),
+                ].join(' · '),
+              ),
+              trailing: view.found.isEmpty
+                  ? null
+                  : const Icon(LecIcons.chevronEnd),
+              onTap: view.found.isEmpty
+                  ? null
+                  : () => context.push('/panopto-found'),
+            ),
         ],
         // Developer mode: how each course matched (English only).
         if (view.status != PanoptoStatus.off &&

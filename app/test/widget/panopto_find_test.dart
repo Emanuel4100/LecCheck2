@@ -79,6 +79,18 @@ class _ScriptedLinker extends RecordingLinker {
     String meetingId,
   ) async => groups;
 
+  /// What a look does; by default nothing.
+  Future<LinkerReport?> Function(void Function(LookProgress)? onProgress)?
+  onRun;
+  LinkerReport fixedReport = const LinkerReport();
+  List<FoundEntry> fixedFound = const [];
+
+  @override
+  LinkerReport get report => fixedReport;
+
+  @override
+  List<FoundEntry> get found => fixedFound;
+
   @override
   Future<LinkerReport?> run({
     bool force = false,
@@ -86,7 +98,7 @@ class _ScriptedLinker extends RecordingLinker {
     LookMode? mode,
     bool afterClass = false,
     void Function(LookProgress)? onProgress,
-  }) async => null;
+  }) async => onRun?.call(onProgress);
 }
 
 Future<(ProviderContainer, ScheduleRepository, _ScriptedLinker)> _start(
@@ -334,5 +346,77 @@ void main() {
     await _settle(tester);
     final groups = await tester.runAsync(repo.panoptoGroups);
     expect(groups!['m1'], 'ב');
+  });
+
+  testWidgets('Settings: progress while looking, then what was found', (
+    tester,
+  ) async {
+    final (container, _, linker) = await _start(tester);
+    final session = container
+        .read(occurrenceIndexProvider)
+        .all
+        .firstWhere((o) => o.date == LocalDate.parse('2026-10-20'));
+    final done = Completer<void>();
+    linker.onRun = (onProgress) async {
+      onProgress?.call(
+        const LookProgress(
+          course: 0,
+          courses: 2,
+          courseName: 'Calculus',
+          step: LookStep.reading,
+          folder: 'Lectures › Week 1',
+          foldersDone: 1,
+          folders: 3,
+        ),
+      );
+      await done.future;
+      linker
+        ..fixedReport = LinkerReport(at: _now, written: 1)
+        ..fixedFound = [
+          FoundEntry(
+            sessionId: session.id,
+            courseId: 'c1',
+            courseName: 'Calculus',
+            date: session.date,
+            startMin: session.startMin,
+            type: session.type,
+            at: _now,
+          ),
+        ];
+      return linker.fixedReport;
+    };
+    container.read(routerProvider).go('/settings');
+    await _settle(tester);
+    await tester.tap(find.text('Panopto recordings'));
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('panoptoResult')), findsNothing);
+    await tester.tap(find.text('Look for recordings now'));
+    await _settle(tester);
+    expect(find.text('Looking for recordings…'), findsOneWidget);
+    expect(find.text('1 of 2 courses'), findsOneWidget);
+    expect(find.text('Calculus · reading "Lectures › Week 1"'), findsOneWidget);
+    done.complete();
+    await _settle(tester);
+    expect(find.text('1 of 2 courses'), findsNothing);
+    expect(find.textContaining('Found 1 new link · '), findsOneWidget);
+    await tester.tap(find.textContaining('Found 1 new link'));
+    await _settle(tester);
+    expect(find.text('Found recently'), findsOneWidget);
+    expect(find.textContaining('Lecture · '), findsOneWidget);
+    await tester.tap(find.textContaining('Lecture · '));
+    await _settle(tester);
+    expect(find.byType(SessionSheet), findsOneWidget);
+  });
+
+  testWidgets('Settings: a look that found nothing says so', (tester) async {
+    final (container, _, linker) = await _start(tester);
+    linker.fixedReport = LinkerReport(at: _now);
+    container.read(routerProvider).go('/settings');
+    await _settle(tester);
+    await tester.tap(find.text('Panopto recordings'));
+    await _settle(tester);
+    await container.read(panoptoProvider.notifier).reload();
+    await _settle(tester);
+    expect(find.textContaining('Nothing new · '), findsOneWidget);
   });
 }

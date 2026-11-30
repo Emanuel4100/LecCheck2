@@ -27,6 +27,8 @@ class PanoptoView {
     this.busy = false,
     this.report = const LinkerReport(),
     this.looks = const [],
+    this.progress,
+    this.found = const [],
   });
 
   final PanoptoStatus status;
@@ -53,12 +55,20 @@ class PanoptoView {
   /// the app (Developer mode).
   final List<CourseLook> looks;
 
+  /// Where the running look is; null when none is.
+  final LookProgress? progress;
+
+  /// Links found in the last 7 days, newest first.
+  final List<FoundEntry> found;
+
   PanoptoView copyWith({
     PanoptoStatus? status,
     String? site,
     bool? busy,
     LinkerReport? report,
     List<CourseLook>? looks,
+    LookProgress? Function()? progress,
+    List<FoundEntry>? found,
   }) => PanoptoView(
     status: status ?? this.status,
     site: site ?? this.site,
@@ -68,10 +78,16 @@ class PanoptoView {
     busy: busy ?? this.busy,
     report: report ?? this.report,
     looks: looks ?? this.looks,
+    progress: progress == null ? this.progress : progress(),
+    found: found ?? this.found,
   );
 
   /// What [info] says about this device's connection; the rest stays.
-  PanoptoView withInfo(PanoptoInfo info, LinkerReport report) => PanoptoView(
+  PanoptoView withInfo(
+    PanoptoInfo info,
+    LinkerReport report,
+    List<FoundEntry> found,
+  ) => PanoptoView(
     status: info.status,
     site: info.site,
     device: info.device,
@@ -80,6 +96,8 @@ class PanoptoView {
     busy: busy,
     report: report,
     looks: looks,
+    progress: progress,
+    found: found,
   );
 
   /// The open group questions of [courseId].
@@ -166,14 +184,15 @@ class PanoptoController extends Notifier<PanoptoView> {
   @override
   PanoptoView build() {
     Future.microtask(reload);
-    return PanoptoView(report: ref.read(recordingLinkerProvider).report);
+    final linker = ref.read(recordingLinkerProvider);
+    return PanoptoView(report: linker.report, found: linker.found);
   }
 
   /// Reads this device's connection again.
   Future<void> reload() async {
     try {
       final info = await _connection.info();
-      state = state.withInfo(info, _linker.report);
+      state = state.withInfo(info, _linker.report, _linker.found);
     } on Object catch (e) {
       DevLog.add('Panopto state unreadable: $e');
     }
@@ -289,11 +308,29 @@ class PanoptoController extends Notifier<PanoptoView> {
   Future<void> lookNow({String? courseId}) =>
       _look(force: true, courseId: courseId);
 
-  Future<void> _look({required bool force, String? courseId}) async {
+  /// Looks at [courseId] right after one of its classes ended: only what's
+  /// new, without holding back the next automatic look. Waits for a look
+  /// that's running; false when it couldn't look.
+  Future<bool> lookAfterClass(String courseId) async {
+    if (state.busy) return false;
+    await _look(force: false, courseId: courseId, afterClass: true);
+    return true;
+  }
+
+  Future<void> _look({
+    required bool force,
+    String? courseId,
+    bool afterClass = false,
+  }) async {
     if (state.busy) return;
     state = state.copyWith(busy: true);
     try {
-      final report = await _linker.run(force: force, courseId: courseId);
+      final report = await _linker.run(
+        force: force,
+        courseId: courseId,
+        afterClass: afterClass,
+        onProgress: (p) => state = state.copyWith(progress: () => p),
+      );
       if (report != null) {
         final fresh = {for (final c in report.courses) c.courseId};
         state = state.copyWith(
@@ -307,7 +344,7 @@ class PanoptoController extends Notifier<PanoptoView> {
     } on Object catch (e) {
       debugPrint('Panopto look failed: $e');
     } finally {
-      state = state.copyWith(busy: false);
+      state = state.copyWith(busy: false, progress: () => null);
       await reload();
     }
   }

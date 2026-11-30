@@ -3992,12 +3992,6 @@ abstract class AppLocalizations {
   /// **'Connected to {site}'**
   String panoptoConnectedTo(String site);
 
-  /// No description provided for @panoptoLastLook.
-  ///
-  /// In en, this message translates to:
-  /// **'Last look: {when}'**
-  String panoptoLastLook(String when);
-
   /// No description provided for @panoptoFoundCount.
   ///
   /// In en, this message translates to:
@@ -4015,6 +4009,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Look for recordings now'**
   String get panoptoLookNow;
+
+  /// No description provided for @panoptoProgressCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{done} of 1 course} other{{done} of {total} courses}}'**
+  String panoptoProgressCourses(int done, int total);
+
+  /// No description provided for @panoptoProgressFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'{course} · finding its folders'**
+  String panoptoProgressFolders(String course);
+
+  /// No description provided for @panoptoProgressReading.
+  ///
+  /// In en, this message translates to:
+  /// **'{course} · reading \"{folder}\"'**
+  String panoptoProgressReading(String course, String folder);
+
+  /// No description provided for @panoptoProgressMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'{course} · matching recordings to classes'**
+  String panoptoProgressMatching(String course);
+
+  /// No description provided for @panoptoFoundNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Found 1 new link} other{Found {count} new links}}'**
+  String panoptoFoundNew(int count);
+
+  /// No description provided for @panoptoNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new'**
+  String get panoptoNothingNew;
+
+  /// No description provided for @panoptoFoundRecently.
+  ///
+  /// In en, this message translates to:
+  /// **'Found recently'**
+  String get panoptoFoundRecently;
+
+  /// No description provided for @panoptoFoundRecentlyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Links found in Panopto in the last 7 days. Tap one to open its class.'**
+  String get panoptoFoundRecentlyIntro;
+
+  /// No description provided for @panoptoFoundRecentlyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No links found in the last 7 days.'**
+  String get panoptoFoundRecentlyEmpty;
+
+  /// No description provided for @panoptoAfterClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Look after each class'**
+  String get panoptoAfterClass;
+
+  /// No description provided for @panoptoAfterClassSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'15 minutes after a class ends, and again if its recording isn\'t there yet'**
+  String get panoptoAfterClassSubtitle;
+
+  /// No description provided for @panoptoAlsoReads.
+  ///
+  /// In en, this message translates to:
+  /// **'Also reads: {folders}'**
+  String panoptoAlsoReads(String folders);
 
   /// No description provided for @panoptoReconnect.
   ///

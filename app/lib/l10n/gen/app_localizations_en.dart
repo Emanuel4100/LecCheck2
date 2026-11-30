@@ -2356,11 +2356,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String panoptoLastLook(String when) {
-    return 'Last look: $when';
-  }
-
-  @override
   String panoptoFoundCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2377,6 +2372,68 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panoptoLookNow => 'Look for recordings now';
+
+  @override
+  String panoptoProgressCourses(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done of $total courses',
+      one: '$done of 1 course',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String panoptoProgressFolders(String course) {
+    return '$course · finding its folders';
+  }
+
+  @override
+  String panoptoProgressReading(String course, String folder) {
+    return '$course · reading \"$folder\"';
+  }
+
+  @override
+  String panoptoProgressMatching(String course) {
+    return '$course · matching recordings to classes';
+  }
+
+  @override
+  String panoptoFoundNew(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Found $count new links',
+      one: 'Found 1 new link',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get panoptoNothingNew => 'Nothing new';
+
+  @override
+  String get panoptoFoundRecently => 'Found recently';
+
+  @override
+  String get panoptoFoundRecentlyIntro =>
+      'Links found in Panopto in the last 7 days. Tap one to open its class.';
+
+  @override
+  String get panoptoFoundRecentlyEmpty => 'No links found in the last 7 days.';
+
+  @override
+  String get panoptoAfterClass => 'Look after each class';
+
+  @override
+  String get panoptoAfterClassSubtitle =>
+      '15 minutes after a class ends, and again if its recording isn\'t there yet';
+
+  @override
+  String panoptoAlsoReads(String folders) {
+    return 'Also reads: $folders';
+  }
 
   @override
   String get panoptoReconnect => 'Connect again';

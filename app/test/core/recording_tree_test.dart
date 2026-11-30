@@ -222,6 +222,21 @@ void main() {
     );
   });
 
+  test('links found are listed for 7 days, once per class', () async {
+    week(1);
+    await look(mode: LookMode.full);
+    expect(linker.found, hasLength(2));
+    expect(linker.found.first.courseName, 'אלגוריתמים');
+    // Found again (after the user's "Put it back", say): one entry.
+    await repo.clearFoundRecordings(courseId: algorithms.id);
+    now = now.add(const Duration(days: 3));
+    await look(mode: LookMode.full);
+    expect(linker.found, hasLength(2));
+    expect(linker.found.every((e) => e.at == now), isTrue);
+    now = now.add(const Duration(days: 8));
+    expect(linker.found, isEmpty);
+  });
+
   test(
     'the folder search finds the course folder, not one inside it',
     () async {
