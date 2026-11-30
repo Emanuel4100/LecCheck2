@@ -924,7 +924,14 @@ abstract final class RecordingMatcher {
 
   /// A session that may get a link and has none yet: what a look is for.
   static bool isWaiting(Occurrence s, DateTime now) =>
-      _mayFill(s, now) && s.recordingUrl == null;
+      s.hasEnded(now) && willWait(s);
+
+  /// A session that will wait for a link once it's over: a class, not
+  /// canceled, without a link (pasted, found or removed).
+  static bool willWait(Occurrence s) =>
+      !s.isCanceled &&
+      s.type != SessionType.reception &&
+      s.recordingUrl == null;
 
   /// Sessions that may get a link: over, not canceled, real classes, and
   /// either without a link or with one found automatically. A link cleared

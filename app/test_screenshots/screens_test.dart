@@ -450,6 +450,22 @@ void main() {
           ),
         ],
       ),
+      found: [
+        for (final (meeting, date, start, type) in [
+          ('calc-l', const LocalDate(2026, 11, 8), 600, SessionType.lecture),
+          ('calc-p', const LocalDate(2026, 11, 3), 840, SessionType.practice),
+          ('calc-l', const LocalDate(2026, 11, 1), 600, SessionType.lecture),
+        ])
+          FoundEntry(
+            sessionId: sessionId(meeting, date),
+            courseId: 'calc',
+            courseName: '',
+            date: date,
+            startMin: start,
+            type: type,
+            at: _now.subtract(const Duration(hours: 1)),
+          ),
+      ],
     );
     final c = await _pumpApp(
       tester,
@@ -482,6 +498,41 @@ void main() {
     await tester.ensureVisible(find.byType(PanoptoCourseSection));
     await _settle(tester);
     await _shot(tester, 'he_dark_course_panopto');
+    await _go(tester, c, '/panopto-found');
+    await _shot(tester, 'he_dark_panopto_found');
+
+    // A look running.
+    final looking = await _pumpApp(
+      tester,
+      locale: 'en',
+      mode: ThemeMode.light,
+      overrides: [
+        panoptoRedirectProvider.overrideWithValue(redirect),
+        panoptoProvider.overrideWith(
+          () => _FixedPanopto(
+            const PanoptoView(
+              status: PanoptoStatus.connected,
+              site: 'huji.cloud.panopto.eu',
+              busy: true,
+              progress: LookProgress(
+                course: 1,
+                courses: 4,
+                courseName: 'Data Structures',
+                step: LookStep.reading,
+                folder: 'Recitations › Week 5',
+                foldersDone: 9,
+                folders: 17,
+              ),
+            ),
+          ),
+        ),
+        foundRecordingCountProvider.overrideWith((ref) => Stream.value(9)),
+      ],
+    );
+    await _go(tester, looking, '/settings');
+    await tester.tap(find.text('Panopto recordings'));
+    await _settle(tester);
+    await _shot(tester, 'en_light_panopto_progress');
   });
 
   testWidgets('Panopto on another device', (tester) async {
@@ -639,23 +690,19 @@ void main() {
     await _shot(tester, 'en_dark_stats');
   });
 
-  testWidgets(
-    'Desktop · English · dark',
-    (tester) async {
-      final c = await _pumpApp(
-        tester,
-        locale: 'en',
-        mode: ThemeMode.dark,
-        size: const Size(1440, 900),
-        pixelRatio: 1,
-      );
-      await _go(tester, c, '/week');
-      await tester.tap(find.text('Data Structures').first);
-      await _settle(tester);
-      await _shot(tester, 'desktop_dark_week');
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.linux),
-  );
+  testWidgets('Desktop · English · dark', (tester) async {
+    final c = await _pumpApp(
+      tester,
+      locale: 'en',
+      mode: ThemeMode.dark,
+      size: const Size(1440, 900),
+      pixelRatio: 1,
+    );
+    await _go(tester, c, '/week');
+    await tester.tap(find.text('Data Structures').first);
+    await _settle(tester);
+    await _shot(tester, 'desktop_dark_week');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('Desktop · English · light', (tester) async {
     final c = await _pumpApp(

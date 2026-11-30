@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/adaptive.dart';
+import 'app/after_class_looks.dart';
 import 'app/app.dart';
 import 'app/background_reminders.dart';
 import 'app/move_controller.dart';
@@ -21,6 +22,8 @@ import 'app/update_controller.dart';
 import 'app/widget_controller.dart';
 import 'core/dev/dev_log.dart';
 import 'core/dev/frame_stats.dart';
+import 'core/recordings/panopto_connection.dart';
+import 'domain/local_date.dart';
 import 'core/report/report_sender.dart';
 import 'features/settings/move_dialog.dart';
 import 'features/settings/panopto_pairing.dart';
@@ -60,6 +63,7 @@ Future<void> main() async {
     _dailySnapshots(container);
     _updateChecks(container);
     _recordingLinks(container);
+    _afterClassLooks(container);
     _panoptoPairing(container);
   });
 }
@@ -70,6 +74,46 @@ void _recordingLinks(ProviderContainer container) {
   void look() => container.read(panoptoProvider.notifier).lookIfDue();
   look();
   AppLifecycleListener(onResume: look);
+}
+
+/// Panopto recordings: a look at a course's new recordings 15 minutes after
+/// each of its classes, then again while the class has no link. Planned at
+/// start, on return to the app, when the schedule or the connection
+/// changes, and when the switch in Settings does.
+void _afterClassLooks(ProviderContainer container) {
+  final looks = AfterClassLooks(
+    sessions: () async {
+      final repo = container.read(repositoryProvider);
+      final today = LocalDate.today();
+      final window = await repo.loadWindow(today.addDays(-1), today);
+      final folders = await repo.panoptoFolders();
+      final codes = {
+        for (final data in window.semesters)
+          for (final c in data.courses) c.id: c.code.trim(),
+      };
+      return [
+        for (final s in window.index.all)
+          // A folder set, or one to find by the course number; not "none".
+          if (switch (folders[s.courseId]) {
+            null => (codes[s.courseId] ?? '').isNotEmpty,
+            final refs => refs.isNotEmpty,
+          })
+            s,
+      ];
+    },
+    look: (courseId) =>
+        container.read(panoptoProvider.notifier).lookAfterClass(courseId),
+    enabled: () =>
+        container.read(panoptoProvider).status == PanoptoStatus.connected &&
+        container.read(panoptoAfterClassProvider),
+  );
+  void plan() => unawaited(looks.tick());
+  plan();
+  AppLifecycleListener(onResume: plan);
+  container
+    ..listen(occurrenceIndexProvider, (_, _) => plan())
+    ..listen(panoptoProvider.select((v) => v.status), (_, _) => plan())
+    ..listen(panoptoAfterClassProvider, (_, _) => plan());
 }
 
 /// On a device holding the Panopto vault key: answers the account's new

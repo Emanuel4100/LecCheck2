@@ -309,8 +309,8 @@ class PanoptoController extends Notifier<PanoptoView> {
       _look(force: true, courseId: courseId);
 
   /// Looks at [courseId] right after one of its classes ended: only what's
-  /// new, without holding back the next automatic look. Waits for a look
-  /// that's running; false when it couldn't look.
+  /// new, without holding back the next automatic look. False when another
+  /// look was running (try again later).
   Future<bool> lookAfterClass(String courseId) async {
     if (state.busy) return false;
     await _look(force: false, courseId: courseId, afterClass: true);
@@ -422,4 +422,21 @@ class PanoptoController extends Notifier<PanoptoView> {
 
 final panoptoProvider = NotifierProvider<PanoptoController, PanoptoView>(
   PanoptoController.new,
+);
+
+/// "Look after each class" on this device: on unless turned off.
+class AfterClassSwitch extends Notifier<bool> {
+  static const key = 'panopto.afterClass';
+
+  @override
+  bool build() => ref.read(sharedPrefsProvider).getBool(key) ?? true;
+
+  Future<void> set(bool on) async {
+    state = on;
+    await ref.read(sharedPrefsProvider).setBool(key, on);
+  }
+}
+
+final panoptoAfterClassProvider = NotifierProvider<AfterClassSwitch, bool>(
+  AfterClassSwitch.new,
 );

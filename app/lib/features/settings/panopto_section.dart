@@ -250,6 +250,14 @@ class PanoptoSection extends ConsumerWidget {
                   ? null
                   : () => context.push('/panopto-found'),
             ),
+          SwitchListTile(
+            secondary: const Icon(LecIcons.time),
+            title: Text(l.panoptoAfterClass),
+            subtitle: Text(l.panoptoAfterClassSubtitle),
+            value: ref.watch(panoptoAfterClassProvider),
+            onChanged: (on) =>
+                ref.read(panoptoAfterClassProvider.notifier).set(on),
+          ),
         ],
         // Developer mode: how each course matched (English only).
         if (view.status != PanoptoStatus.off &&
