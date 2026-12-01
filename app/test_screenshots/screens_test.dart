@@ -400,7 +400,16 @@ void main() {
     await _go(tester, c, '/week');
     await _shot(tester, 'en_light_week_reception');
     await _go(tester, c, '/timetable-import');
+    await _shot(tester, 'en_light_timetable_picture');
+    final next = find.widgetWithText(FilledButton, 'Next');
+    await tester.tap(next);
+    await _settle(tester);
+    await _shot(tester, 'en_light_timetable_chatbot');
+    await tester.tap(next);
+    await _settle(tester);
     await tester.enterText(find.byType(TextField), timetableExample);
+    await _settle(tester);
+    await tester.tap(next);
     await _settle(tester);
     await _shot(tester, 'en_light_timetable_import');
   });

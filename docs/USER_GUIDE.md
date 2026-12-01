@@ -8,8 +8,8 @@
 3. **How do you want to add your courses?** (if you signed in to an account that already
    has data, you skip this: LecCheck brings your semesters and asks which one to open):
    - **Import from a screenshot** (recommended): a chatbot you already use turns a
-     screenshot or file of your timetable into the semester and its courses; you check
-     the result, and fill in whatever it left out, before anything is added.
+     screenshot or file of your timetable into the semester and its courses (see
+     [Importing a timetable with a chatbot](#importing-a-timetable-with-a-chatbot)).
    - **Add them myself**: **Set up your semester** (name, start and end dates, the day
      your week starts, and which days the week view shows; Hebrew defaults to an Israeli
      week, Sunday–Thursday), then add each course.
@@ -20,6 +20,28 @@
    it; see it again from **Settings → About → Show the app tour**.
 5. Add your courses: while a semester has none, Today shows **Add course** and **Import
    from a screenshot**, which adds the courses to that semester.
+
+## Importing a timetable with a chatbot
+
+A chatbot you already use (ChatGPT, Gemini, Claude or another) reads a picture of your
+timetable and writes it in LecCheck's format; LecCheck never sees the picture. Start it
+from **How do you want to add your courses?**, from **Import from a screenshot** on an
+empty Today, or from **Settings → Import timetable with a chatbot**. Four steps:
+
+1. **Get a picture of your timetable**: a screenshot of the whole week, or a PDF, from your
+   university's website or app, Google Calendar or anywhere else. Course numbers in it
+   help LecCheck find Panopto recordings later.
+2. **Send it to a chatbot**: tap **ChatGPT**, **Gemini** or **Claude**. LecCheck copies its
+   instructions and opens that chatbot; paste them, attach the picture and send. For
+   another chatbot, **Copy instructions** (or **Save as .md**). It may first ask about
+   the semester's dates or which group is yours.
+3. **Bring back its answer**: copy the chatbot's whole answer, come back and tap **Paste
+   the answer** (or **Choose file**, or paste it in the box). If it can't be read,
+   LecCheck says why, and you can ask the chatbot to write the whole file again.
+4. **Check it**: the courses on a small week to compare with your picture, then whatever
+   the chatbot left out (a date, a day, a time) to fill in. **Add semester** adds a new
+   semester and changes nothing else; from an empty semester's Today, **Add courses**
+   adds them to that semester and keeps its name and dates.
 
 ## Courses and meetings
 

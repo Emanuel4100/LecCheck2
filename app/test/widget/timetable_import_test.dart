@@ -1,8 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/app/format.dart';
+import 'package:leccheck/app/theme/app_theme.dart';
+import 'package:leccheck/app/theme/colors.dart';
 import 'package:leccheck/core/backup/timetable_import.dart';
 import 'package:leccheck/features/settings/timetable_import_page.dart';
 import 'package:leccheck/l10n/gen/app_localizations.dart';
@@ -21,13 +24,33 @@ Map<String, dynamic> _lecture(Map<String, dynamic> json) =>
 
 final _replyBox = find.widgetWithText(TextField, "Chatbot's reply");
 
-Future<void> _pump(WidgetTester tester, String reply) async {
+/// The clipboard, as the page sees it.
+String? _clipboard;
+
+Future<void> _open(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1080, 4000);
   tester.view.devicePixelRatio = 2.6;
   addTearDown(tester.view.reset);
+  _clipboard = null;
+  tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+    SystemChannels.platform,
+    (call) async {
+      switch (call.method) {
+        case 'Clipboard.setData':
+          _clipboard = (call.arguments as Map)['text'] as String?;
+        case 'Clipboard.getData':
+          return _clipboard == null ? null : {'text': _clipboard};
+      }
+      return null;
+    },
+  );
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
+        theme: AppTheme.build(
+          preset: ThemePreset.ocean,
+          brightness: Brightness.light,
+        ),
         localizationsDelegates: const [
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
@@ -39,8 +62,22 @@ Future<void> _pump(WidgetTester tester, String reply) async {
       ),
     ),
   );
+}
+
+Future<void> _next(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+  await tester.pumpAndSettle();
+}
+
+/// Through the wizard with [reply] typed in, to its check.
+Future<void> _pump(WidgetTester tester, String reply) async {
+  await _open(tester);
+  await _next(tester);
+  await _next(tester);
   await tester.enterText(_replyBox, reply);
   await tester.pump();
+  await _next(tester);
+  expect(find.text('Check it'), findsOneWidget);
 }
 
 bool _canAdd(WidgetTester tester) =>
@@ -50,6 +87,62 @@ bool _canAdd(WidgetTester tester) =>
     null;
 
 void main() {
+  testWidgets('a step at a time, with Back', (tester) async {
+    await _open(tester);
+    expect(find.text('Step 1 of 4'), findsOneWidget);
+    expect(find.text('Get a picture of your timetable'), findsOneWidget);
+    await _next(tester);
+    expect(find.text('Send it to a chatbot'), findsOneWidget);
+    for (final chatbot in ['ChatGPT', 'Gemini', 'Claude']) {
+      expect(find.text(chatbot), findsOneWidget);
+    }
+    await tester.tap(find.text('Copy instructions'));
+    await tester.pump();
+    expect(_clipboard, timetablePrompt);
+
+    await _next(tester);
+    expect(find.text('Bring back its answer'), findsOneWidget);
+    // Nothing to check before an answer.
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Next'))
+          .onPressed,
+      isNull,
+    );
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Send it to a chatbot'), findsOneWidget);
+  });
+
+  testWidgets('Paste the answer reads it and goes on to check it', (
+    tester,
+  ) async {
+    await _open(tester);
+    await _next(tester);
+    await _next(tester);
+
+    await tester.tap(find.text('Paste the answer'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nothing to paste yet'), findsOneWidget);
+
+    _clipboard = 'Here it is:\n```json\n$timetableExample\n```';
+    await tester.tap(find.text('Paste the answer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check it'), findsOneWidget);
+    expect(find.text('Calculus 1: 4 meetings'), findsOneWidget);
+    expect(_canAdd(tester), isTrue);
+  });
+
+  testWidgets('an answer that cannot be read says what to ask', (tester) async {
+    await _open(tester);
+    await _next(tester);
+    await _next(tester);
+    await tester.enterText(_replyBox, 'Sorry, I can only describe it.');
+    await tester.pump();
+    expect(find.textContaining("can't be imported"), findsOneWidget);
+    expect(find.textContaining('Write the whole file again'), findsOneWidget);
+  });
+
   testWidgets('the missing semester name is typed into its own field', (
     tester,
   ) async {
@@ -66,10 +159,12 @@ void main() {
     expect(name, findsOneWidget);
     tester.testTextInput.enterText('Semester B');
     await tester.pump();
-
-    expect(tester.widget<TextField>(_replyBox).controller!.text, reply);
     expect(tester.widget<TextField>(name).controller!.text, 'Semester B');
     expect(_canAdd(tester), isTrue);
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(_replyBox).controller!.text, reply);
   });
 
   testWidgets('a chosen day stays on screen', (tester) async {

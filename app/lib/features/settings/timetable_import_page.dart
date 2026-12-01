@@ -11,15 +11,20 @@ import '../../app/adaptive.dart';
 import '../../app/format.dart';
 import '../../app/labels.dart';
 import '../../app/providers.dart';
+import '../../app/theme/colors.dart';
 import '../../core/backup/snapshot_service.dart';
 import '../../core/backup/timetable_import.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../domain/local_date.dart';
+import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../session/session_actions.dart';
+import 'timetable_sketches.dart';
 
-/// Import a timetable through the user's own chatbot: our prompt plus their
-/// schedule gives a JSON file, checked and previewed here. It only ever adds:
-/// a new semester, or the courses to [semesterId] when that has none.
+/// Import a timetable through the user's own chatbot, as a wizard: a
+/// picture of the timetable, our instructions to the chatbot, its answer
+/// pasted back, then checked here. It only ever adds: a new semester, or the
+/// courses to [semesterId] when that has none.
 class TimetableImportPage extends ConsumerStatefulWidget {
   const TimetableImportPage({super.key, this.semesterId});
 
@@ -31,8 +36,18 @@ class TimetableImportPage extends ConsumerStatefulWidget {
       _TimetableImportPageState();
 }
 
+/// The chatbots offered by name, with the page that starts a chat.
+const _chatbots = [
+  ('ChatGPT', 'https://chatgpt.com/'),
+  ('Gemini', 'https://gemini.google.com/app'),
+  ('Claude', 'https://claude.ai/new'),
+];
+
+enum _Step { picture, chatbot, answer, check }
+
 class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
   final _text = TextEditingController();
+  var _step = _Step.picture;
   TimetableDraft? _draft;
   String? _error;
   bool _saving = false;
@@ -42,6 +57,8 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     _text.dispose();
     super.dispose();
   }
+
+  void _go(_Step step) => setState(() => _step = step);
 
   void _read(String text) {
     setState(() {
@@ -61,11 +78,24 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     });
   }
 
+  /// The answer, from wherever it came: on to checking it if it reads.
+  void _answer(String text) {
+    _text.text = text;
+    _read(text);
+    if (_draft != null) _go(_Step.check);
+  }
+
   Future<void> _copy() async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(const ClipboardData(text: timetablePrompt));
-    messenger.showSnackBar(SnackBar(content: Text(l.timetablePromptCopied)));
+    messenger.showSnackBar(SnackBar(content: Text(l.timetableWizCopied)));
+  }
+
+  /// Copies the instructions, then opens the chatbot to paste them in.
+  Future<void> _openChatbot(String url) async {
+    await _copy();
+    if (mounted) await openUrl(url, context: context);
   }
 
   Future<void> _download() async {
@@ -74,6 +104,18 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
       bytes: utf8.encode(timetablePrompt),
       allowedExtensions: const ['md'],
     );
+  }
+
+  Future<void> _paste() async {
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+    if (!mounted) return;
+    if (text.trim().isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l.timetableWizNothing)));
+      return;
+    }
+    _answer(text);
   }
 
   Future<void> _pick() async {
@@ -90,8 +132,7 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
       });
       return;
     }
-    _text.text = text;
-    _read(text);
+    if (mounted) _answer(text);
   }
 
   Future<void> _add(ParsedTimetable timetable) async {
@@ -122,89 +163,231 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final draft = _draft;
-    Widget step(int n, String title, String body) => Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 8),
-      child: Column(
+    final steps = _Step.values.length;
+
+    Widget heading(String title, String body) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 8),
+        Text(
+          body,
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
+    );
+    Widget tip(String text) => Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('$n. $title', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            body,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
+          Icon(LecIcons.info, size: 20, color: theme.colorScheme.primary),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text, style: theme.textTheme.bodyMedium)),
         ],
       ),
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l.timetableImport)),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
-            children: [
-              step(1, l.timetableStepPrompt, l.timetableStepPromptBody),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  FilledButton.tonalIcon(
-                    onPressed: _copy,
-                    icon: const Icon(LecIcons.copy),
-                    label: Text(l.timetableCopyPrompt),
+    final content = switch (_step) {
+      _Step.picture => [
+        const TimetableSketch(),
+        const SizedBox(height: 28),
+        heading(l.timetableWizPictureTitle, l.timetableWizPictureBody),
+        tip(l.timetableWizPictureWeek),
+        tip(l.timetableWizPictureCodes),
+      ],
+      _Step.chatbot => [
+        const ChatSketch(),
+        const SizedBox(height: 28),
+        heading(l.timetableWizChatTitle, l.timetableWizChatBody),
+        const SizedBox(height: 16),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (name, url) in _chatbots)
+              FilledButton.tonalIcon(
+                onPressed: () => _openChatbot(url),
+                icon: const Icon(LecIcons.openLink),
+                label: Text(name),
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(l.timetableWizChatOther, style: theme.textTheme.bodyMedium),
+        Wrap(
+          spacing: 8,
+          children: [
+            TextButton.icon(
+              onPressed: _copy,
+              icon: const Icon(LecIcons.copy),
+              label: Text(l.timetableWizCopy),
+            ),
+            TextButton.icon(
+              onPressed: _download,
+              icon: const Icon(LecIcons.exportData),
+              label: Text(l.timetableSavePrompt),
+            ),
+          ],
+        ),
+        tip(l.timetableWizChatQuestions),
+      ],
+      _Step.answer => [
+        const ChatSketch(copy: true),
+        const SizedBox(height: 28),
+        heading(l.timetableWizAnswerTitle, l.timetableWizAnswerBody),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
+          onPressed: _paste,
+          icon: const Icon(LecIcons.paste),
+          label: Text(l.timetableWizPaste),
+        ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          onPressed: _pick,
+          icon: const Icon(LecIcons.importData),
+          label: Text(l.timetableChooseFile),
+        ),
+        const SizedBox(height: 20),
+        TextField(
+          controller: _text,
+          minLines: 3,
+          maxLines: 6,
+          keyboardType: TextInputType.multiline,
+          decoration: InputDecoration(
+            labelText: l.timetablePaste,
+            errorText: _error == null ? null : l.timetableInvalid(_error!),
+            errorMaxLines: 4,
+          ),
+          onChanged: _read,
+        ),
+        if (_error != null) tip(l.timetableWizAgain),
+      ],
+      _Step.check => [
+        heading(l.timetableWizCheckTitle, l.timetableWizCheckBody),
+        if (draft != null) ...[
+          const SizedBox(height: 20),
+          Card.outlined(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
+              child: _DraftWeek(draft: draft),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _Preview(
+            key: ObjectKey(draft),
+            draft: draft,
+            saving: _saving,
+            onChanged: () => setState(() {}),
+            onAdd: () => _add(draft.build()),
+          ),
+        ],
+      ],
+    };
+
+    final at = _step.index;
+    final canNext = switch (_step) {
+      _Step.picture || _Step.chatbot => true,
+      _Step.answer => draft != null,
+      _Step.check => false,
+    };
+    return PopScope(
+      // Back goes to the step before.
+      canPop: at == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _go(_Step.values[at - 1]);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l.timetableImport),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(4),
+            child: LinearProgressIndicator(value: (at + 1) / steps),
+          ),
+        ),
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: ListView(
+              key: ValueKey(_step),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+              children: content,
+            ),
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+            child: Row(
+              children: [
+                Text(
+                  l.stepOf(at + 1, steps),
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
-                  OutlinedButton.icon(
-                    onPressed: _download,
-                    icon: const Icon(LecIcons.exportData),
-                    label: Text(l.timetableSavePrompt),
+                ),
+                const Spacer(),
+                if (at > 0)
+                  TextButton(
+                    onPressed: () => _go(_Step.values[at - 1]),
+                    child: Text(l.back),
+                  ),
+                if (_step != _Step.check) ...[
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: canNext ? () => _go(_Step.values[at + 1]) : null,
+                    child: Text(l.next),
                   ),
                 ],
-              ),
-              step(2, l.timetableStepChatbot, l.timetableStepChatbotBody),
-              step(3, l.timetableStepImport, l.timetableStepImportBody),
-              TextField(
-                controller: _text,
-                minLines: 4,
-                maxLines: 8,
-                keyboardType: TextInputType.multiline,
-                decoration: InputDecoration(
-                  labelText: l.timetablePaste,
-                  errorText: _error == null
-                      ? null
-                      : l.timetableInvalid(_error!),
-                  errorMaxLines: 4,
-                ),
-                onChanged: _read,
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
-                  onPressed: _pick,
-                  icon: const Icon(LecIcons.importData),
-                  label: Text(l.timetableChooseFile),
-                ),
-              ),
-              if (draft != null) ...[
-                const SizedBox(height: 16),
-                _Preview(
-                  key: ObjectKey(draft),
-                  draft: draft,
-                  saving: _saving,
-                  onChanged: () => setState(() {}),
-                  onAdd: () => _add(draft.build()),
-                ),
               ],
-            ],
+            ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// The chatbot's weekly meetings as a week, beside the user's own timetable.
+class _DraftWeek extends StatelessWidget {
+  const _DraftWeek({required this.draft});
+
+  final TimetableDraft draft;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = coursePaletteSeeds.keys.toList();
+    final blocks = [
+      for (final (i, c) in draft.courses.indexed)
+        for (final m in c.meetings)
+          if (!m.oneTime &&
+              m.weekday != null &&
+              m.startMin != null &&
+              m.endMin != null &&
+              m.endMin! > m.startMin!)
+            MiniWeekBlock(
+              weekday: m.weekday!,
+              startMin: m.startMin!,
+              endMin: m.endMin!,
+              colorKey: palette[i % palette.length],
+              label: c.shortName.isNotEmpty ? c.shortName : c.name,
+              faint: m.type == SessionType.reception,
+            ),
+    ];
+    // The usual school days, and any other day a meeting needs.
+    final usual = draft.weekStart == DateTime.monday
+        ? {1, 2, 3, 4, 5}
+        : {7, 1, 2, 3, 4};
+    final used = {...usual, for (final b in blocks) b.weekday};
+    final days = [for (var i = 0; i < 7; i++) (draft.weekStart - 1 + i) % 7 + 1]
+        .where(used.contains)
+        .toList();
+    return MiniWeek(days: days, blocks: blocks);
   }
 }
 

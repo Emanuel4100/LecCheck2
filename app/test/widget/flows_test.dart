@@ -125,6 +125,22 @@ Future<void> _settleUntil(WidgetTester tester, bool Function() done) async {
   }
 }
 
+/// In the chatbot import: on to its answer, [text] typed in, then (when it
+/// reads) on to checking it.
+Future<void> _typeAnswer(WidgetTester tester, String text) async {
+  final next = find.widgetWithText(FilledButton, 'Next');
+  for (var i = 0; i < 2; i++) {
+    await tester.tap(next);
+    await _settle(tester);
+  }
+  await tester.enterText(find.byType(TextField), text);
+  await _settle(tester);
+  if (tester.widget<FilledButton>(next).onPressed != null) {
+    await tester.tap(next);
+    await _settle(tester);
+  }
+}
+
 Future<String?> _statusOf(WidgetTester tester, AppDatabase db) async {
   final rows = await tester.runAsync(
     () => db.select(db.sessionOverrides).get(),
@@ -636,7 +652,7 @@ void main() {
       // Still there: without a semester, the router used to send it back
       // to the welcome screen.
       expect(find.text('Import timetable with a chatbot'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), timetableExample);
+      await _typeAnswer(tester, timetableExample);
       await _settle(tester);
       await tester.scrollUntilVisible(
         find.text('Add semester'),
@@ -677,7 +693,7 @@ void main() {
       final (_, db) = await _start(tester, withCourse: false);
       await tester.tap(find.text('Import from a screenshot'));
       await _settle(tester);
-      await tester.enterText(find.byType(TextField), timetableExample);
+      await _typeAnswer(tester, timetableExample);
       await _settle(tester);
       await tester.scrollUntilVisible(
         find.text('Add courses'),
@@ -719,10 +735,7 @@ void main() {
       );
       container.read(routerProvider).push('/timetable-import');
       await _settle(tester);
-      await tester.enterText(
-        find.byType(TextField),
-        'Here it is:\n```json\n$timetableExample\n```',
-      );
+      await _typeAnswer(tester, 'Here it is:\n```json\n$timetableExample\n```');
       await _settle(tester);
       final page = find.byType(Scrollable).first;
       await tester.scrollUntilVisible(
@@ -774,7 +787,7 @@ void main() {
       (course['meetings'] as List).removeLast();
       container.read(routerProvider).push('/timetable-import');
       await _settle(tester);
-      await tester.enterText(find.byType(TextField), jsonEncode(json));
+      await _typeAnswer(tester, jsonEncode(json));
       await _settle(tester);
       final page = find.byType(Scrollable).first;
       await tester.scrollUntilVisible(
@@ -821,7 +834,7 @@ void main() {
       final (container, _) = await _start(tester);
       container.read(routerProvider).push('/timetable-import');
       await _settle(tester);
-      await tester.enterText(find.byType(TextField), '{"format": "other"}');
+      await _typeAnswer(tester, '{"format": "other"}');
       await _settle(tester);
       expect(find.textContaining("can't be imported"), findsOneWidget);
       expect(find.text('Add semester'), findsNothing);

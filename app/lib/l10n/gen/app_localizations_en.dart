@@ -43,6 +43,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
+  String stepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
   String get back => 'Back';
 
   @override
@@ -2159,34 +2164,69 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn a screenshot or file of your schedule into a semester';
 
   @override
-  String get timetableStepPrompt => 'Get the prompt';
+  String get timetableWizPictureTitle => 'Get a picture of your timetable';
 
   @override
-  String get timetableStepPromptBody =>
-      'It tells a chatbot exactly what LecCheck needs.';
+  String get timetableWizPictureBody =>
+      'A screenshot of your weekly timetable, or a PDF of it: from your university\'s website or app, Google Calendar, or anywhere else.';
 
   @override
-  String get timetableCopyPrompt => 'Copy prompt';
+  String get timetableWizPictureWeek =>
+      'One picture of the whole week works best.';
+
+  @override
+  String get timetableWizPictureCodes =>
+      'Course numbers in the picture help: LecCheck finds Panopto recordings by them.';
+
+  @override
+  String get timetableWizChatTitle => 'Send it to a chatbot';
+
+  @override
+  String get timetableWizChatBody =>
+      'Choose your chatbot: LecCheck copies its instructions and opens it. In the chat, paste them, attach your picture and send.';
+
+  @override
+  String get timetableWizChatOther =>
+      'Another chatbot? Copy the instructions and paste them there.';
+
+  @override
+  String get timetableWizCopy => 'Copy instructions';
+
+  @override
+  String get timetableWizCopied =>
+      'Instructions copied: paste them in the chat';
+
+  @override
+  String get timetableWizChatQuestions =>
+      'It may ask a question or two first, like the semester\'s dates or which practice group is yours. Answer, and it writes your timetable.';
+
+  @override
+  String get timetableWizAnswerTitle => 'Bring back its answer';
+
+  @override
+  String get timetableWizAnswerBody =>
+      'When it\'s done, copy its whole answer (with the Copy button under it), then come back here.';
+
+  @override
+  String get timetableWizPaste => 'Paste the answer';
+
+  @override
+  String get timetableWizNothing =>
+      'Nothing to paste yet: copy the chatbot\'s answer first.';
+
+  @override
+  String get timetableWizAgain =>
+      'Ask the chatbot: “Write the whole file again, as one JSON code block.”';
+
+  @override
+  String get timetableWizCheckTitle => 'Check it';
+
+  @override
+  String get timetableWizCheckBody =>
+      'Compare it with your timetable, since chatbots make mistakes. You can change anything later.';
 
   @override
   String get timetableSavePrompt => 'Save as .md';
-
-  @override
-  String get timetablePromptCopied => 'Prompt copied';
-
-  @override
-  String get timetableStepChatbot => 'Give it to your chatbot';
-
-  @override
-  String get timetableStepChatbotBody =>
-      'Add a screenshot or file of your schedule, from your university\'s app, Google Calendar or anywhere else. It goes to the chatbot you choose, not to LecCheck. Answer anything it asks.';
-
-  @override
-  String get timetableStepImport => 'Bring back what it wrote';
-
-  @override
-  String get timetableStepImportBody =>
-      'Paste its reply here or choose the file it made, then check the summary. Compare the result with your schedule, since chatbots make mistakes.';
 
   @override
   String get timetablePaste => 'Chatbot\'s reply';

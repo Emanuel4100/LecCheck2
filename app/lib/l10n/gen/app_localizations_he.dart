@@ -43,6 +43,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get next => 'הבא';
 
   @override
+  String stepOf(int step, int total) {
+    return 'שלב $step מתוך $total';
+  }
+
+  @override
   String get back => 'חזרה';
 
   @override
@@ -2152,34 +2157,67 @@ class AppLocalizationsHe extends AppLocalizations {
       'הפכו צילום מסך או קובץ של המערכת לסמסטר';
 
   @override
-  String get timetableStepPrompt => 'קבלו את הפרומפט';
+  String get timetableWizPictureTitle => 'צלמו את מערכת השעות';
 
   @override
-  String get timetableStepPromptBody =>
-      'הוא מסביר לצ׳אטבוט בדיוק מה LecCheck צריכה.';
+  String get timetableWizPictureBody =>
+      'צילום מסך של מערכת השעות השבועית, או קובץ PDF שלה: מאתר האוניברסיטה או מהאפליקציה שלה, מיומן Google או מכל מקום אחר.';
 
   @override
-  String get timetableCopyPrompt => 'העתקת הפרומפט';
+  String get timetableWizPictureWeek => 'תמונה אחת של כל השבוע עובדת הכי טוב.';
+
+  @override
+  String get timetableWizPictureCodes =>
+      'מספרי קורסים בתמונה עוזרים: לפיהם LecCheck מוצאת את ההקלטות ב־Panopto.';
+
+  @override
+  String get timetableWizChatTitle => 'שלחו אותה לצ׳אטבוט';
+
+  @override
+  String get timetableWizChatBody =>
+      'בחרו צ׳אטבוט: LecCheck מעתיקה בשבילו את ההוראות ופותחת אותו. בצ׳אט הדביקו אותן, צרפו את התמונה ושלחו.';
+
+  @override
+  String get timetableWizChatOther =>
+      'צ׳אטבוט אחר? העתיקו את ההוראות והדביקו אותן שם.';
+
+  @override
+  String get timetableWizCopy => 'העתקת ההוראות';
+
+  @override
+  String get timetableWizCopied => 'ההוראות הועתקו: הדביקו אותן בצ׳אט';
+
+  @override
+  String get timetableWizChatQuestions =>
+      'ייתכן שהוא ישאל קודם שאלה או שתיים, כמו תאריכי הסמסטר או איזו קבוצת תרגול שלכם. ענו, והוא יכתוב את מערכת השעות.';
+
+  @override
+  String get timetableWizAnswerTitle => 'החזירו את התשובה שלו';
+
+  @override
+  String get timetableWizAnswerBody =>
+      'כשהוא מסיים, העתיקו את כל התשובה (בכפתור ההעתקה שמתחתיה) וחזרו לכאן.';
+
+  @override
+  String get timetableWizPaste => 'הדבקת התשובה';
+
+  @override
+  String get timetableWizNothing =>
+      'אין עדיין מה להדביק: העתיקו קודם את התשובה של הצ׳אטבוט.';
+
+  @override
+  String get timetableWizAgain =>
+      'בקשו מהצ׳אטבוט: „כתוב שוב את כל הקובץ, כבלוק קוד JSON אחד.”';
+
+  @override
+  String get timetableWizCheckTitle => 'בדקו את התוצאה';
+
+  @override
+  String get timetableWizCheckBody =>
+      'השוו אותה למערכת השעות שלכם, כי צ׳אטבוטים טועים. אפשר לשנות הכול גם אחר כך.';
 
   @override
   String get timetableSavePrompt => 'שמירה כ־md.';
-
-  @override
-  String get timetablePromptCopied => 'הפרומפט הועתק';
-
-  @override
-  String get timetableStepChatbot => 'תנו אותו לצ׳אטבוט שלכם';
-
-  @override
-  String get timetableStepChatbotBody =>
-      'צרפו צילום מסך או קובץ של המערכת, מאפליקציית האוניברסיטה, מיומן Google או מכל מקום אחר. הם נשלחים לצ׳אטבוט שבחרתם, לא ל־LecCheck. ענו על כל מה שהוא ישאל.';
-
-  @override
-  String get timetableStepImport => 'החזירו לכאן את מה שהוא כתב';
-
-  @override
-  String get timetableStepImportBody =>
-      'הדביקו כאן את התשובה או בחרו את הקובץ שהוא יצר, ואז בדקו את הסיכום. השוו את התוצאה למערכת שלכם, כי צ׳אטבוטים טועים.';
 
   @override
   String get timetablePaste => 'התשובה של הצ׳אטבוט';

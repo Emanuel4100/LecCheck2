@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get next;
 
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String stepOf(int step, int total);
+
   /// No description provided for @back.
   ///
   /// In en, this message translates to:
@@ -3662,59 +3668,113 @@ abstract class AppLocalizations {
   /// **'Turn a screenshot or file of your schedule into a semester'**
   String get timetableImportSubtitle;
 
-  /// No description provided for @timetableStepPrompt.
+  /// No description provided for @timetableWizPictureTitle.
   ///
   /// In en, this message translates to:
-  /// **'Get the prompt'**
-  String get timetableStepPrompt;
+  /// **'Get a picture of your timetable'**
+  String get timetableWizPictureTitle;
 
-  /// No description provided for @timetableStepPromptBody.
+  /// No description provided for @timetableWizPictureBody.
   ///
   /// In en, this message translates to:
-  /// **'It tells a chatbot exactly what LecCheck needs.'**
-  String get timetableStepPromptBody;
+  /// **'A screenshot of your weekly timetable, or a PDF of it: from your university\'s website or app, Google Calendar, or anywhere else.'**
+  String get timetableWizPictureBody;
 
-  /// No description provided for @timetableCopyPrompt.
+  /// No description provided for @timetableWizPictureWeek.
   ///
   /// In en, this message translates to:
-  /// **'Copy prompt'**
-  String get timetableCopyPrompt;
+  /// **'One picture of the whole week works best.'**
+  String get timetableWizPictureWeek;
+
+  /// No description provided for @timetableWizPictureCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Course numbers in the picture help: LecCheck finds Panopto recordings by them.'**
+  String get timetableWizPictureCodes;
+
+  /// No description provided for @timetableWizChatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send it to a chatbot'**
+  String get timetableWizChatTitle;
+
+  /// No description provided for @timetableWizChatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your chatbot: LecCheck copies its instructions and opens it. In the chat, paste them, attach your picture and send.'**
+  String get timetableWizChatBody;
+
+  /// No description provided for @timetableWizChatOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another chatbot? Copy the instructions and paste them there.'**
+  String get timetableWizChatOther;
+
+  /// No description provided for @timetableWizCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy instructions'**
+  String get timetableWizCopy;
+
+  /// No description provided for @timetableWizCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions copied: paste them in the chat'**
+  String get timetableWizCopied;
+
+  /// No description provided for @timetableWizChatQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'It may ask a question or two first, like the semester\'s dates or which practice group is yours. Answer, and it writes your timetable.'**
+  String get timetableWizChatQuestions;
+
+  /// No description provided for @timetableWizAnswerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bring back its answer'**
+  String get timetableWizAnswerTitle;
+
+  /// No description provided for @timetableWizAnswerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When it\'s done, copy its whole answer (with the Copy button under it), then come back here.'**
+  String get timetableWizAnswerBody;
+
+  /// No description provided for @timetableWizPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the answer'**
+  String get timetableWizPaste;
+
+  /// No description provided for @timetableWizNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to paste yet: copy the chatbot\'s answer first.'**
+  String get timetableWizNothing;
+
+  /// No description provided for @timetableWizAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the chatbot: “Write the whole file again, as one JSON code block.”'**
+  String get timetableWizAgain;
+
+  /// No description provided for @timetableWizCheckTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check it'**
+  String get timetableWizCheckTitle;
+
+  /// No description provided for @timetableWizCheckBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare it with your timetable, since chatbots make mistakes. You can change anything later.'**
+  String get timetableWizCheckBody;
 
   /// No description provided for @timetableSavePrompt.
   ///
   /// In en, this message translates to:
   /// **'Save as .md'**
   String get timetableSavePrompt;
-
-  /// No description provided for @timetablePromptCopied.
-  ///
-  /// In en, this message translates to:
-  /// **'Prompt copied'**
-  String get timetablePromptCopied;
-
-  /// No description provided for @timetableStepChatbot.
-  ///
-  /// In en, this message translates to:
-  /// **'Give it to your chatbot'**
-  String get timetableStepChatbot;
-
-  /// No description provided for @timetableStepChatbotBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a screenshot or file of your schedule, from your university\'s app, Google Calendar or anywhere else. It goes to the chatbot you choose, not to LecCheck. Answer anything it asks.'**
-  String get timetableStepChatbotBody;
-
-  /// No description provided for @timetableStepImport.
-  ///
-  /// In en, this message translates to:
-  /// **'Bring back what it wrote'**
-  String get timetableStepImport;
-
-  /// No description provided for @timetableStepImportBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Paste its reply here or choose the file it made, then check the summary. Compare the result with your schedule, since chatbots make mistakes.'**
-  String get timetableStepImportBody;
 
   /// No description provided for @timetablePaste.
   ///
