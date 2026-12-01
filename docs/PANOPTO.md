@@ -17,10 +17,11 @@ built yet).
   and secret, Connect), then the connection's status, "Look for recordings now" and
   Disconnect (optionally removing every link it found). An "Experimental" badge and a
   one-time warning before connecting.
-- **The tour** offers it as a step before the last one ("Recordings from Panopto"), when
-  this build has a server and the device isn't connected. While experimental, "Next"
-  leads and "Set it up" is the other choice; flip `PanoptoFeature.experimental` and "Set
-  it up" leads, with "Later".
+- **The Get started card** (Today, after a first setup since beta.25; it replaced the
+  tour's step) lists "Find class recordings" when this build has a server: a sheet says in
+  plain words what it does and what setting it up takes (and, while experimental, to
+  check the links), then **Set it up**, **My university doesn't use it** or **Later**. It's
+  ticked once this device or another of the account's is connected.
 - **Finding links**: each course's folder by its number, with every folder inside it
   (beta.24), then every finished recording goes to the class it fits best. Found links
   show everywhere a pasted link does (Catch up on recordings, Today's button, the icons),
@@ -76,7 +77,7 @@ Code:
 | `app/lib/features/courses/panopto_course_section.dart` | The course page's part and the folder picker |
 | `app/lib/features/developer/panopto_debug_page.dart` | Matching details (English only) |
 | `app/lib/features/session/session_sheet.dart` | "Found in Panopto", the question after removing a link |
-| `app/lib/features/tour/` | The tour's Panopto step |
+| `app/lib/features/today/get_started_card.dart` | The Get started card's Panopto step and its plain-words sheet |
 | `app/lib/app/background_reminders.dart` | Android's daily look |
 | `server/src/panopto.ts` | The redirect page, the vault and pairing routes |
 | `server/src/panopto-vault.ts` | The vault and pairing in the user's Durable Object |
@@ -357,8 +358,8 @@ Roughly by value:
 - The owner has used it for a few weeks on the Linux build and the phone without wrong
   links or lost sign-ins; the refresh token's lifetime is known.
 - The Hebrew strings are approved and the setup guide has its pictures.
-- Then set `PanoptoFeature.experimental = false`: the badges and the warning go, and the
-  tour leads with "Set it up".
+- Then set `PanoptoFeature.experimental = false`: the badges, the warning and the Get
+  started sheet's "experimental" line go.
 
 ---
 
@@ -495,7 +496,7 @@ For the experimental release (owner, after Step 0):
 | Removing a link | Ask each time (when Panopto is in use): a pasted link may be filled from Panopto, a found one may be put back |
 | Groups from pasted links | At least two links pasted into a meeting's sessions, all of one group, set the meeting's group without asking |
 | Setup guide | In the app, numbered steps with Copy for the redirect address; pictures from the owner later |
-| The tour | Offers Panopto as a step; "Set it up" becomes the default action when it's out of experimental |
+| Get started card | Offers Panopto after a first setup, explained in plain words first (it replaced the tour's step in beta.25) |
 
 Devices or server, compared:
 
@@ -676,7 +677,8 @@ only reads; the code comparison stops one that swaps in its own key.
   no folder, nothing written; `useFoundRecording`), and `test/widget/panopto_find_test.dart`
   (no button when not connected, found, Replace / Keep mine, the same link, the group
   dialog, Pick a recording, Change on the course page).
-- `test/widget/tour_test.dart`: the tour's Panopto step.
+- `test/widget/flows_test.dart` ("Get started"): the card's Panopto step and "My
+  university doesn't use it".
 - `test/core/panopto_vault_test.dart`: the setup in the vault (no secret in what the
   server stores), another device paired without a browser, no sign-in or no answer
   (kept on the device, moved later), another account's key, refreshes shared between
@@ -691,8 +693,8 @@ only reads; the code comparison stops one that swaps in its own key.
   message.
 - `test_sync`: a phone and a laptop pairing through a local Worker, sharing refreshes and
   looks, and disconnecting everywhere.
-- Screenshots: the setup page, the Settings section, the course page's part, the tour
-  step, "Set up on …" with Use it here, and Allow.
+- Screenshots: the setup page, the Settings section, the course page's part, "Set up on …"
+  with Use it here, and Allow.
 
 ## Risks and open questions
 

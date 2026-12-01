@@ -258,6 +258,15 @@
   "panoptoIntroHow": "To set it up, you make a key in Panopto that lets LecCheck see your courses' recordings. It takes about 3 minutes, once, and is easiest on a computer.",
   "panoptoIntroExperimental": "It's experimental: check the links it finds.",
   "panoptoIntroNo": "My university doesn't use it",
+  "tipGotIt": "Got it",
+  "tipToday": "How was class? Swipe it right if you went, left if you missed it, or use its buttons.",
+  "tipTodayDesktop": "How was class? Click its check button if you went, or right-click it for the other answers.",
+  "tipWeek": "Tap an empty spot to add a class there. Swipe for other weeks, pinch to zoom.",
+  "tipWeekDesktop": "Click an empty spot, or drag out a time, to add a class there. Drag a class to move it.",
+  "tipCourses": "Tap a course for its classes and how you're doing. Edit it to add an attendance requirement, the lecturer or links.",
+  "tipStats": "How you're doing in each course. Give a course an attendance requirement (edit it, then Attendance requirement) to see how close you are.",
+  "showTips": "Show the tips again",
+  "showTipsSubtitle": "A short tip on each screen, the next time you open it",
   "todaySchedule": "Today's schedule",
   "comingUp": "Coming up",
   "allSessions": "All sessions",
@@ -796,31 +805,6 @@
     }
   },
   "howTo": "How?",
-  "tourWelcomeTitle": "Take a quick tour?",
-  "tourWelcomeBody": "See where everything is in half a minute, then add your first course.",
-  "tourStart": "Start",
-  "tourTodayBody": "Today's classes. Tap one to mark it: attended, watched as a recording, or missed.",
-  "tourWeekBody": "Your timetable, a week at a time. Swipe to another week, pinch to zoom in.",
-  "tourCoursesBody": "Every course with its meetings, attendance requirements, notes and links.",
-  "tourStatsBody": "How you're doing: attendance per course, and against each requirement.",
-  "tourSettingsBody": "Reminders, sync, themes and backups. You can see this tour again from Settings → About.",
-  "tourAddTitle": "Add your first course",
-  "tourAddBody": "Give it a name, then add when it meets: lectures, practices or labs.",
-  "tourAddMoreTitle": "Add courses",
-  "tourAddMoreBody": "Add more courses, or a one-time session, from here.",
-  "tourStepOf": "Step {step} of {total}",
-  "@tourStepOf": {
-    "placeholders": {
-      "step": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "showTour": "Show the app tour",
-  "showTourSubtitle": "A quick look at where everything is",
   "updateAvailable": "LecCheck {version} is available",
   "@updateAvailable": {
     "placeholders": {
@@ -1317,9 +1301,7 @@
   "panoptoAskFoundBody": "You removed the link Panopto found. If it was wrong, LecCheck won't fill this class again; you can still paste a link.",
   "panoptoRemoveIt": "Yes, remove it",
   "panoptoPutBack": "Put it back",
-  "tourPanoptoTitle": "Recordings from Panopto",
-  "tourPanoptoBody": "Does your university record classes in Panopto? LecCheck can fill in each class's recording link by itself. Set it up now (about 3 minutes), or later in Settings, under Panopto recordings.",
-  "tourPanoptoBodyExperimental": "Does your university record classes in Panopto? LecCheck can fill in each class's recording link by itself. It's experimental: try it now if you like, or later in Settings, under Panopto recordings.",
-  "tourPanoptoSetUp": "Set it up",
-  "tourLater": "Later"
+  "panoptoIntroTitle": "Recordings from Panopto",
+  "panoptoIntroSetUp": "Set it up",
+  "panoptoIntroLater": "Later"
 }

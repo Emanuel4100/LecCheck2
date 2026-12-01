@@ -39,6 +39,7 @@ import '../session/session_sheet.dart';
 import '../settings/account_section.dart';
 import '../session/session_tile.dart';
 import '../session/status_buttons.dart';
+import '../onboarding/tips.dart';
 import 'quick_add.dart';
 import 'week_moves.dart';
 
@@ -352,6 +353,27 @@ class _WeekPageState extends ConsumerState<WeekPage> {
       },
     );
 
+    // The first time: how to add and move classes, over the grid's bottom.
+    final withTip = Stack(
+      children: [
+        Positioned.fill(child: grid),
+        PositionedDirectional(
+          start: 16,
+          end: 16,
+          bottom: 16,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: TipCard(
+                tip: Tip.week,
+                text: AppIdiom.isDesktop ? l.tipWeekDesktop : l.tipWeek,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+
     return Scaffold(
       appBar: AppBar(
         title: ValueListenableBuilder(
@@ -437,12 +459,12 @@ class _WeekPageState extends ConsumerState<WeekPage> {
       body: panel
           ? Row(
               children: [
-                Expanded(child: grid),
+                Expanded(child: withTip),
                 const VerticalDivider(width: 1),
                 const SizedBox(width: 380, child: _SessionPanel()),
               ],
             )
-          : grid,
+          : withTip,
     );
   }
 

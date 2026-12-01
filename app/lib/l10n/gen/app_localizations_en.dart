@@ -504,6 +504,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panoptoIntroNo => 'My university doesn\'t use it';
 
   @override
+  String get tipGotIt => 'Got it';
+
+  @override
+  String get tipToday =>
+      'How was class? Swipe it right if you went, left if you missed it, or use its buttons.';
+
+  @override
+  String get tipTodayDesktop =>
+      'How was class? Click its check button if you went, or right-click it for the other answers.';
+
+  @override
+  String get tipWeek =>
+      'Tap an empty spot to add a class there. Swipe for other weeks, pinch to zoom.';
+
+  @override
+  String get tipWeekDesktop =>
+      'Click an empty spot, or drag out a time, to add a class there. Drag a class to move it.';
+
+  @override
+  String get tipCourses =>
+      'Tap a course for its classes and how you\'re doing. Edit it to add an attendance requirement, the lecturer or links.';
+
+  @override
+  String get tipStats =>
+      'How you\'re doing in each course. Give a course an attendance requirement (edit it, then Attendance requirement) to see how close you are.';
+
+  @override
+  String get showTips => 'Show the tips again';
+
+  @override
+  String get showTipsSubtitle =>
+      'A short tip on each screen, the next time you open it';
+
+  @override
   String get todaySchedule => 'Today\'s schedule';
 
   @override
@@ -1667,61 +1701,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get howTo => 'How?';
-
-  @override
-  String get tourWelcomeTitle => 'Take a quick tour?';
-
-  @override
-  String get tourWelcomeBody =>
-      'See where everything is in half a minute, then add your first course.';
-
-  @override
-  String get tourStart => 'Start';
-
-  @override
-  String get tourTodayBody =>
-      'Today\'s classes. Tap one to mark it: attended, watched as a recording, or missed.';
-
-  @override
-  String get tourWeekBody =>
-      'Your timetable, a week at a time. Swipe to another week, pinch to zoom in.';
-
-  @override
-  String get tourCoursesBody =>
-      'Every course with its meetings, attendance requirements, notes and links.';
-
-  @override
-  String get tourStatsBody =>
-      'How you\'re doing: attendance per course, and against each requirement.';
-
-  @override
-  String get tourSettingsBody =>
-      'Reminders, sync, themes and backups. You can see this tour again from Settings → About.';
-
-  @override
-  String get tourAddTitle => 'Add your first course';
-
-  @override
-  String get tourAddBody =>
-      'Give it a name, then add when it meets: lectures, practices or labs.';
-
-  @override
-  String get tourAddMoreTitle => 'Add courses';
-
-  @override
-  String get tourAddMoreBody =>
-      'Add more courses, or a one-time session, from here.';
-
-  @override
-  String tourStepOf(int step, int total) {
-    return 'Step $step of $total';
-  }
-
-  @override
-  String get showTour => 'Show the app tour';
-
-  @override
-  String get showTourSubtitle => 'A quick look at where everything is';
 
   @override
   String updateAvailable(String version) {
@@ -2942,19 +2921,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panoptoPutBack => 'Put it back';
 
   @override
-  String get tourPanoptoTitle => 'Recordings from Panopto';
+  String get panoptoIntroTitle => 'Recordings from Panopto';
 
   @override
-  String get tourPanoptoBody =>
-      'Does your university record classes in Panopto? LecCheck can fill in each class\'s recording link by itself. Set it up now (about 3 minutes), or later in Settings, under Panopto recordings.';
+  String get panoptoIntroSetUp => 'Set it up';
 
   @override
-  String get tourPanoptoBodyExperimental =>
-      'Does your university record classes in Panopto? LecCheck can fill in each class\'s recording link by itself. It\'s experimental: try it now if you like, or later in Settings, under Panopto recordings.';
-
-  @override
-  String get tourPanoptoSetUp => 'Set it up';
-
-  @override
-  String get tourLater => 'Later';
+  String get panoptoIntroLater => 'Later';
 }

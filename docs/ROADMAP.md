@@ -234,8 +234,8 @@ Also for beta.25, from before:
   each class, and Found recently on the phone; the Hebrew of `panoptoProgressCourses` and
   `panoptoFoundNew` (plural forms) wasn't marked on the review page.
 - **Panopto recordings** (experimental since beta.20, see [PANOPTO.md](PANOPTO.md)): the
-  owner tries it on the phone and approves the Hebrew strings (the `panopto*`,
-  `tourPanopto*` and `tourLater` keys); pictures for the setup guide when ready; then
+  owner tries it on the phone and approves the Hebrew strings (the `panopto*` keys, with
+  beta.25's `panoptoIntro*`); pictures for the setup guide when ready; then
   pick from "after the experimental release" below.
 - **Panopto on every device** (beta.21): the owner checks on real devices that the
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
@@ -328,8 +328,8 @@ From [PANOPTO.md](PANOPTO.md) "Limits" and "Ideas" (ask the owner which first):
 - A "Find in Panopto" button in the session; fix pasted links on another date.
 - Today says when the Panopto sign-in expired; "N new recordings" on Catch up.
 - Pairing from a notification on the phone, instead of opening the app.
-- Out of experimental (criteria in PANOPTO.md): flip `PanoptoFeature.experimental`, and
-  the tour leads with "Set it up".
+- Out of experimental (criteria in PANOPTO.md): flip `PanoptoFeature.experimental` (the
+  badges, the warning and the Get started sheet's "experimental" line go).
 
 ## Later (M4)
 

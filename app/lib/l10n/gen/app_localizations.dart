@@ -902,6 +902,60 @@ abstract class AppLocalizations {
   /// **'My university doesn\'t use it'**
   String get panoptoIntroNo;
 
+  /// No description provided for @tipGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get tipGotIt;
+
+  /// No description provided for @tipToday.
+  ///
+  /// In en, this message translates to:
+  /// **'How was class? Swipe it right if you went, left if you missed it, or use its buttons.'**
+  String get tipToday;
+
+  /// No description provided for @tipTodayDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'How was class? Click its check button if you went, or right-click it for the other answers.'**
+  String get tipTodayDesktop;
+
+  /// No description provided for @tipWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an empty spot to add a class there. Swipe for other weeks, pinch to zoom.'**
+  String get tipWeek;
+
+  /// No description provided for @tipWeekDesktop.
+  ///
+  /// In en, this message translates to:
+  /// **'Click an empty spot, or drag out a time, to add a class there. Drag a class to move it.'**
+  String get tipWeekDesktop;
+
+  /// No description provided for @tipCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a course for its classes and how you\'re doing. Edit it to add an attendance requirement, the lecturer or links.'**
+  String get tipCourses;
+
+  /// No description provided for @tipStats.
+  ///
+  /// In en, this message translates to:
+  /// **'How you\'re doing in each course. Give a course an attendance requirement (edit it, then Attendance requirement) to see how close you are.'**
+  String get tipStats;
+
+  /// No description provided for @showTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the tips again'**
+  String get showTips;
+
+  /// No description provided for @showTipsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A short tip on each screen, the next time you open it'**
+  String get showTipsSubtitle;
+
   /// No description provided for @todaySchedule.
   ///
   /// In en, this message translates to:
@@ -2851,96 +2905,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How?'**
   String get howTo;
-
-  /// No description provided for @tourWelcomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Take a quick tour?'**
-  String get tourWelcomeTitle;
-
-  /// No description provided for @tourWelcomeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'See where everything is in half a minute, then add your first course.'**
-  String get tourWelcomeBody;
-
-  /// No description provided for @tourStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get tourStart;
-
-  /// No description provided for @tourTodayBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Today\'s classes. Tap one to mark it: attended, watched as a recording, or missed.'**
-  String get tourTodayBody;
-
-  /// No description provided for @tourWeekBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your timetable, a week at a time. Swipe to another week, pinch to zoom in.'**
-  String get tourWeekBody;
-
-  /// No description provided for @tourCoursesBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Every course with its meetings, attendance requirements, notes and links.'**
-  String get tourCoursesBody;
-
-  /// No description provided for @tourStatsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'How you\'re doing: attendance per course, and against each requirement.'**
-  String get tourStatsBody;
-
-  /// No description provided for @tourSettingsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Reminders, sync, themes and backups. You can see this tour again from Settings → About.'**
-  String get tourSettingsBody;
-
-  /// No description provided for @tourAddTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add your first course'**
-  String get tourAddTitle;
-
-  /// No description provided for @tourAddBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Give it a name, then add when it meets: lectures, practices or labs.'**
-  String get tourAddBody;
-
-  /// No description provided for @tourAddMoreTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add courses'**
-  String get tourAddMoreTitle;
-
-  /// No description provided for @tourAddMoreBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Add more courses, or a one-time session, from here.'**
-  String get tourAddMoreBody;
-
-  /// No description provided for @tourStepOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Step {step} of {total}'**
-  String tourStepOf(int step, int total);
-
-  /// No description provided for @showTour.
-  ///
-  /// In en, this message translates to:
-  /// **'Show the app tour'**
-  String get showTour;
-
-  /// No description provided for @showTourSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'A quick look at where everything is'**
-  String get showTourSubtitle;
 
   /// No description provided for @updateAvailable.
   ///
@@ -4892,35 +4856,23 @@ abstract class AppLocalizations {
   /// **'Put it back'**
   String get panoptoPutBack;
 
-  /// No description provided for @tourPanoptoTitle.
+  /// No description provided for @panoptoIntroTitle.
   ///
   /// In en, this message translates to:
   /// **'Recordings from Panopto'**
-  String get tourPanoptoTitle;
+  String get panoptoIntroTitle;
 
-  /// No description provided for @tourPanoptoBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Does your university record classes in Panopto? LecCheck can fill in each class\'s recording link by itself. Set it up now (about 3 minutes), or later in Settings, under Panopto recordings.'**
-  String get tourPanoptoBody;
-
-  /// No description provided for @tourPanoptoBodyExperimental.
-  ///
-  /// In en, this message translates to:
-  /// **'Does your university record classes in Panopto? LecCheck can fill in each class\'s recording link by itself. It\'s experimental: try it now if you like, or later in Settings, under Panopto recordings.'**
-  String get tourPanoptoBodyExperimental;
-
-  /// No description provided for @tourPanoptoSetUp.
+  /// No description provided for @panoptoIntroSetUp.
   ///
   /// In en, this message translates to:
   /// **'Set it up'**
-  String get tourPanoptoSetUp;
+  String get panoptoIntroSetUp;
 
-  /// No description provided for @tourLater.
+  /// No description provided for @panoptoIntroLater.
   ///
   /// In en, this message translates to:
   /// **'Later'**
-  String get tourLater;
+  String get panoptoIntroLater;
 }
 
 class _AppLocalizationsDelegate

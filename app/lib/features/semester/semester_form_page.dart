@@ -18,7 +18,6 @@ import '../../domain/semester_calendar.dart';
 import '../../domain/semester_changes.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../settings/holidays_sheet.dart';
-import '../tour/tour_controller.dart';
 
 /// Creates (onboarding, "add semester") or edits a semester.
 class SemesterFormPage extends ConsumerStatefulWidget {
@@ -124,8 +123,6 @@ class _SemesterFormPageState extends ConsumerState<SemesterFormPage> {
         datesChanged || (loaded != null && loaded.weekStart != _weekStart);
     if (weeksChanged && !await _confirmHiddenSessions(repo, loaded)) return;
     setState(() => _saving = true);
-    // The first semester on this device: the app tour follows.
-    final first = widget.semesterId == null && (await repo.semesters()).isEmpty;
     final id = widget.semesterId ?? ScheduleRepository.newId();
     final applied = datesChanged
         ? await repo.generatedHolidays(id)
@@ -170,11 +167,9 @@ class _SemesterFormPageState extends ConsumerState<SemesterFormPage> {
     ref.read(activeSemesterChoiceProvider.notifier).select(id);
     if (!mounted) return;
     if (widget.semesterId == null && widget.thenCourses) {
-      // The builder starts the tour when it's done.
       context.go('/course-builder');
     } else if (widget.semesterId == null) {
       context.go('/today');
-      if (first) ref.read(tourProvider.notifier).startFirstTime();
     } else {
       context.pop();
     }

@@ -6,8 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../core/icons/lec_icons.dart';
 import '../features/courses/course_actions.dart';
 import '../features/settings/account_section.dart';
-import '../features/tour/tour_controller.dart';
-import '../features/tour/tour_overlay.dart';
 import '../features/week/mini_calendar.dart';
 import '../features/week/week_page.dart';
 import '../l10n/gen/app_localizations.dart';
@@ -118,10 +116,10 @@ class AppShell extends ConsumerWidget {
           selectedIndex: shell.currentIndex,
           onDestinationSelected: _go,
           destinations: [
-            for (final (i, (icon, selected, label)) in destinations.indexed)
+            for (final (icon, selected, label) in destinations)
               NavigationDestination(
-                icon: _tourTarget(i, Icon(icon)),
-                selectedIcon: _tourTarget(i, Icon(selected)),
+                icon: Icon(icon),
+                selectedIcon: Icon(selected),
                 label: label,
               ),
           ],
@@ -140,22 +138,9 @@ class AppShell extends ConsumerWidget {
 
     return CallbackShortcuts(
       bindings: _shortcuts(context, ref),
-      child: Focus(
-        autofocus: true,
-        child: Stack(
-          children: [
-            scaffold,
-            Positioned.fill(child: TourOverlay(goBranch: shell.goBranch)),
-          ],
-        ),
-      ),
+      child: Focus(autofocus: true, child: scaffold),
     );
   }
-
-  /// The tour points at navigation item [i]. Only the selected or the
-  /// unselected icon is built at a time, so they can share the key.
-  static Widget _tourTarget(int i, Widget icon) =>
-      KeyedSubtree(key: TourTargets.destinations[i], child: icon);
 }
 
 /// The tabs' paths, in rail order.
@@ -187,10 +172,6 @@ class AppRail extends ConsumerWidget {
       (LecIcons.courses, LecIcons.coursesFilled, l.navCourses),
       (LecIcons.stats, LecIcons.statsFilled, l.navStats),
     ];
-    // The tour's keys belong to the shell's rail (Settings' copy is shown
-    // over it, and keys are unique).
-    Widget target(GlobalKey key, Widget child) =>
-        inSettings ? child : KeyedSubtree(key: key, child: child);
     void openSettings() {
       if (!inSettings) context.push('/settings');
     }
@@ -200,32 +181,29 @@ class AppRail extends ConsumerWidget {
     );
     final settings = Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 12, 20),
-      child: target(
-        TourTargets.settings,
-        extended
-            ? (inSettings
-                  ? FilledButton.tonalIcon(
-                      onPressed: openSettings,
-                      icon: settingsIcon,
-                      label: Text(l.settings),
-                    )
-                  : TextButton.icon(
-                      onPressed: openSettings,
-                      icon: settingsIcon,
-                      label: Text(l.settings),
-                    ))
-            : inSettings
-            ? IconButton.filledTonal(
-                tooltip: l.settings,
-                icon: settingsIcon,
-                onPressed: openSettings,
-              )
-            : IconButton(
-                tooltip: l.settings,
-                icon: settingsIcon,
-                onPressed: openSettings,
-              ),
-      ),
+      child: extended
+          ? (inSettings
+                ? FilledButton.tonalIcon(
+                    onPressed: openSettings,
+                    icon: settingsIcon,
+                    label: Text(l.settings),
+                  )
+                : TextButton.icon(
+                    onPressed: openSettings,
+                    icon: settingsIcon,
+                    label: Text(l.settings),
+                  ))
+          : inSettings
+          ? IconButton.filledTonal(
+              tooltip: l.settings,
+              icon: settingsIcon,
+              onPressed: openSettings,
+            )
+          : IconButton(
+              tooltip: l.settings,
+              icon: settingsIcon,
+              onPressed: openSettings,
+            ),
     );
     return NavigationRail(
       extended: extended,
@@ -234,12 +212,12 @@ class AppRail extends ConsumerWidget {
       selectedIndex: selectedIndex,
       onDestinationSelected: onSelected,
       groupAlignment: -1,
-      leading: _RailHeader(extended: extended, tourKeys: !inSettings),
+      leading: _RailHeader(extended: extended),
       destinations: [
-        for (final (i, (icon, selected, label)) in destinations.indexed)
+        for (final (icon, selected, label) in destinations)
           NavigationRailDestination(
-            icon: target(TourTargets.destinations[i], Icon(icon)),
-            selectedIcon: target(TourTargets.destinations[i], Icon(selected)),
+            icon: Icon(icon),
+            selectedIcon: Icon(selected),
             label: Text(label),
           ),
       ],
@@ -276,20 +254,16 @@ class AppRail extends ConsumerWidget {
 
 /// Logo (extended sidebar only) and the Create (desktop) or Add button.
 class _RailHeader extends StatelessWidget {
-  const _RailHeader({required this.extended, required this.tourKeys});
+  const _RailHeader({required this.extended});
 
   final bool extended;
-  final bool tourKeys;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final add = Padding(
       padding: const EdgeInsets.only(top: 8, bottom: 16),
-      child: KeyedSubtree(
-        key: tourKeys ? TourTargets.addRail : null,
-        child: _AddMenuButton(extended: extended),
-      ),
+      child: _AddMenuButton(extended: extended),
     );
     if (!extended) return add;
     return SizedBox(

@@ -24,7 +24,7 @@ import '../session/session_menu.dart';
 import '../session/session_sheet.dart';
 import '../session/session_tile.dart';
 import '../session/status_buttons.dart';
-import '../tour/tour_controller.dart';
+import '../onboarding/tips.dart';
 import 'get_started_card.dart';
 import 'past_classes_card.dart';
 import 'sync_notice_card.dart';
@@ -55,10 +55,7 @@ class TodayPage extends ConsumerWidget {
     return Scaffold(
       body: CustomScrollView(
         slivers: [
-          TabAppBar(
-            title: fmt.longDate(today),
-            settingsKey: TourTargets.settings,
-          ),
+          TabAppBar(title: fmt.longDate(today)),
           if (!loaded)
             const SliverToBoxAdapter(child: SizedBox.shrink())
           else if (!hasCourses)
@@ -74,7 +71,6 @@ class TodayPage extends ConsumerWidget {
                   runSpacing: 8,
                   children: [
                     FilledButton.icon(
-                      key: TourTargets.addFirst,
                       onPressed: () => context.push('/course-editor'),
                       icon: const Icon(LecIcons.add),
                       label: Text(l.addCourse),
@@ -457,7 +453,10 @@ class _NeedsMarkingSectionState extends ConsumerState<_NeedsMarkingSection> {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
     }
     final hintKey = AppIdiom.isDesktop ? rightClickHintKey : swipeHintKey;
-    final showHint = ref.read(sharedPrefsProvider).getBool(hintKey) != true;
+    // The tip says it, under the first class, until Got it.
+    final tip = ref.watch(tipsProvider.select((t) => t.contains(Tip.today)));
+    final showHint =
+        !tip && ref.read(sharedPrefsProvider).getBool(hintKey) != true;
 
     if (ids.isEmpty) {
       return SliverToBoxAdapter(
@@ -515,16 +514,37 @@ class _NeedsMarkingSectionState extends ConsumerState<_NeedsMarkingSection> {
           sliver: SliverList.separated(
             itemCount: ids.length,
             separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (context, i) => AppearIn(
-              key: ValueKey(ids[i]),
-              index: i,
-              child: SessionTile(
+            itemBuilder: (context, i) {
+              final tile = SessionTile(
                 sessionId: ids[i],
                 showDate: true,
                 quickActions: true,
                 onSwipeMarked: _swiped,
-              ),
-            ),
+              );
+              return AppearIn(
+                key: ValueKey(ids[i]),
+                index: i,
+                child: i > 0 || !tip
+                    ? tile
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          tile,
+                          TipCard(
+                            tip: Tip.today,
+                            text: AppIdiom.isDesktop
+                                ? l.tipTodayDesktop
+                                : l.tipToday,
+                            picture: AppIdiom.isDesktop
+                                ? null
+                                : const SwipeDemo(),
+                            pointsUp: true,
+                            margin: const EdgeInsets.only(top: 6, bottom: 4),
+                          ),
+                        ],
+                      ),
+              );
+            },
           ),
         ),
         if (showHint)

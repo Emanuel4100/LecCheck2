@@ -13,7 +13,6 @@ import '../../domain/schedule_types.dart';
 import '../../domain/semester_data.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../onboarding/first_run.dart';
-import '../tour/tour_controller.dart';
 
 /// "Add them myself", after the semester form: a course at a time, one
 /// plain question per screen, with the week filling in below. Each course
@@ -153,7 +152,6 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
       ref.read(pastClassesProvider.notifier).ask(semester);
     }
     context.go('/today');
-    ref.read(tourProvider.notifier).startFirstTime();
   }
 
   void _back() {

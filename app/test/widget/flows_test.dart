@@ -27,6 +27,7 @@ import 'package:leccheck/core/backup/snapshot_service.dart';
 import 'package:leccheck/core/backup/timetable_import.dart';
 import 'package:leccheck/core/db/schedule_repository.dart';
 import 'package:leccheck/features/onboarding/first_run.dart';
+import 'package:leccheck/features/onboarding/tips.dart';
 import 'package:leccheck/features/session/session_sheet.dart';
 import 'package:leccheck/features/today/today_page.dart';
 import 'package:leccheck/core/update/update_service.dart';
@@ -812,6 +813,40 @@ void main() {
       await tester.tap(find.text("That's all"));
       await _settle(tester);
       expect(find.text('No courses yet'), findsNothing);
+    });
+  });
+
+  group('tips', () {
+    testWidgets('not for devices set up before', (tester) async {
+      await _start(tester);
+      expect(find.textContaining('How was class?'), findsNothing);
+    });
+
+    testWidgets('one per screen, until Got it; Show the tips again', (
+      tester,
+    ) async {
+      final (container, _) = await _start(tester, firstRun: true);
+      // Today: under the class to mark, instead of the swipe hint.
+      expect(find.textContaining('How was class?'), findsOneWidget);
+      expect(
+        find.text('Swipe right for attended, left for missed'),
+        findsNothing,
+      );
+      await tester.tap(find.text('Got it'));
+      await _settle(tester);
+      expect(find.textContaining('How was class?'), findsNothing);
+
+      container.read(routerProvider).go('/week');
+      await _settle(tester);
+      expect(find.textContaining('Tap an empty spot'), findsOneWidget);
+      await tester.tap(find.text('Got it'));
+      await _settle(tester);
+      expect(find.textContaining('Tap an empty spot'), findsNothing);
+
+      container.read(tipsProvider.notifier).again();
+      container.read(routerProvider).go('/today');
+      await _settle(tester);
+      expect(find.textContaining('How was class?'), findsOneWidget);
     });
   });
 

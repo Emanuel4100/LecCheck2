@@ -30,7 +30,7 @@ import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../developer/developer_page.dart';
 import '../session/session_actions.dart';
-import '../tour/tour_controller.dart';
+import '../onboarding/tips.dart';
 import 'account_section.dart';
 import 'backup_import.dart';
 import 'holidays_sheet.dart';
@@ -392,11 +392,11 @@ class _AboutSectionState extends ConsumerState<_AboutSection> {
         ),
         ListTile(
           leading: const Icon(LecIcons.celebrate),
-          title: Text(l.showTour),
-          subtitle: Text(l.showTourSubtitle),
+          title: Text(l.showTips),
+          subtitle: Text(l.showTipsSubtitle),
           onTap: () {
+            ref.read(tipsProvider.notifier).again();
             context.go('/today');
-            ref.read(tourProvider.notifier).start();
           },
         ),
         if (UpdateController.supported) ...[

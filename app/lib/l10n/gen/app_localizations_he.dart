@@ -504,6 +504,39 @@ class AppLocalizationsHe extends AppLocalizations {
   String get panoptoIntroNo => 'האוניברסיטה שלי לא משתמשת בזה';
 
   @override
+  String get tipGotIt => 'הבנתי';
+
+  @override
+  String get tipToday =>
+      'איך היה השיעור? החליקו אותו ימינה אם הייתם, שמאלה אם החסרתם, או השתמשו בכפתורים שלידו.';
+
+  @override
+  String get tipTodayDesktop =>
+      'איך היה השיעור? לחצו על כפתור הסימון שלו אם הייתם, או קליק ימני עליו לשאר האפשרויות.';
+
+  @override
+  String get tipWeek =>
+      'הקישו על מקום ריק כדי להוסיף שם שיעור. החליקו לשבועות אחרים, וצבטו כדי להגדיל.';
+
+  @override
+  String get tipWeekDesktop =>
+      'לחצו על מקום ריק, או גררו על פני זמן, כדי להוסיף שם שיעור. גררו שיעור כדי להזיז אותו.';
+
+  @override
+  String get tipCourses =>
+      'הקישו על קורס כדי לראות את השיעורים שלו ואיך אתם עומדים בו. בעריכה אפשר להוסיף דרישת נוכחות, מרצה וקישורים.';
+
+  @override
+  String get tipStats =>
+      'כאן רואים איך אתם עומדים בכל קורס. הוסיפו לקורס דרישת נוכחות (בעריכת הקורס, „דרישת נוכחות”) כדי לראות כמה אתם קרובים אליה.';
+
+  @override
+  String get showTips => 'הצגת הטיפים שוב';
+
+  @override
+  String get showTipsSubtitle => 'טיפ קצר בכל מסך, בפעם הבאה שפותחים אותו';
+
+  @override
   String get todaySchedule => 'המפגשים של היום';
 
   @override
@@ -1660,59 +1693,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get howTo => 'איך?';
-
-  @override
-  String get tourWelcomeTitle => 'סיור קצר באפליקציה?';
-
-  @override
-  String get tourWelcomeBody =>
-      'חצי דקה כדי לראות איפה כל דבר נמצא, ואז מוסיפים את הקורס הראשון.';
-
-  @override
-  String get tourStart => 'להתחיל';
-
-  @override
-  String get tourTodayBody =>
-      'השיעורים של היום. הקשה על שיעור מסמנת אותו: נוכחות, צפייה בהקלטה או היעדרות.';
-
-  @override
-  String get tourWeekBody =>
-      'מערכת השעות, שבוע אחרי שבוע. החלקה עוברת לשבוע אחר, וצביטה מגדילה.';
-
-  @override
-  String get tourCoursesBody =>
-      'כל הקורסים, עם המפגשים, דרישות הנוכחות, ההערות והקישורים.';
-
-  @override
-  String get tourStatsBody => 'איך זה הולך: נוכחות בכל קורס, ומול כל דרישה.';
-
-  @override
-  String get tourSettingsBody =>
-      'תזכורות, סנכרון, ערכות נושא וגיבויים. אפשר לראות את הסיור שוב מהגדרות ← אודות.';
-
-  @override
-  String get tourAddTitle => 'הוספת הקורס הראשון';
-
-  @override
-  String get tourAddBody =>
-      'נותנים לו שם, ואז מוסיפים מתי הוא מתקיים: הרצאות, תרגולים או מעבדות.';
-
-  @override
-  String get tourAddMoreTitle => 'הוספת קורסים';
-
-  @override
-  String get tourAddMoreBody => 'מכאן מוסיפים עוד קורסים, או מפגש חד-פעמי.';
-
-  @override
-  String tourStepOf(int step, int total) {
-    return 'שלב $step מתוך $total';
-  }
-
-  @override
-  String get showTour => 'הצגת הסיור באפליקציה';
-
-  @override
-  String get showTourSubtitle => 'מבט קצר על מה נמצא איפה';
 
   @override
   String updateAvailable(String version) {
@@ -2932,19 +2912,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get panoptoPutBack => 'להחזיר אותו';
 
   @override
-  String get tourPanoptoTitle => 'הקלטות מ־Panopto';
+  String get panoptoIntroTitle => 'הקלטות מ־Panopto';
 
   @override
-  String get tourPanoptoBody =>
-      'האוניברסיטה שלכם מקליטה שיעורים ב־Panopto? LecCheck יכולה למלא לבד את הקישור להקלטה של כל שיעור. אפשר להגדיר את זה עכשיו (כ־3 דקות), או אחר כך בהגדרות, תחת הקלטות Panopto.';
+  String get panoptoIntroSetUp => 'להגדרה';
 
   @override
-  String get tourPanoptoBodyExperimental =>
-      'האוניברסיטה שלכם מקליטה שיעורים ב־Panopto? LecCheck יכולה למלא לבד את הקישור להקלטה של כל שיעור. זו תכונה ניסיונית: אפשר לנסות אותה עכשיו, או אחר כך בהגדרות, תחת הקלטות Panopto.';
-
-  @override
-  String get tourPanoptoSetUp => 'להגדרה';
-
-  @override
-  String get tourLater => 'אחר כך';
+  String get panoptoIntroLater => 'אחר כך';
 }

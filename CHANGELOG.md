@@ -18,6 +18,10 @@
 - **Get started.** After the first setup, a card on Today lists what's left: class
   recordings from Panopto (explained in plain words first), reminders, and sync, each a
   tap away. Close it any time.
+- **Tips instead of the tour.** No more eight-step tour on empty screens: Today, Week,
+  Courses and Stats each show one short tip at their main action the first time (how to
+  mark a class, with a little swipe animation; how to add one on Week). **Got it** puts it
+  away; **Settings → About → Show the tips again** brings them back.
 - **Import into an empty semester.** While a semester has no courses, Today offers **Import
   from a screenshot** next to **Add course**; the courses go into that semester instead of
   a new one.

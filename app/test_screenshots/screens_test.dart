@@ -39,7 +39,7 @@ import 'package:leccheck/features/courses/panopto_course_section.dart';
 import 'package:leccheck/features/settings/move_dialog.dart';
 import 'package:leccheck/features/settings/update_dialog.dart';
 import 'package:leccheck/features/week/week_page.dart';
-import 'package:leccheck/features/tour/tour_controller.dart';
+import 'package:leccheck/features/onboarding/tips.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -467,14 +467,6 @@ void main() {
       mode: ThemeMode.light,
       overrides: [panoptoRedirectProvider.overrideWithValue(redirect)],
     );
-    final tour = off.read(tourProvider.notifier)..start();
-    while (off.read(tourProvider) != TourStep.panopto) {
-      tour.next();
-    }
-    await _settle(tester);
-    await _shot(tester, 'en_light_tour_panopto');
-    tour.finish();
-    await _settle(tester);
     await _go(tester, off, '/panopto-setup');
     await _shot(tester, 'en_light_panopto_setup');
 
@@ -942,40 +934,28 @@ void main() {
     await _shot(tester, 'ios_settings');
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  /// Starts the tour and moves on [steps] steps (as Next does).
-  Future<void> tour(WidgetTester tester, ProviderContainer c, int steps) async {
-    final controller = c.read(tourProvider.notifier);
-    if (c.read(tourProvider) == null) controller.start();
-    for (var i = 0; i < steps; i++) {
-      controller.next();
-    }
-    await _settle(tester);
-  }
-
-  testWidgets('Tour', (tester) async {
+  testWidgets('Tips', (tester) async {
     final c = await _pumpApp(tester, locale: 'en', mode: ThemeMode.light);
-    await tour(tester, c, 0);
-    await _shot(tester, 'en_light_tour_welcome');
-    await tour(tester, c, 2);
-    await _shot(tester, 'en_light_tour_week');
-    await tour(tester, c, 3);
-    await _shot(tester, 'en_light_tour_settings');
-    await tour(tester, c, 1);
-    await _shot(tester, 'en_light_tour_add');
+    c.read(tipsProvider.notifier).again();
+    await _go(tester, c, '/today');
+    await _shot(tester, 'en_light_tip_today');
+    await _go(tester, c, '/week');
+    await _shot(tester, 'en_light_tip_week');
   });
 
-  testWidgets('Tour · Hebrew · dark', (tester) async {
+  testWidgets('Tips · Hebrew · dark', (tester) async {
     final c = await _pumpApp(
       tester,
       locale: 'he',
       mode: ThemeMode.dark,
       preset: ThemePreset.grape,
     );
-    await tour(tester, c, 1);
-    await _shot(tester, 'he_dark_tour_today');
+    c.read(tipsProvider.notifier).again();
+    await _go(tester, c, '/today');
+    await _shot(tester, 'he_dark_tip_today');
   });
 
-  testWidgets('Tour · Desktop', (tester) async {
+  testWidgets('Tips · Desktop', (tester) async {
     final c = await _pumpApp(
       tester,
       locale: 'en',
@@ -983,8 +963,9 @@ void main() {
       size: const Size(1440, 900),
       pixelRatio: 1,
     );
-    await tour(tester, c, 5);
-    await _shot(tester, 'desktop_tour_settings');
+    c.read(tipsProvider.notifier).again();
+    await _go(tester, c, '/week');
+    await _shot(tester, 'desktop_tip_week');
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   for (final (locale, mode) in [

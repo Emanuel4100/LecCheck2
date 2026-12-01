@@ -14,7 +14,7 @@ import '../../core/icons/lec_icons.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../session/session_tile.dart';
-import '../tour/tour_controller.dart';
+import '../onboarding/tips.dart';
 import 'course_actions.dart';
 import 'course_page.dart';
 import 'requirement_chip.dart';
@@ -67,13 +67,30 @@ class CoursesPage extends ConsumerWidget {
               sliver: SliverList.separated(
                 itemCount: courses.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, i) => AppearIn(
-                  index: i,
-                  child: _CourseCard(
+                itemBuilder: (context, i) {
+                  final card = _CourseCard(
                     course: courses[i],
                     selected: courses[i].id == selected,
-                  ),
-                ),
+                  );
+                  // The first time: what a course holds.
+                  return AppearIn(
+                    index: i,
+                    child: i > 0
+                        ? card
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              card,
+                              TipCard(
+                                tip: Tip.courses,
+                                text: l.tipCourses,
+                                pointsUp: true,
+                                margin: const EdgeInsets.only(top: 6),
+                              ),
+                            ],
+                          ),
+                  );
+                },
               ),
             ),
           ),
@@ -281,7 +298,6 @@ class _AddFabMenuState extends ConsumerState<_AddFabMenu> {
           ),
         ),
         FloatingActionButton(
-          key: TourTargets.addFab,
           tooltip: l.add,
           onPressed: () => setState(() => _open = !_open),
           child: AnimatedRotation(

@@ -20,6 +20,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../courses/course_actions.dart';
 import '../courses/requirement_chip.dart';
 import '../session/session_tile.dart';
+import '../onboarding/tips.dart';
 
 class _Stats {
   _Stats({
@@ -95,6 +96,17 @@ class StatsPage extends ConsumerWidget {
       body: CustomScrollView(
         slivers: [
           TabAppBar(title: l.statsTitle),
+          if (hasData)
+            SliverCentered(
+              maxWidth: 720,
+              sliver: SliverToBoxAdapter(
+                child: TipCard(
+                  tip: Tip.stats,
+                  text: l.tipStats,
+                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                ),
+              ),
+            ),
           if (!hasData)
             SliverFillRemaining(
               hasScrollBody: false,

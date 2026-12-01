@@ -18,10 +18,10 @@
      filling in below. **Add another course** or **That's all**; the ✕ stops there, and
      the courses added so far stay.
    - **Import backup**: everything from a LecCheck backup file.
-4. **A quick tour** follows the first setup: it points at Today, Week, Courses, Stats
-   and Settings in turn, offers to set up **Panopto recordings** (experimental, see
-   below; **Set it up** opens the steps), and ends at **Add course**. **Skip** (✕) ends
-   it; see it again from **Settings → About → Show the app tour**.
+4. **Tips**: after the first setup, Today, Week, Courses and Stats each show one short
+   tip the first time there's something to show it on (on Today, under the first class to
+   mark: how to mark it, with a little swipe animation). **Got it** puts it away; see them
+   again from **Settings → About → Show the tips again**.
 5. Add your courses: while a semester has none, Today shows **Add course** and **Import
    from a screenshot**, which adds the courses to that semester.
 6. **Classes that already happened**: when the semester started before you set LecCheck

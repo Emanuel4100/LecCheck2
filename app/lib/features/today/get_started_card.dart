@@ -141,7 +141,7 @@ class GetStartedCard extends ConsumerWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                l.tourPanoptoTitle,
+                l.panoptoIntroTitle,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall,
               ),
@@ -166,7 +166,7 @@ class GetStartedCard extends ConsumerWidget {
               const SizedBox(height: 20),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: Text(l.tourPanoptoSetUp),
+                child: Text(l.panoptoIntroSetUp),
               ),
               const SizedBox(height: 4),
               TextButton(
@@ -175,7 +175,7 @@ class GetStartedCard extends ConsumerWidget {
               ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text(l.tourLater),
+                child: Text(l.panoptoIntroLater),
               ),
             ],
           ),
