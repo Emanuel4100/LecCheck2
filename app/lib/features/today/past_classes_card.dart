@@ -16,17 +16,8 @@ class PastClassesCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final asked = ref.watch(pastClassesProvider);
-    final current = ref.watch(currentSemesterIdProvider);
-    // Not the class going on now: it hasn't happened yet.
-    final now = ref.watch(nowNextProvider);
-    final ids = [
-      for (final id in ref.watch(needsMarkingProvider).items)
-        if (id != now) id,
-    ];
-    if (asked == null || asked != current || ids.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    final ids = ref.watch(pastClassesToAskProvider);
+    if (ids.isEmpty) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final done = ref.read(pastClassesProvider.notifier).done;
     return Padding(
@@ -59,8 +50,12 @@ class PastClassesCard extends ConsumerWidget {
                     ),
                     OutlinedButton(
                       onPressed: () {
+                        // Oldest first.
+                        context.push(
+                          '/past-classes',
+                          extra: ids.reversed.toList(),
+                        );
                         done();
-                        context.push('/past-classes');
                       },
                       child: Text(l.pastClassesGoThrough),
                     ),

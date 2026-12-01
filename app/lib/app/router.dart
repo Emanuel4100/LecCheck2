@@ -106,7 +106,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/past-classes',
         parentNavigatorKey: _rootKey,
-        builder: (_, _) => const PastClassesPage(),
+        builder: (_, state) =>
+            PastClassesPage(ids: state.extra as List<String>?),
       ),
       GoRoute(
         path: '/course-builder',

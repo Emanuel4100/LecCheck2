@@ -15,6 +15,9 @@
 - **Started midway?** After setting up a semester that began before you did, Today asks
   once about the classes that already happened: mark them all attended, go through them
   one at a time with big buttons, or leave them for later.
+- **Get started.** After the first setup, a card on Today lists what's left: class
+  recordings from Panopto (explained in plain words first), reminders, and sync, each a
+  tap away. Close it any time.
 - **Import into an empty semester.** While a semester has no courses, Today offers **Import
   from a screenshot** next to **Add course**; the courses go into that semester instead of
   a new one.

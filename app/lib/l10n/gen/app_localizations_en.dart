@@ -458,6 +458,52 @@ class AppLocalizationsEn extends AppLocalizations {
       'Any you skipped are still under Needs marking on Today.';
 
   @override
+  String get getStartedTitle => 'Get started';
+
+  @override
+  String getStartedProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get getStartedCourses => 'Add your courses';
+
+  @override
+  String get getStartedPanopto => 'Find class recordings';
+
+  @override
+  String get getStartedPanoptoSub =>
+      'Each class\'s Panopto link, added by itself';
+
+  @override
+  String get getStartedReminders => 'Turn on reminders';
+
+  @override
+  String get getStartedRemindersSub => 'Before class, and to mark it after';
+
+  @override
+  String get getStartedSync => 'Sync your devices';
+
+  @override
+  String get getStartedSyncSub =>
+      'Sign in with Google to back up and use LecCheck on all your devices';
+
+  @override
+  String get panoptoIntroBody =>
+      'Does your university record classes in Panopto? LecCheck can add each class\'s recording link by itself, soon after the class.';
+
+  @override
+  String get panoptoIntroHow =>
+      'To set it up, you make a key in Panopto that lets LecCheck see your courses\' recordings. It takes about 3 minutes, once, and is easiest on a computer.';
+
+  @override
+  String get panoptoIntroExperimental =>
+      'It\'s experimental: check the links it finds.';
+
+  @override
+  String get panoptoIntroNo => 'My university doesn\'t use it';
+
+  @override
   String get todaySchedule => 'Today\'s schedule';
 
   @override

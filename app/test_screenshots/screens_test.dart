@@ -425,6 +425,10 @@ void main() {
     await _shot(tester, 'en_light_past_classes_card');
     await _go(tester, c, '/past-classes');
     await _shot(tester, 'en_light_past_classes');
+    // Answered: what's left to set up.
+    c.read(pastClassesProvider.notifier).done();
+    await _go(tester, c, '/today');
+    await _shot(tester, 'en_light_get_started');
   });
 
   testWidgets('course builder', (tester) async {

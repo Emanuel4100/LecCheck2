@@ -15,7 +15,10 @@ import '../../l10n/gen/app_localizations.dart';
 /// button for each answer: quicker than the Needs marking list when a
 /// semester started before LecCheck did. Back changes the one before.
 class PastClassesPage extends ConsumerStatefulWidget {
-  const PastClassesPage({super.key});
+  const PastClassesPage({super.key, this.ids});
+
+  /// The classes to go through, oldest first; else all still to mark.
+  final List<String>? ids;
 
   @override
   ConsumerState<PastClassesPage> createState() => _PastClassesPageState();
@@ -31,11 +34,13 @@ const _answers = [
 class _PastClassesPageState extends ConsumerState<PastClassesPage> {
   /// The classes as they were when the page opened, so marking one doesn't
   /// move the others.
-  late final List<String> _ids = [
-    for (final id in ref.read(needsMarkingProvider).items.reversed)
-      // Not the class going on now.
-      if (id != ref.read(nowNextProvider)) id,
-  ];
+  late final List<String> _ids =
+      widget.ids ??
+      [
+        for (final id in ref.read(needsMarkingProvider).items.reversed)
+          // Not the class going on now.
+          if (id != ref.read(nowNextProvider)) id,
+      ];
   int _at = 0;
 
   Future<void> _mark(AttendanceStatus? status) async {

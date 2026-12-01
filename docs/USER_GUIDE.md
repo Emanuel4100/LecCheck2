@@ -29,6 +29,10 @@
    **Go through them** (one class at a time, with big **Attended**, **Watched** and
    **Missed** buttons; **Skip** leaves one for later, **Back** changes the one before), or
    **Leave them for now** (they stay under **Needs marking**).
+7. **Get started** on Today lists what's left to set up, each a tap away: **Find class
+   recordings** (Panopto in plain words, then its guide; or **My university doesn't use
+   it**), **Turn on reminders** (the reminder settings in a sheet) and, without an
+   account, **Sync your devices**. It goes away when everything is done or with ✕.
 
 ## Importing a timetable with a chatbot
 

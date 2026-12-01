@@ -458,6 +458,52 @@ class AppLocalizationsHe extends AppLocalizations {
       'אלה שדילגתם עליהם עדיין מחכים ב„ממתינים לסימון” במסך היום.';
 
   @override
+  String get getStartedTitle => 'צעדים ראשונים';
+
+  @override
+  String getStartedProgress(int done, int total) {
+    return '$done מתוך $total הושלמו';
+  }
+
+  @override
+  String get getStartedCourses => 'הוספת הקורסים';
+
+  @override
+  String get getStartedPanopto => 'מציאת הקלטות השיעורים';
+
+  @override
+  String get getStartedPanoptoSub =>
+      'הקישור של כל שיעור ב־Panopto, מתווסף מעצמו';
+
+  @override
+  String get getStartedReminders => 'הפעלת תזכורות';
+
+  @override
+  String get getStartedRemindersSub => 'לפני השיעור, ולסמן אותו אחריו';
+
+  @override
+  String get getStartedSync => 'סנכרון בין המכשירים';
+
+  @override
+  String get getStartedSyncSub =>
+      'התחברו עם Google כדי לגבות ולהשתמש ב־LecCheck בכל המכשירים';
+
+  @override
+  String get panoptoIntroBody =>
+      'האוניברסיטה שלכם מקליטה שיעורים ב־Panopto? LecCheck יכולה להוסיף לכל שיעור את קישור ההקלטה בעצמה, זמן קצר אחרי השיעור.';
+
+  @override
+  String get panoptoIntroHow =>
+      'כדי להגדיר, יוצרים ב־Panopto מפתח שמאפשר ל־LecCheck לראות את ההקלטות של הקורסים. זה לוקח כ־3 דקות, פעם אחת, והכי נוח במחשב.';
+
+  @override
+  String get panoptoIntroExperimental =>
+      'זו תכונה ניסיונית: כדאי לבדוק את הקישורים שהיא מוצאת.';
+
+  @override
+  String get panoptoIntroNo => 'האוניברסיטה שלי לא משתמשת בזה';
+
+  @override
   String get todaySchedule => 'המפגשים של היום';
 
   @override

@@ -25,6 +25,7 @@ import '../session/session_sheet.dart';
 import '../session/session_tile.dart';
 import '../session/status_buttons.dart';
 import '../tour/tour_controller.dart';
+import 'get_started_card.dart';
 import 'past_classes_card.dart';
 import 'sync_notice_card.dart';
 
@@ -156,6 +157,7 @@ const _notices = <Widget>[
   SliverToBoxAdapter(child: MoveCard(onToday: true)),
   SliverToBoxAdapter(child: LastErrorCard()),
   SliverToBoxAdapter(child: PastClassesCard()),
+  SliverToBoxAdapter(child: GetStartedCard()),
 ];
 
 class _WeekProgress extends ConsumerWidget {

@@ -9,6 +9,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:leccheck/domain/recording_match.dart';
@@ -17,6 +18,7 @@ import 'package:http/testing.dart';
 import 'package:leccheck/app/app.dart';
 import 'package:leccheck/app/last_undo.dart';
 import 'package:leccheck/app/providers.dart';
+import 'package:leccheck/app/recordings_controller.dart';
 import 'package:leccheck/app/router.dart';
 import 'package:leccheck/app/sync_providers.dart';
 import 'package:leccheck/app/update_controller.dart';
@@ -45,6 +47,8 @@ Future<(ProviderContainer, AppDatabase)> _start(
   bool withSemester = true,
   bool withCourse = true,
   int? startTab,
+  bool firstRun = false,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.6;
@@ -57,6 +61,8 @@ Future<(ProviderContainer, AppDatabase)> _start(
   );
   await prefs.setString('appearance.locale', 'en');
   if (startTab != null) await prefs.setInt('startup.tab', startTab);
+  // Set up with this version's first run (the setup choice).
+  if (firstRun) await prefs.setBool(FirstRun.newKey, true);
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
   final repo = ScheduleRepository(db);
@@ -100,6 +106,7 @@ Future<(ProviderContainer, AppDatabase)> _start(
         ),
       ),
       minuteClockProvider.overrideWith((ref) => Stream.value(_now)),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);
@@ -805,6 +812,54 @@ void main() {
       await tester.tap(find.text("That's all"));
       await _settle(tester);
       expect(find.text('No courses yet'), findsNothing);
+    });
+  });
+
+  group('Get started', () {
+    const redirect = 'https://sync.example/v1/panopto/done';
+
+    testWidgets('not for devices set up before', (tester) async {
+      await _start(
+        tester,
+        overrides: [panoptoRedirectProvider.overrideWithValue(redirect)],
+      );
+      expect(find.text('Get started'), findsNothing);
+    });
+
+    testWidgets("what's left, each a tap away; closed for good", (
+      tester,
+    ) async {
+      final (container, _) = await _start(
+        tester,
+        firstRun: true,
+        overrides: [panoptoRedirectProvider.overrideWithValue(redirect)],
+      );
+      expect(find.text('Get started'), findsOneWidget);
+      expect(find.text('1 of 3 done'), findsOneWidget);
+
+      // Panopto in plain words first; this university doesn't use it.
+      await tester.tap(find.text('Find class recordings'));
+      await _settle(tester);
+      expect(find.text('Recordings from Panopto'), findsOneWidget);
+      await tester.tap(find.text("My university doesn't use it"));
+      await _settle(tester);
+      expect(find.text('Find class recordings'), findsNothing);
+      expect(find.text('1 of 2 done'), findsOneWidget);
+
+      // Reminders: the settings themselves, in a sheet.
+      await tester.tap(find.text('Turn on reminders'));
+      await _settle(tester);
+      expect(find.text('Before class'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 20));
+      await _settle(tester);
+
+      await tester.tap(find.byTooltip('Close'));
+      await _settle(tester);
+      expect(find.text('Get started'), findsNothing);
+      expect(
+        container.read(sharedPrefsProvider).getBool(FirstRun.cardKey),
+        isTrue,
+      );
     });
   });
 

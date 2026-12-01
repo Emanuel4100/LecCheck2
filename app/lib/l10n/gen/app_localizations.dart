@@ -824,6 +824,84 @@ abstract class AppLocalizations {
   /// **'Any you skipped are still under Needs marking on Today.'**
   String get pastReviewDoneBody;
 
+  /// No description provided for @getStartedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get getStartedTitle;
+
+  /// No description provided for @getStartedProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String getStartedProgress(int done, int total);
+
+  /// No description provided for @getStartedCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your courses'**
+  String get getStartedCourses;
+
+  /// No description provided for @getStartedPanopto.
+  ///
+  /// In en, this message translates to:
+  /// **'Find class recordings'**
+  String get getStartedPanopto;
+
+  /// No description provided for @getStartedPanoptoSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Each class\'s Panopto link, added by itself'**
+  String get getStartedPanoptoSub;
+
+  /// No description provided for @getStartedReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on reminders'**
+  String get getStartedReminders;
+
+  /// No description provided for @getStartedRemindersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Before class, and to mark it after'**
+  String get getStartedRemindersSub;
+
+  /// No description provided for @getStartedSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync your devices'**
+  String get getStartedSync;
+
+  /// No description provided for @getStartedSyncSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to back up and use LecCheck on all your devices'**
+  String get getStartedSyncSub;
+
+  /// No description provided for @panoptoIntroBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Does your university record classes in Panopto? LecCheck can add each class\'s recording link by itself, soon after the class.'**
+  String get panoptoIntroBody;
+
+  /// No description provided for @panoptoIntroHow.
+  ///
+  /// In en, this message translates to:
+  /// **'To set it up, you make a key in Panopto that lets LecCheck see your courses\' recordings. It takes about 3 minutes, once, and is easiest on a computer.'**
+  String get panoptoIntroHow;
+
+  /// No description provided for @panoptoIntroExperimental.
+  ///
+  /// In en, this message translates to:
+  /// **'It\'s experimental: check the links it finds.'**
+  String get panoptoIntroExperimental;
+
+  /// No description provided for @panoptoIntroNo.
+  ///
+  /// In en, this message translates to:
+  /// **'My university doesn\'t use it'**
+  String get panoptoIntroNo;
+
   /// No description provided for @todaySchedule.
   ///
   /// In en, this message translates to:
