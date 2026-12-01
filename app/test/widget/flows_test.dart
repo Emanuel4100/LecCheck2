@@ -674,15 +674,72 @@ void main() {
       expect(find.text('How do you want to add your courses?'), findsNothing);
     });
 
-    testWidgets('adding them by hand starts with the semester form', (
+    testWidgets('by hand: the semester, then a course at a time', (
       tester,
     ) async {
-      await _start(tester, withSemester: false);
+      final (_, db) = await _start(tester, withSemester: false);
       await tester.tap(find.text('Continue without an account'));
       await _settle(tester);
       await tester.tap(find.text('Add them myself'));
       await _settle(tester);
       expect(find.text('Set up your semester'), findsOneWidget);
+      await tester.tap(find.text('Create semester'));
+      await _settle(tester);
+
+      FilledButton next() => tester.widget<FilledButton>(
+        find.descendant(
+          of: find.byType(SafeArea).last,
+          matching: find.byType(FilledButton),
+        ),
+      );
+      Future<void> tapNext() async {
+        next().onPressed!();
+        await _settle(tester);
+      }
+
+      expect(find.text("What's the course called?"), findsOneWidget);
+      expect(next().onPressed, isNull);
+      await tester.enterText(find.byType(TextField), 'Algebra');
+      await _settle(tester);
+      await tapNext();
+      // The number is optional: Skip.
+      expect(find.text('Skip'), findsOneWidget);
+      await tapNext();
+
+      expect(find.text('When are its lectures?'), findsOneWidget);
+      // A lecture time waits for its day and hours.
+      expect(next().onPressed, isNull);
+      await tester.tap(find.widgetWithText(FilterChip, 'Mon'));
+      await tester.tap(find.widgetWithText(FilterChip, 'Wed'));
+      await _settle(tester);
+      for (final label in ['Start', 'End']) {
+        await tester.tap(find.widgetWithText(InputDecorator, label));
+        await _settle(tester);
+        await tester.tap(find.text('OK'));
+        await _settle(tester);
+      }
+      await tapNext();
+      expect(find.text('Does it have practices?'), findsOneWidget);
+      await tapNext();
+      expect(find.text('And labs?'), findsOneWidget);
+      expect(find.text('Add course'), findsOneWidget);
+      await tapNext();
+
+      expect(find.text('Algebra is in your timetable'), findsOneWidget);
+      final (courses, meetings) = (await tester.runAsync(
+        () async => (
+          await db.select(db.courses).get(),
+          await db.select(db.meetings).get(),
+        ),
+      ))!;
+      expect(courses.single.name, 'Algebra');
+      // One meeting a day, 10:00–11:30 from the pickers.
+      expect(meetings.map((m) => m.weekday), unorderedEquals([1, 3]));
+      expect(meetings.map((m) => (m.startMin, m.endMin)).toSet(), {(600, 690)});
+
+      await tester.tap(find.text("That's all"));
+      await _settle(tester);
+      expect(find.text('No courses yet'), findsNothing);
     });
   });
 

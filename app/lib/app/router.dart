@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/courses/course_builder_page.dart';
 import '../features/courses/course_editor_page.dart';
 import '../features/courses/course_page.dart';
 import '../features/courses/courses_page.dart';
@@ -96,8 +97,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/semester',
         parentNavigatorKey: _rootKey,
-        builder: (_, state) =>
-            SemesterFormPage(semesterId: state.uri.queryParameters['id']),
+        builder: (_, state) => SemesterFormPage(
+          semesterId: state.uri.queryParameters['id'],
+          thenCourses: state.uri.queryParameters['then'] == 'courses',
+        ),
+      ),
+      GoRoute(
+        path: '/course-builder',
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const CourseBuilderPage(),
       ),
       StatefulShellRoute(
         builder: (_, _, shell) => shell,

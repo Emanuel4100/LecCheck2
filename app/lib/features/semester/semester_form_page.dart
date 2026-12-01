@@ -22,9 +22,16 @@ import '../tour/tour_controller.dart';
 
 /// Creates (onboarding, "add semester") or edits a semester.
 class SemesterFormPage extends ConsumerStatefulWidget {
-  const SemesterFormPage({super.key, this.semesterId});
+  const SemesterFormPage({
+    super.key,
+    this.semesterId,
+    this.thenCourses = false,
+  });
 
   final String? semesterId;
+
+  /// A new semester from "Add them myself": the course builder follows.
+  final bool thenCourses;
 
   @override
   ConsumerState<SemesterFormPage> createState() => _SemesterFormPageState();
@@ -162,7 +169,10 @@ class _SemesterFormPageState extends ConsumerState<SemesterFormPage> {
     }
     ref.read(activeSemesterChoiceProvider.notifier).select(id);
     if (!mounted) return;
-    if (widget.semesterId == null) {
+    if (widget.semesterId == null && widget.thenCourses) {
+      // The builder starts the tour when it's done.
+      context.go('/course-builder');
+    } else if (widget.semesterId == null) {
       context.go('/today');
       if (first) ref.read(tourProvider.notifier).startFirstTime();
     } else {

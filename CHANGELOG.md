@@ -8,6 +8,10 @@
 - **The chatbot import, a step at a time.** Get a picture of your timetable; tap ChatGPT,
   Gemini or Claude to copy the instructions and open it; paste its answer with one button;
   then check the result on a small week before adding it. Each step has a picture.
+- **Adding courses by hand, a question at a time.** After **Add them myself** and the
+  semester, each course is a few short steps: its name, its number, then when its
+  lectures, practices and labs meet (several days at once, every other week), with your
+  week filling in below.
 - **Import into an empty semester.** While a semester has no courses, Today offers **Import
   from a screenshot** next to **Add course**; the courses go into that semester instead of
   a new one.

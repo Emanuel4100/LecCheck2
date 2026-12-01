@@ -464,6 +464,108 @@ abstract class AppLocalizations {
   /// **'Set up the semester, then add each course and when it meets.'**
   String get setupChoiceManualBody;
 
+  /// No description provided for @builderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your courses'**
+  String get builderTitle;
+
+  /// No description provided for @builderStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Course {course} · step {step} of {total}'**
+  String builderStep(int course, int step, int total);
+
+  /// No description provided for @builderNameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the course called?'**
+  String get builderNameTitle;
+
+  /// No description provided for @builderNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example, Calculus 1'**
+  String get builderNameHint;
+
+  /// No description provided for @builderCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the course number of {name}?'**
+  String builderCodeTitle(String name);
+
+  /// No description provided for @builderCodeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LecCheck finds the course\'s Panopto recordings by it. Don\'t know it? Skip: you can add it later.'**
+  String get builderCodeBody;
+
+  /// No description provided for @builderLecturesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'When are its lectures?'**
+  String get builderLecturesTitle;
+
+  /// No description provided for @builderPracticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Does it have practices?'**
+  String get builderPracticesTitle;
+
+  /// No description provided for @builderLabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'And labs?'**
+  String get builderLabsTitle;
+
+  /// No description provided for @builderMeetingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the days and the hours. Several days at the same hours? Choose them all. None? Skip.'**
+  String get builderMeetingsBody;
+
+  /// No description provided for @builderAddTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a time'**
+  String get builderAddTime;
+
+  /// No description provided for @builderAnotherTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Another time'**
+  String get builderAnotherTime;
+
+  /// No description provided for @builderYourWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Your week so far'**
+  String get builderYourWeek;
+
+  /// No description provided for @builderDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is in your timetable'**
+  String builderDoneTitle(String name);
+
+  /// No description provided for @builderDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your next course, or finish here: you can always add more from Courses.'**
+  String get builderDoneBody;
+
+  /// No description provided for @builderAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add another course'**
+  String get builderAnother;
+
+  /// No description provided for @builderFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s all'**
+  String get builderFinish;
+
   /// No description provided for @semesterName.
   ///
   /// In en, this message translates to:

@@ -12,6 +12,7 @@ import '../../app/format.dart';
 import '../../app/labels.dart';
 import '../../app/providers.dart';
 import '../../app/theme/colors.dart';
+import '../../app/widgets/mini_week.dart';
 import '../../core/backup/snapshot_service.dart';
 import '../../core/backup/timetable_import.dart';
 import '../../core/icons/lec_icons.dart';

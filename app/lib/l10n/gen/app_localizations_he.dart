@@ -209,6 +209,66 @@ class AppLocalizationsHe extends AppLocalizations {
       'מגדירים את הסמסטר, ואז מוסיפים כל קורס ומתי הוא מתקיים.';
 
   @override
+  String get builderTitle => 'הוספת הקורסים';
+
+  @override
+  String builderStep(int course, int step, int total) {
+    return 'קורס $course · שלב $step מתוך $total';
+  }
+
+  @override
+  String get builderNameTitle => 'איך קוראים לקורס?';
+
+  @override
+  String get builderNameHint => 'לדוגמה, חדו״א 1';
+
+  @override
+  String builderCodeTitle(String name) {
+    return 'מה מספר הקורס של $name?';
+  }
+
+  @override
+  String get builderCodeBody =>
+      'לפיו LecCheck מוצאת את ההקלטות של הקורס ב־Panopto. לא יודעים? דלגו: אפשר להוסיף אותו אחר כך.';
+
+  @override
+  String get builderLecturesTitle => 'מתי ההרצאות?';
+
+  @override
+  String get builderPracticesTitle => 'יש לו תרגולים?';
+
+  @override
+  String get builderLabsTitle => 'ומעבדות?';
+
+  @override
+  String get builderMeetingsBody =>
+      'בחרו ימים ושעות. כמה ימים באותן שעות? בחרו את כולם. אין? דלגו.';
+
+  @override
+  String get builderAddTime => 'הוספת מועד';
+
+  @override
+  String get builderAnotherTime => 'מועד נוסף';
+
+  @override
+  String get builderYourWeek => 'השבוע שלכם עד עכשיו';
+
+  @override
+  String builderDoneTitle(String name) {
+    return '$name נוסף למערכת השעות';
+  }
+
+  @override
+  String get builderDoneBody =>
+      'הוסיפו את הקורס הבא, או סיימו כאן: תמיד אפשר להוסיף עוד מ„קורסים”.';
+
+  @override
+  String get builderAnother => 'הוספת קורס נוסף';
+
+  @override
+  String get builderFinish => 'זהו, סיימתי';
+
+  @override
   String get semesterName => 'שם הסמסטר';
 
   @override

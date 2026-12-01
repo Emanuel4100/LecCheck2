@@ -224,6 +224,10 @@ void main() {
     await _settle(tester);
     await tester.tap(find.text('Create semester'));
     await _settle(tester);
+    // The course builder follows; leaving it starts the tour.
+    expect(find.text("What's the course called?"), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await _settle(tester);
     expect(c.read(tourProvider), TourStep.welcome);
     expect(find.text('Take a quick tour?'), findsOneWidget);
   });

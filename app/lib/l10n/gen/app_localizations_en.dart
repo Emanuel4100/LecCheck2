@@ -211,6 +211,66 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up the semester, then add each course and when it meets.';
 
   @override
+  String get builderTitle => 'Add your courses';
+
+  @override
+  String builderStep(int course, int step, int total) {
+    return 'Course $course · step $step of $total';
+  }
+
+  @override
+  String get builderNameTitle => 'What\'s the course called?';
+
+  @override
+  String get builderNameHint => 'For example, Calculus 1';
+
+  @override
+  String builderCodeTitle(String name) {
+    return 'What\'s the course number of $name?';
+  }
+
+  @override
+  String get builderCodeBody =>
+      'LecCheck finds the course\'s Panopto recordings by it. Don\'t know it? Skip: you can add it later.';
+
+  @override
+  String get builderLecturesTitle => 'When are its lectures?';
+
+  @override
+  String get builderPracticesTitle => 'Does it have practices?';
+
+  @override
+  String get builderLabsTitle => 'And labs?';
+
+  @override
+  String get builderMeetingsBody =>
+      'Choose the days and the hours. Several days at the same hours? Choose them all. None? Skip.';
+
+  @override
+  String get builderAddTime => 'Add a time';
+
+  @override
+  String get builderAnotherTime => 'Another time';
+
+  @override
+  String get builderYourWeek => 'Your week so far';
+
+  @override
+  String builderDoneTitle(String name) {
+    return '$name is in your timetable';
+  }
+
+  @override
+  String get builderDoneBody =>
+      'Add your next course, or finish here: you can always add more from Courses.';
+
+  @override
+  String get builderAnother => 'Add another course';
+
+  @override
+  String get builderFinish => 'That\'s all';
+
+  @override
   String get semesterName => 'Semester name';
 
   @override

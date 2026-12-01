@@ -12,7 +12,11 @@
      [Importing a timetable with a chatbot](#importing-a-timetable-with-a-chatbot)).
    - **Add them myself**: **Set up your semester** (name, start and end dates, the day
      your week starts, and which days the week view shows; Hebrew defaults to an Israeli
-     week, Sunday–Thursday), then add each course.
+     week, Sunday–Thursday), then **Add your courses** one at a time: the name, the
+     course number (optional: Panopto finds recordings by it), then when its lectures,
+     practices and labs meet (days, hours, room, every other week), with your week
+     filling in below. **Add another course** or **That's all**; the ✕ stops there, and
+     the courses added so far stay.
    - **Import backup**: everything from a LecCheck backup file.
 4. **A quick tour** follows the first setup: it points at Today, Week, Courses, Stats
    and Settings in turn, offers to set up **Panopto recordings** (experimental, see

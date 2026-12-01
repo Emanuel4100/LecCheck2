@@ -414,6 +414,30 @@ void main() {
     await _shot(tester, 'en_light_timetable_import');
   });
 
+  testWidgets('course builder', (tester) async {
+    final c = await _pumpApp(tester, locale: 'en', mode: ThemeMode.light);
+    await _go(tester, c, '/course-builder');
+    await tester.enterText(find.byType(TextField), 'Algebra');
+    await _settle(tester);
+    final next = find.descendant(
+      of: find.byType(SafeArea).last,
+      matching: find.byType(FilledButton),
+    );
+    await tester.tap(next);
+    await _settle(tester);
+    await tester.tap(next);
+    await _settle(tester);
+    await tester.tap(find.widgetWithText(FilterChip, 'Mon'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Wed'));
+    for (final label in ['Start', 'End']) {
+      await tester.tap(find.widgetWithText(InputDecorator, label));
+      await _settle(tester);
+      await tester.tap(find.text('OK'));
+      await _settle(tester);
+    }
+    await _shot(tester, 'en_light_course_builder');
+  });
+
   testWidgets('Panopto recordings', (tester) async {
     // test_screenshots isn't under test/, where this is allowed.
     // ignore: invalid_use_of_visible_for_testing_member

@@ -50,7 +50,7 @@ class SetupChoicePage extends ConsumerWidget {
                   icon: LecIcons.edit,
                   title: l.setupChoiceManual,
                   body: l.setupChoiceManualBody,
-                  onTap: () => context.push('/semester'),
+                  onTap: () => context.push('/semester?then=courses'),
                 ),
                 const SizedBox(height: 16),
                 Center(
