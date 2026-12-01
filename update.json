@@ -1,23 +1,23 @@
 {
   "beta": {
-    "version": "2.0.0-beta.24",
-    "build": 32,
-    "date": "2026-11-30",
-    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.0.0-beta.24",
-    "notes": "- **Panopto finds recordings in sub-folders.** A course whose recordings sit in folders\n  inside its own (Lectures and Recitations, each with a folder per week) gets them now. The\n  course page says which folders it reads.\n- **Lecture or practice, from the closest clue.** Recordings named by hand (\"Lecture 5\",\n  \"\u05ea\u05e8\u05d2\u05d5\u05dc 3\") or kept in a \"Recitations\" or \"\u05e7\u05d1\u05d5\u05e6\u05d4 2\" folder go to the right class: the\n  recording's description, then its name, then its folder, then the folders above.\n  \"\u05ea\u05e8\u05d2\u05d5\u05dc 3\" is practice number 3, not group 3.\n- **Faster looks.** Your device remembers what it already read, so the automatic looks ask\n  Panopto only for new recordings, and skip a course whose finished classes all have a\n  link. **Look for recordings now** still reads everything.\n- **See what it's doing.** While it looks, a bar fills course by course (\"2 of 4 courses\",\n  \"Algorithms \u00b7 reading \"Recitations \u203a Week 5\"\"). Then \"Found 3 new links\" opens **Found\n  recently**, the links of the last 7 days; tap one to open its class.\n- **Recordings right after class.** While LecCheck is open, it looks for a class's recording\n  15 minutes after the class ends, and again later if it isn't there yet. Settings \u2192\n  Panopto recordings \u2192 **Look after each class** turns it off.\n- **Fixes**: on a computer, LecCheck no longer flashes \"Looking for recordings\u2026\" every time\n  its window gets the focus, and **Find in Panopto**'s answer shows in the class's window\n  instead of behind it.",
-    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.24/LecCheck-2.0.0-beta.24-android-arm64.apk",
-    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.24/LecCheck-2.0.0-beta.24-android.apk",
-    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.24/LecCheck-2.0.0-beta.24-windows-setup.exe",
+    "version": "2.0.0-beta.25",
+    "build": 33,
+    "date": "2026-12-01",
+    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.0.0-beta.25",
+    "notes": "- **A new start: how do you want to add your courses?** After the welcome screen, a guest\n  or a new account chooses: **Import from a screenshot** with a chatbot (recommended),\n  **Add them myself**, or **Import backup**. The import makes the semester by itself.\n- **The chatbot import, a step at a time.** Get a picture of your timetable; tap ChatGPT,\n  Gemini or Claude to copy the instructions and open it; paste its answer with one button;\n  then check the result on a small week before adding it. Each step has a picture.\n- **Adding courses by hand, a question at a time.** After **Add them myself** and the\n  semester, each course is a few short steps: its name, its number, then when its\n  lectures, practices and labs meet (several days at once, every other week), with your\n  week filling in below.\n- **Started midway?** After setting up a semester that began before you did, Today asks\n  once about the classes that already happened: mark them all attended, go through them\n  one at a time with big buttons, or leave them for later.\n- **Get started.** After the first setup, a card on Today lists what's left: class\n  recordings from Panopto (explained in plain words first), reminders, and sync, each a\n  tap away. Close it any time.\n- **Tips instead of the tour.** No more eight-step tour on empty screens: Today, Week,\n  Courses and Stats each show one short tip at their main action the first time (how to\n  mark a class, with a little swipe animation; how to add one on Week). **Got it** puts it\n  away; **Settings \u2192 About \u2192 Show the tips again** brings them back.\n- **The Panopto guide keeps you from losing the secret.** Panopto shows a new client's\n  secret only once: the guide now says to keep its window open and copy both before\n  closing it, has Paste buttons in both fields, and says what to do if it's closed\n  already (Generate makes a new secret).\n- **Import into an empty semester.** While a semester has no courses, Today offers **Import\n  from a screenshot** next to **Add course**; the courses go into that semester instead of\n  a new one.\n- **Fixes**: the chatbot import's button on the welcome screen did nothing for a new user\n  (it went back to the welcome screen). Typing the semester's name in the import's \"A few\n  things are missing\" put the rest of the letters into the chatbot's reply, and the fields\n  there disappeared once filled in.",
+    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.25/LecCheck-2.0.0-beta.25-android-arm64.apk",
+    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.25/LecCheck-2.0.0-beta.25-android.apk",
+    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.25/LecCheck-2.0.0-beta.25-windows-setup.exe",
     "flatpakref": "https://emanuel4100.github.io/LecCheck2/leccheck.flatpakref",
     "sha256": {
-      "androidArm64": "d87a8d0580ff3e42e0c8aa3673f43b37c1636604d0250fc694af6af0cb2d708a",
-      "androidUniversal": "27a8cc17579ad4c2b5ebcedcce34def20d0c1422fca850abd270a24cb50d952f",
-      "windows": "2a86659df553355215ede03f2c582df26dbda69feac18406c6bcac6f7409c4a5"
+      "androidArm64": "a023197ccc716b5cc65d96109740ad5dea778a4405e33ae1262f6c3509c77932",
+      "androidUniversal": "70e77e7aa809e4eed9ef347e350731db53f1a300140d3518ea4baa574ca9f8f7",
+      "windows": "1b45f85e702e7c9d36a1c9f8b1d21dfa4da1ef85b45d0a6dc359ad7c58cfd114"
     },
     "size": {
-      "androidArm64": 29028223,
-      "androidUniversal": 80992582,
-      "windows": 13992079
+      "androidArm64": 29093979,
+      "androidUniversal": 81287714,
+      "windows": 14021723
     }
   }
 }

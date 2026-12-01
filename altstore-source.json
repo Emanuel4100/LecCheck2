@@ -18,11 +18,11 @@
       "versions": [
         {
           "version": "2.0.0",
-          "buildVersion": "32",
-          "date": "2026-11-30",
-          "localizedDescription": "LecCheck 2.0.0-beta.24",
-          "downloadURL": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.24/LecCheck-2.0.0-beta.24-ios.ipa",
-          "size": 11800439,
+          "buildVersion": "33",
+          "date": "2026-12-01",
+          "localizedDescription": "LecCheck 2.0.0-beta.25",
+          "downloadURL": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.25/LecCheck-2.0.0-beta.25-ios.ipa",
+          "size": 11856624,
           "minOSVersion": "15.0"
         }
       ],
