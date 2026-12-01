@@ -714,7 +714,12 @@ void main() {
         '104031',
       );
       await _settle(tester);
-      expect(find.text('A few things are missing'), findsNothing);
+      // What was filled in stays on screen, and Add is ready.
+      expect(find.widgetWithText(InputDecorator, 'Start date'), findsOneWidget);
+      expect(
+        find.text("Fill in what's missing to add the semester."),
+        findsNothing,
+      );
       expect(add().onPressed, isNotNull);
     });
 

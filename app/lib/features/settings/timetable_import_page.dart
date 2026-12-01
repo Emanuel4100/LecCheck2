@@ -200,7 +200,7 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
 }
 
 /// What the chatbot's file adds, with fields for whatever it left out.
-class _Preview extends StatelessWidget {
+class _Preview extends StatefulWidget {
   const _Preview({
     super.key,
     required this.draft,
@@ -215,6 +215,36 @@ class _Preview extends StatelessWidget {
   final VoidCallback onAdd;
 
   @override
+  State<_Preview> createState() => _PreviewState();
+}
+
+class _PreviewState extends State<_Preview> {
+  /// Every field this preview has asked for, as (kind, course, meeting).
+  /// A field stays once shown: one that went away as soon as it was filled
+  /// took the keyboard with it, and the next letters landed in the reply.
+  final _asked = <(TimetableGapKind, int?, int?)>{};
+
+  /// Courses the chatbot wrote without a number, kept for the same reason.
+  late final List<int> _missingCodes = widget.draft.coursesWithoutCode.toList();
+
+  @override
+  void initState() {
+    super.initState();
+    _note();
+  }
+
+  /// Adds what's missing now: changing the semester's dates can put a
+  /// one-time meeting outside them.
+  void _note() => _asked.addAll([
+    for (final g in widget.draft.gaps) (g.kind, g.course, g.meeting),
+  ]);
+
+  void _changed() {
+    _note();
+    widget.onChanged();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final fmt = Fmt.of(context);
@@ -222,21 +252,30 @@ class _Preview extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final draft = widget.draft;
+    final saving = widget.saving;
+    final onAdd = widget.onAdd;
+    final onChanged = _changed;
+    // What's still missing decides the errors and Add; what was asked
+    // decides the fields.
     final gaps = draft.gaps;
-    final kinds = {for (final g in gaps) g.kind};
+    final kinds = {for (final a in _asked) a.$1};
     final start = draft.start;
     final end = draft.end;
-    final missingCodes = draft.coursesWithoutCode.toList();
+    final missingCodes = _missingCodes;
 
     // Meetings with something to fill in, each once, in order.
     final meetings = <(int, int)>{
-      for (final g in gaps)
-        if (g.course != null) (g.course!, g.meeting!),
-    }.toList();
+      for (final a in _asked)
+        if (a.$2 != null) (a.$2!, a.$3!),
+    }.toList()..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
     Set<TimetableGapKind> kindsOf((int, int) m) => {
-      for (final g in gaps)
-        if (g.course == m.$1 && g.meeting == m.$2) g.kind,
+      for (final a in _asked)
+        if (a.$2 == m.$1 && a.$3 == m.$2) a.$1,
     };
+    bool stillMissing((int, int) m, TimetableGapKind kind) => gaps.any(
+      (g) => g.kind == kind && g.course == m.$1 && g.meeting == m.$2,
+    );
 
     Future<void> chooseDate(
       LocalDate? current,
@@ -302,12 +341,11 @@ class _Preview extends StatelessWidget {
             const SizedBox(height: 8),
             for (final c in draft.courses)
               Text('${c.name}: ${l.timetableMeetings(c.meetings.length)}'),
-            if (gaps.isNotEmpty) ...[
+            if (_asked.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(l.timetableMissingTitle, style: theme.textTheme.titleSmall),
               Text(l.timetableMissingBody, style: muted),
-              if (kinds.contains(TimetableGapKind.semesterName) ||
-                  draft.semesterName.trim().isEmpty)
+              if (kinds.contains(TimetableGapKind.semesterName))
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
                   child: TextFormField(
@@ -375,9 +413,14 @@ class _Preview extends StatelessWidget {
                             l.date,
                             date == null ? '' : fmt.weekdayDayMonth(date),
                             () => chooseDate(date, (d) => meeting.date = d),
-                            error: date == null
-                                ? null
-                                : l.timetableOutsideSemester,
+                            error:
+                                date != null &&
+                                    stillMissing(
+                                      m,
+                                      TimetableGapKind.meetingDate,
+                                    )
+                                ? l.timetableOutsideSemester
+                                : null,
                           ),
                         if (need.contains(TimetableGapKind.meetingStart) ||
                             need.contains(TimetableGapKind.meetingEnd)) ...[
