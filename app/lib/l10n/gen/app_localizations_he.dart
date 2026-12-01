@@ -421,6 +421,43 @@ class AppLocalizationsHe extends AppLocalizations {
   String get markAllAttended => 'סימון הכול כנוכחות';
 
   @override
+  String pastClassesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שיעורים כבר התקיימו',
+      two: 'שני שיעורים כבר התקיימו',
+      one: 'שיעור אחד כבר התקיים',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pastClassesBody =>
+      'הסמסטר התחיל לפני שהגדרתם את LecCheck. מה לעשות איתם?';
+
+  @override
+  String get pastClassesGoThrough => 'לעבור עליהם אחד־אחד';
+
+  @override
+  String get pastClassesLater => 'להשאיר בינתיים';
+
+  @override
+  String get pastReviewTitle => 'שיעורים שכבר התקיימו';
+
+  @override
+  String pastReviewProgress(int n, int total) {
+    return '$n מתוך $total';
+  }
+
+  @override
+  String get pastReviewDone => 'עברתם על כולם';
+
+  @override
+  String get pastReviewDoneBody =>
+      'אלה שדילגתם עליהם עדיין מחכים ב„ממתינים לסימון” במסך היום.';
+
+  @override
   String get todaySchedule => 'המפגשים של היום';
 
   @override

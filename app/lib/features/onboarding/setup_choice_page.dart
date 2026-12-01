@@ -2,19 +2,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/providers.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../settings/backup_import.dart';
+import 'first_run.dart';
 
 /// After the welcome screen (as a guest or with a new account): how the
 /// courses get in. The chatbot import makes the semester itself; adding them
 /// by hand starts with the semester form; a backup brings everything back,
 /// and the router then moves on to Today.
-class SetupChoicePage extends ConsumerWidget {
+class SetupChoicePage extends ConsumerStatefulWidget {
   const SetupChoicePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SetupChoicePage> createState() => _SetupChoicePageState();
+}
+
+class _SetupChoicePageState extends ConsumerState<SetupChoicePage> {
+  @override
+  void initState() {
+    super.initState();
+    // A first setup: Today asks about classes that already happened.
+    ref.read(sharedPrefsProvider).setBool(FirstRun.newKey, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(

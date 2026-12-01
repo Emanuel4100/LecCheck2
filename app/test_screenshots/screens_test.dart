@@ -25,6 +25,7 @@ import 'package:leccheck/core/db/schedule_repository.dart';
 import 'package:leccheck/core/icons/lec_icons.dart';
 import 'package:leccheck/core/recordings/panopto_connection.dart';
 import 'package:leccheck/core/recordings/panopto_pairing.dart';
+import 'package:leccheck/features/onboarding/first_run.dart';
 import 'package:leccheck/features/settings/panopto_pairing.dart';
 import 'package:leccheck/core/recordings/recording_linker.dart';
 import 'package:leccheck/core/update/update_download.dart';
@@ -412,6 +413,18 @@ void main() {
     await tester.tap(next);
     await _settle(tester);
     await _shot(tester, 'en_light_timetable_import');
+  });
+
+  testWidgets('classes that already happened', (tester) async {
+    final c = await _pumpApp(tester, locale: 'en', mode: ThemeMode.light);
+    await c.read(sharedPrefsProvider).setBool(FirstRun.newKey, true);
+    c
+        .read(pastClassesProvider.notifier)
+        .ask(c.read(currentSemesterIdProvider)!);
+    await _go(tester, c, '/today');
+    await _shot(tester, 'en_light_past_classes_card');
+    await _go(tester, c, '/past-classes');
+    await _shot(tester, 'en_light_past_classes');
   });
 
   testWidgets('course builder', (tester) async {

@@ -19,6 +19,7 @@ import '../../core/icons/lec_icons.dart';
 import '../../domain/local_date.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../onboarding/first_run.dart';
 import '../session/session_actions.dart';
 import 'timetable_sketches.dart';
 
@@ -153,6 +154,7 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     ref
         .read(activeSemesterChoiceProvider.notifier)
         .select(timetable.semester.id);
+    ref.read(pastClassesProvider.notifier).ask(timetable.semester.id);
     messenger.showSnackBar(
       SnackBar(content: Text(l.timetableAdded(timetable.semester.name))),
     );

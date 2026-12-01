@@ -12,6 +12,7 @@ import '../../core/icons/lec_icons.dart';
 import '../../domain/schedule_types.dart';
 import '../../domain/semester_data.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../onboarding/first_run.dart';
 import '../tour/tour_controller.dart';
 
 /// "Add them myself", after the semester form: a course at a time, one
@@ -147,6 +148,10 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
   void _another() => _go(_Step.name);
 
   void _finish() {
+    final semester = ref.read(currentSemesterIdProvider);
+    if (_added > 0 && semester != null) {
+      ref.read(pastClassesProvider.notifier).ask(semester);
+    }
     context.go('/today');
     ref.read(tourProvider.notifier).startFirstTime();
   }

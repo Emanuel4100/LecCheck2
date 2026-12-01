@@ -20,6 +20,7 @@ import '../features/settings/report_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/settings/timetable_import_page.dart';
 import '../features/stats/stats_page.dart';
+import '../features/today/past_classes_page.dart';
 import '../features/today/today_page.dart';
 import '../features/week/week_page.dart';
 import 'adaptive.dart';
@@ -101,6 +102,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           semesterId: state.uri.queryParameters['id'],
           thenCourses: state.uri.queryParameters['then'] == 'courses',
         ),
+      ),
+      GoRoute(
+        path: '/past-classes',
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const PastClassesPage(),
       ),
       GoRoute(
         path: '/course-builder',

@@ -12,6 +12,9 @@
   semester, each course is a few short steps: its name, its number, then when its
   lectures, practices and labs meet (several days at once, every other week), with your
   week filling in below.
+- **Started midway?** After setting up a semester that began before you did, Today asks
+  once about the classes that already happened: mark them all attended, go through them
+  one at a time with big buttons, or leave them for later.
 - **Import into an empty semester.** While a semester has no courses, Today offers **Import
   from a screenshot** next to **Add course**; the courses go into that semester instead of
   a new one.

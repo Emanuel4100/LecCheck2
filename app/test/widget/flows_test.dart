@@ -24,6 +24,7 @@ import 'package:leccheck/core/db/app_database.dart';
 import 'package:leccheck/core/backup/snapshot_service.dart';
 import 'package:leccheck/core/backup/timetable_import.dart';
 import 'package:leccheck/core/db/schedule_repository.dart';
+import 'package:leccheck/features/onboarding/first_run.dart';
 import 'package:leccheck/features/session/session_sheet.dart';
 import 'package:leccheck/features/today/today_page.dart';
 import 'package:leccheck/core/update/update_service.dart';
@@ -672,6 +673,70 @@ void main() {
       );
       expect(semesters!.single.name, 'Semester A 2026/27');
       expect(find.text('How do you want to add your courses?'), findsNothing);
+
+      // It started on Sunday: that lecture already happened.
+      expect(find.text('1 class already happened'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Mark all attended'));
+      await _settle(tester);
+      expect(find.text('1 class already happened'), findsNothing);
+      final marks = await tester.runAsync(
+        () => db.select(db.sessionOverrides).get(),
+      );
+      expect(marks!.single.status, 'attended');
+    });
+
+    testWidgets('past classes, one at a time', (tester) async {
+      final (container, db) = await _start(tester);
+      await tester.runAsync(
+        () => ScheduleRepository(db).addMeeting(
+          const MeetingRule(
+            id: 'm2',
+            courseId: 'c1',
+            type: SessionType.practice,
+            kind: MeetingKind.weekly,
+            weekday: DateTime.sunday,
+            startMin: 9 * 60,
+            endMin: 10 * 60,
+          ),
+        ),
+      );
+      // As after a first setup (set up before beta.25, nothing asks).
+      container.read(pastClassesProvider.notifier).ask('sem');
+      await _settle(tester);
+      expect(find.text('2 classes already happened'), findsNothing);
+      await container.read(sharedPrefsProvider).setBool(FirstRun.newKey, true);
+      container.read(pastClassesProvider.notifier).ask('sem');
+      await _settle(tester);
+      expect(find.text('2 classes already happened'), findsOneWidget);
+
+      await tester.tap(find.text('Go through them'));
+      await _settle(tester);
+      // Oldest first: Sunday's practice.
+      expect(find.text('1 of 2'), findsOneWidget);
+      expect(find.textContaining('Practice'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Missed'));
+      await _settle(tester);
+      expect(find.text('2 of 2'), findsOneWidget);
+      // Back changes the one before.
+      await tester.tap(find.text('Back'));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Attended'));
+      await _settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Watched'));
+      await _settle(tester);
+      expect(find.text("That's all of them"), findsOneWidget);
+      final marks = await tester.runAsync(
+        () => db.select(db.sessionOverrides).get(),
+      );
+      expect(
+        {for (final m in marks!) m.originalDate: m.status},
+        {'2026-10-18': 'attended', '2026-10-20': 'watched'},
+      );
+      await tester.tap(find.text('Done'));
+      await _settle(tester);
+      // Asked once.
+      expect(find.text('2 classes already happened'), findsNothing);
+      expect(container.read(pastClassesProvider), isNull);
     });
 
     testWidgets('by hand: the semester, then a course at a time', (

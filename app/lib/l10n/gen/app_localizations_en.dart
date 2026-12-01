@@ -422,6 +422,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markAllAttended => 'Mark all attended';
 
   @override
+  String pastClassesTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes already happened',
+      one: '1 class already happened',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pastClassesBody =>
+      'Your semester started before you set up LecCheck. What should happen with them?';
+
+  @override
+  String get pastClassesGoThrough => 'Go through them';
+
+  @override
+  String get pastClassesLater => 'Leave them for now';
+
+  @override
+  String get pastReviewTitle => 'Classes that happened';
+
+  @override
+  String pastReviewProgress(int n, int total) {
+    return '$n of $total';
+  }
+
+  @override
+  String get pastReviewDone => 'That\'s all of them';
+
+  @override
+  String get pastReviewDoneBody =>
+      'Any you skipped are still under Needs marking on Today.';
+
+  @override
   String get todaySchedule => 'Today\'s schedule';
 
   @override

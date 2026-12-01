@@ -776,6 +776,54 @@ abstract class AppLocalizations {
   /// **'Mark all attended'**
   String get markAllAttended;
 
+  /// No description provided for @pastClassesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class already happened} other{{count} classes already happened}}'**
+  String pastClassesTitle(int count);
+
+  /// No description provided for @pastClassesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your semester started before you set up LecCheck. What should happen with them?'**
+  String get pastClassesBody;
+
+  /// No description provided for @pastClassesGoThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Go through them'**
+  String get pastClassesGoThrough;
+
+  /// No description provided for @pastClassesLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave them for now'**
+  String get pastClassesLater;
+
+  /// No description provided for @pastReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes that happened'**
+  String get pastReviewTitle;
+
+  /// No description provided for @pastReviewProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} of {total}'**
+  String pastReviewProgress(int n, int total);
+
+  /// No description provided for @pastReviewDone.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s all of them'**
+  String get pastReviewDone;
+
+  /// No description provided for @pastReviewDoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Any you skipped are still under Needs marking on Today.'**
+  String get pastReviewDoneBody;
+
   /// No description provided for @todaySchedule.
   ///
   /// In en, this message translates to:
