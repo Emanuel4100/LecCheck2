@@ -55,6 +55,21 @@
   </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.0.0-beta.25" date="2026-12-01" type="development">
+      <description>
+        <ul>
+          <li><em>A new start: how do you want to add your courses?</em> After the welcome screen, a guest or a new account chooses: <em>Import from a screenshot</em> with a chatbot (recommended), <em>Add them myself</em>, or <em>Import backup</em>. The import makes the semester by itself.</li>
+          <li><em>The chatbot import, a step at a time.</em> Get a picture of your timetable; tap ChatGPT, Gemini or Claude to copy the instructions and open it; paste its answer with one button; then check the result on a small week before adding it. Each step has a picture.</li>
+          <li><em>Adding courses by hand, a question at a time.</em> After <em>Add them myself</em> and the semester, each course is a few short steps: its name, its number, then when its lectures, practices and labs meet (several days at once, every other week), with your week filling in below.</li>
+          <li><em>Started midway?</em> After setting up a semester that began before you did, Today asks once about the classes that already happened: mark them all attended, go through them one at a time with big buttons, or leave them for later.</li>
+          <li><em>Get started.</em> After the first setup, a card on Today lists what's left: class recordings from Panopto (explained in plain words first), reminders, and sync, each a tap away. Close it any time.</li>
+          <li><em>Tips instead of the tour.</em> No more eight-step tour on empty screens: Today, Week, Courses and Stats each show one short tip at their main action the first time (how to mark a class, with a little swipe animation; how to add one on Week). <em>Got it</em> puts it away; <em>Settings → About → Show the tips again</em> brings them back.</li>
+          <li><em>The Panopto guide keeps you from losing the secret.</em> Panopto shows a new client's secret only once: the guide now says to keep its window open and copy both before closing it, has Paste buttons in both fields, and says what to do if it's closed already (Generate makes a new secret).</li>
+          <li><em>Import into an empty semester.</em> While a semester has no courses, Today offers <em>Import from a screenshot</em> next to <em>Add course</em>; the courses go into that semester instead of a new one.</li>
+          <li><em>Fixes</em>: the chatbot import's button on the welcome screen did nothing for a new user (it went back to the welcome screen). Typing the semester's name in the import's "A few things are missing" put the rest of the letters into the chatbot's reply, and the fields there disappeared once filled in.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.0-beta.24" date="2026-11-30" type="development">
       <description>
         <ul>
@@ -123,21 +138,6 @@
           <li><em>A new status: Read the summary.</em> Mark a session you caught up on by reading its summary. It counts like a watched recording: present in your stats, and toward a requirement when recordings count. On phones the status buttons now take two rows. Keys 1 to 6 mark a session on desktop. Older versions of the app show these sessions as unmarked until they update.</li>
           <li><em>Days off are easier to spot.</em> The day's name at the top of Week is tinted with the day-off icon, and the month calendar on desktop gives a day off its own tinted circle instead of fading it like a day outside the semester.</li>
           <li><em>Cancel all classes on one day</em> without making it a day off: tap the day's name on Week. The day gets the canceled stripes, and Undo or Restore classes brings them back.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.0.0-beta.17" date="2026-10-31" type="development">
-      <description>
-        <ul>
-          <li><em>A calmer way to mark a session.</em> One Attended button with a menu for the other statuses replaces the green and red buttons; the color only shows once it's marked.</li>
-          <li><em>Today is less crowded</em>: the session in the big card isn't listed again in the schedule.</li>
-          <li><em>Stats starts with your courses</em>: overall attendance, then each course with its requirements under it. On phones the charts fold under More details.</li>
-          <li><em>Settings on phones is a short list</em> of categories, each on its own page.</li>
-          <li><em>Days off stand out on Week</em>: the whole day is tinted with its name at the top, and a new icon replaces the umbrella. The date stays visible.</li>
-          <li><em>A saved recording is one tap away</em>: "Recording link" opens it, and Edit changes it.</li>
-          <li><em>Reception hours</em>: turn them on in Settings → Courses, add them to a course like a meeting, and they show on Week as an outline. They never count toward attendance.</li>
-          <li><em>Import a timetable with a chatbot</em>: copy LecCheck's prompt, give it to your own chatbot with a screenshot or file of your schedule, and bring back what it writes. It's checked and previewed, and only adds a new semester.</li>
-          <li><em>Clearer Hebrew</em>: statuses read as nouns, like נוכחות and היעדרות, and other awkward wording is fixed.</li>
         </ul>
       </description>
     </release>

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0-beta.25 — 2026-12-01
 
 - **A new start: how do you want to add your courses?** After the welcome screen, a guest
   or a new account chooses: **Import from a screenshot** with a chatbot (recommended),

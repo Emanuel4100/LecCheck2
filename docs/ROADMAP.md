@@ -121,6 +121,13 @@
   on the device; a progress bar and Found recently; a look 15 minutes after each class;
   no flicker when the window gets the focus. The owner's Hebrew for these and for
   beta.22's strings.
+- **The first run** (2.0.0-beta.25): "How do you want to add your courses?" after the
+  welcome screen (the chatbot import, by hand, or a backup); the chatbot import as a
+  four-step wizard with pictures, chatbot buttons, Paste and a small week to check; a course
+  builder a question at a time; asking once about classes that already happened; a Get
+  started card; tips on each screen instead of the tour; copying the Panopto secret before
+  closing its window. Fixes: the welcome screen's import did nothing for a new user, and
+  the semester name went into the chatbot's reply.
 - **Panopto on every device** (2.0.0-beta.21): the setup and sign-in in an end-to-end
   encrypted vault in the user's Durable Object; other devices pair with a 6-digit code and
   share one Panopto sign-in; looks every 3 hours for the whole account; disconnect here or
@@ -155,68 +162,15 @@ These are built and compile, but have only been exercised in tests so far:
   ([DEVELOPMENT.md](DEVELOPMENT.md) "Testing on Windows"); the first in-app update is
   beta.22 → beta.23.
 
-## Next: 2.0.0-beta.25 — the first run
+## Next: 2.0.0-beta.26
 
-Decided with the owner on 2026-12-01: what a new user sees from the welcome screen to their
-first marked class. New Hebrew strings are drafted for the owner's review.
-
-**Status (2026-12-01)**: everything below is built and tested (widget tests, goldens), in
-commits from c1b7981 on, not pushed. Left before the release: the owner's review of the
-new Hebrew (`setupChoice*`, `timetableWiz*`, `stepOf`, `timetableAddsToSemester`,
-`timetableAddCourses`, `builder*`, `pastClasses*`, `pastReview*`, `getStarted*`,
-`panoptoIntro*`, `tip*`, `showTips*`, `panoptoKeepOpen`, `panoptoClosedAlready`,
-`panoptoPaste`, and the changed `panoptoStepPaste`, `moveGuestNote`, `moveReadyGuest`),
-and a try on the phone: a fresh install through each of the three ways in.
-
-- **Bug: the semester name typed into the chatbot's reply.** In the import's "A few things
-  are missing", the name field shows only while the name is missing: the first letter
-  fills it, the field goes away, and the focus returns to the reply box, so the rest of
-  the letters land in the reply and break it. The date, weekday and course-number fields
-  disappear the same way once filled. Show the fields from what the chatbot wrote, not from
-  what has been typed since. Test.
-- **"How do you want to add your courses?"** A screen after the account step, for guests
-  and new Google accounts alike (a new account skips every import today): Import from a
-  screenshot with a chatbot (recommended, about 3 minutes), Add them myself, Restore a
-  backup. The chatbot path makes the semester itself, without the semester form. Today's
-  "No courses yet" also offers the import; it fills the current semester when that has no
-  courses, instead of adding a second one.
-- **The chatbot import as a wizard.** One step per screen, with pictures drawn in Flutter
-  (they follow the theme and Hebrew, and don't go stale when a chatbot changes its look):
-  get a screenshot of the timetable (where to find one) → ChatGPT, Gemini and Claude
-  buttons that copy the prompt and open the chatbot, or Copy for another one → attach the
-  screenshot, paste, send → copy its whole reply → a big Paste reply button (choosing a
-  file still works) → the result as a small week to compare with the screenshot, and
-  whatever is missing asked one thing at a time.
-- **A course builder for "Add them myself".** After the semester form, one plain question
-  per screen, with the week filling in below as you answer: the name → the course number
-  (optional, Skip; Panopto finds recordings by it) → lectures (days, time, room, another
-  time) → practices → labs → "Add another course?". It saves the same course the editor
-  does; later changes happen in the editor.
-- **Classes that already happened.** When a semester that started earlier gets its courses
-  (at the end of the import or the builder), ask once: "14 classes happened before you
-  started using LecCheck": Mark all attended, Go through them (one class at a time with
-  big Attended / Watched / Missed buttons), or Leave them for now (they stay in Needs
-  marking). No database change.
-- **A Get started card on Today.** After a first setup: ✓ Add your courses · Recordings
-  from Panopto (where it can be set up: a plain-words intro, then the guide) · Reminders ·
-  Sign in to sync (guests). It stays until each is done or the card is dismissed.
-- **Tips instead of the tour.** The 8-step tour ran on empty screens (before any course)
-  and pointed at the tabs instead of what to do. Instead: one short tip on each screen the
-  first time it opens, at its main action (Today: tap ✓ or swipe, with a gesture
-  animation; Week: tap an empty spot to add a class, pinch to zoom; desktop wording for
-  clicks and drags), and "How was class?" after the first class ends. Panopto moves to
-  the card. Settings → About shows the tips again.
-- **The Panopto guide: copy the secret before closing.** A warning at the end of "Fill in
-  the form" (Panopto shows the secret only once: keep its window open); step 4 becomes
-  "Before you close Panopto's window, copy the Client ID and secret"; a "Closed it
-  already?" line (open the client in API Clients and click Generate for a new secret);
-  Paste buttons on both fields.
-- **New setups only**: the choice screen, builder, past-classes question, card and tips
-  come after a first setup on this version. People already using LecCheck get the new
-  import wizard and Panopto guide, and nothing pops up.
-
-Also for beta.25, from before:
-
+- **The first run** (released in beta.25, decided with the owner on 2026-12-01; the owner
+  tried it on a Linux test copy): the owner reviews the Hebrew, shipped as drafted
+  (`setupChoice*`, `timetableWiz*`, `stepOf`, `timetableAddsToSemester`,
+  `timetableAddCourses`, `builder*`, `pastClasses*`, `pastReview*`, `getStarted*`,
+  `panoptoIntro*`, `tip*`, `showTips*`, `panoptoKeepOpen`, `panoptoClosedAlready`,
+  `panoptoPaste`, and the changed `panoptoStepPaste`, `moveGuestNote`, `moveReadyGuest`),
+  and tries a fresh install on the phone through each of the three ways in.
 - **Windows, experimental** (released in beta.22): no reminders, tray or start at login
   yet. Check on the Windows PC that a CI build (build 29 or lower) offers beta.22 and
   updates to it (Testing on Windows, step 8): the first real Windows update. Its Hebrew
@@ -323,6 +277,9 @@ goes once nobody is left on the tarball.
 - Done in 2.0.0-beta.24: Panopto in sub-folders, reading only what's new, a progress bar,
   looking after each class (the Obsidian note's diff search, sub-folder bug, progress bar
   and auto search after a class).
+- Done in 2.0.0-beta.25: the first run (the owner's note of 2026-12-01: import suggestions
+  for a new user, a hands-on chatbot guide, starting a semester midway, the Panopto secret
+  step, introducing Panopto and the chatbot, the semester name bug, a better tour).
 
 ## Panopto recordings: after the experimental release
 
