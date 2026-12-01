@@ -22,6 +22,10 @@
   Courses and Stats each show one short tip at their main action the first time (how to
   mark a class, with a little swipe animation; how to add one on Week). **Got it** puts it
   away; **Settings → About → Show the tips again** brings them back.
+- **The Panopto guide keeps you from losing the secret.** Panopto shows a new client's
+  secret only once: the guide now says to keep its window open and copy both before
+  closing it, has Paste buttons in both fields, and says what to do if it's closed
+  already (Generate makes a new secret).
 - **Import into an empty semester.** While a semester has no courses, Today offers **Import
   from a screenshot** next to **Add course**; the courses go into that semester instead of
   a new one.

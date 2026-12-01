@@ -159,8 +159,10 @@ Set up**, and follow the steps:
    **Create a new API Client**.
 3. Client Name `LecCheck`, Client Type **Mobile or Desktop Application**, and as the
    Redirect URL the address the app shows (Copy button), exactly. Leave the rest empty.
-4. Paste the **Client ID** and **Client secret** Panopto shows into LecCheck, and press
-   **Connect**. You sign in to Panopto once more in the browser.
+4. **Before you close Panopto's window**, copy the **Client ID** and **Client secret** it
+   shows into LecCheck (each field has a Paste button): Panopto shows the secret only once.
+   Closed it already? Open the client under **API Clients** and click **Generate** for a new
+   secret. Then press **Connect**; you sign in to Panopto once more in the browser.
 
 Then:
 

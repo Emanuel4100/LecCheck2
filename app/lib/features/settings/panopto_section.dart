@@ -483,6 +483,18 @@ class _PanoptoSetupPageState extends ConsumerState<PanoptoSetupPage> {
     messenger.showSnackBar(SnackBar(content: Text(l.panoptoCopied)));
   }
 
+  /// A Paste button in [field]: one tap from Panopto's window to here.
+  Widget _pasteInto(TextEditingController field, AppLocalizations l) =>
+      IconButton(
+        tooltip: l.panoptoPaste,
+        icon: const Icon(LecIcons.paste),
+        onPressed: () async {
+          final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text;
+          if (text == null || text.trim().isEmpty || !mounted) return;
+          setState(() => field.text = text.trim());
+        },
+      );
+
   Future<void> _connect() async {
     if (await connectPanopto(context, ref, _setup) && mounted) {
       context.pop();
@@ -563,11 +575,31 @@ class _PanoptoSetupPageState extends ConsumerState<PanoptoSetupPage> {
                   ),
                 ),
               ),
+              // The secret can't be shown again: a new one means Generate.
+              const SizedBox(height: 8),
+              Card(
+                color: theme.colorScheme.tertiaryContainer,
+                child: ListTile(
+                  leading: Icon(
+                    LecIcons.warning,
+                    color: theme.colorScheme.onTertiaryContainer,
+                  ),
+                  title: Text(
+                    l.panoptoKeepOpen,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onTertiaryContainer,
+                    ),
+                  ),
+                ),
+              ),
               step(4, l.panoptoStepPaste, l.panoptoStepPasteBody),
               TextField(
                 controller: _id,
                 autocorrect: false,
-                decoration: InputDecoration(labelText: l.panoptoClientId),
+                decoration: InputDecoration(
+                  labelText: l.panoptoClientId,
+                  suffixIcon: _pasteInto(_id, l),
+                ),
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 12),
@@ -576,8 +608,18 @@ class _PanoptoSetupPageState extends ConsumerState<PanoptoSetupPage> {
                 autocorrect: false,
                 obscureText: true,
                 enableSuggestions: false,
-                decoration: InputDecoration(labelText: l.panoptoClientSecret),
+                decoration: InputDecoration(
+                  labelText: l.panoptoClientSecret,
+                  suffixIcon: _pasteInto(_secret, l),
+                ),
                 onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l.panoptoClosedAlready,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
               step(5, l.panoptoStepConnect, l.panoptoStepConnectBody),
               Align(

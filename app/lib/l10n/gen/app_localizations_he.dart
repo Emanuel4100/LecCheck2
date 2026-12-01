@@ -2481,11 +2481,23 @@ class AppLocalizationsHe extends AppLocalizations {
   String get panoptoCopied => 'הועתק';
 
   @override
-  String get panoptoStepPaste => 'מעתיקים לכאן את ה־Client ID וה־secret';
+  String get panoptoStepPaste =>
+      'לפני שסוגרים את החלון של Panopto, מעתיקים לכאן את ה־Client ID וה־secret';
 
   @override
   String get panoptoStepPasteBody =>
       'Panopto מציגה אותם מיד לאחר יצירת ה-API client. המערכת של LecCheck שומרת אותם במצב מוצפן, והמכשירים האחרים שלך יוכלו להשתמש בהם לאחר אישור קוד.';
+
+  @override
+  String get panoptoKeepOpen =>
+      'Panopto מציגה את ה־secret פעם אחת בלבד, מיד אחרי Create API Client. השאירו את החלון פתוח עד שהעתקתם לכאן את שניהם.';
+
+  @override
+  String get panoptoClosedAlready =>
+      'כבר נסגר? ב־API Clients של Panopto פתחו את LecCheck ולחצו על Generate: הוא יוצר secret חדש.';
+
+  @override
+  String get panoptoPaste => 'הדבקה';
 
   @override
   String get panoptoClientId => 'Client ID';

@@ -4199,7 +4199,7 @@ abstract class AppLocalizations {
   /// No description provided for @panoptoStepPaste.
   ///
   /// In en, this message translates to:
-  /// **'Copy the Client ID and secret here'**
+  /// **'Before you close Panopto\'s window, copy the Client ID and secret here'**
   String get panoptoStepPaste;
 
   /// No description provided for @panoptoStepPasteBody.
@@ -4207,6 +4207,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Panopto shows them right after you create the client. LecCheck keeps them encrypted, and your other devices can use them after you confirm a code.'**
   String get panoptoStepPasteBody;
+
+  /// No description provided for @panoptoKeepOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Panopto shows the secret only once, right after Create API Client. Keep that window open until you\'ve copied both here.'**
+  String get panoptoKeepOpen;
+
+  /// No description provided for @panoptoClosedAlready.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed it already? In Panopto\'s API Clients, open LecCheck and click Generate: it makes a new secret.'**
+  String get panoptoClosedAlready;
+
+  /// No description provided for @panoptoPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get panoptoPaste;
 
   /// No description provided for @panoptoClientId.
   ///
