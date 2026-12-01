@@ -69,6 +69,9 @@ abstract final class LecIcons {
   static const darkMode = Icons.dark_mode_outlined;
   static const exportData = Icons.upload_file_rounded;
   static const importData = Icons.download_rounded;
+
+  /// The timetable import through the user's own chatbot.
+  static const chatbot = Icons.auto_awesome_outlined;
   static const info = Icons.info_outline_rounded;
   static const code = Icons.code_rounded;
   static const moved = LecIconFont.moved;

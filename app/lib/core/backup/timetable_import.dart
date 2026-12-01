@@ -169,8 +169,22 @@ class TimetableDraft {
   String semesterName;
   LocalDate? start;
   LocalDate? end;
-  final int weekStart;
+  int weekStart;
   final List<CourseDraft> courses;
+
+  /// A semester without courses to add the courses to, instead of a new
+  /// one (set by [addTo]).
+  SemesterInfo? into;
+
+  /// Adds the courses to [semester] instead: its name, dates and week stay,
+  /// and whatever the chatbot wrote about the semester is left out.
+  void addTo(SemesterInfo semester) {
+    into = semester;
+    semesterName = semester.name;
+    start = semester.start;
+    end = semester.end;
+    weekStart = semester.weekStart;
+  }
 
   int get meetingCount => courses.fold(0, (n, c) => n + c.meetings.length);
 
@@ -330,9 +344,12 @@ class TimetableDraft {
   /// [gaps] isn't empty.
   ParsedTimetable build() {
     if (gaps.isNotEmpty) throw StateError('Fill in the gaps first');
-    final semesterId = ScheduleRepository.newId();
+    final into = this.into;
+    final semesterId = into?.id ?? ScheduleRepository.newId();
     final palette = coursePaletteSeeds.keys.toList();
-    final days = weekStart == DateTime.sunday
+    final days = into != null
+        ? {...into.visibleDays}
+        : weekStart == DateTime.sunday
         ? {7, 1, 2, 3, 4}
         : {1, 2, 3, 4, 5};
     final built = <({CourseInfo course, List<MeetingRule> meetings})>[];
@@ -380,6 +397,7 @@ class TimetableDraft {
         visibleDays: days,
       ),
       built,
+      base: into,
     );
   }
 
@@ -409,11 +427,15 @@ class TimetableDraft {
   }
 }
 
-/// A timetable ready to save: a new semester and its courses.
+/// A timetable ready to save: a semester and its courses.
 class ParsedTimetable {
-  const ParsedTimetable(this.semester, this.courses);
+  const ParsedTimetable(this.semester, this.courses, {this.base});
 
   final SemesterInfo semester;
+
+  /// The semester as it was, when the courses go into an existing one: only
+  /// what changed is written (a day its meetings need shown).
+  final SemesterInfo? base;
   final List<({CourseInfo course, List<MeetingRule> meetings})> courses;
 
   int get meetingCount => courses.fold(0, (n, c) => n + c.meetings.length);
@@ -427,9 +449,10 @@ class ParsedTimetable {
     return draft.build();
   }
 
-  /// Adds everything as a new semester: existing data isn't touched.
+  /// Adds everything as a new semester, or the courses to [base]: existing
+  /// data isn't touched.
   Future<void> save(ScheduleRepository repo) => repo.db.transaction(() async {
-    await repo.saveSemester(semester);
+    await repo.saveSemester(semester, base: base);
     for (final c in courses) {
       await repo.saveCourse(
         c.course,

@@ -41,6 +41,7 @@ final _now = DateTime(2026, 10, 20, 13, 0); // Tuesday, after the 10:00 lecture
 
 Future<(ProviderContainer, AppDatabase)> _start(
   WidgetTester tester, {
+  bool withSemester = true,
   bool withCourse = true,
   int? startTab,
 }) async {
@@ -59,6 +60,7 @@ Future<(ProviderContainer, AppDatabase)> _start(
   addTearDown(db.close);
   final repo = ScheduleRepository(db);
   await tester.runAsync(() async {
+    if (!withSemester) return;
     await repo.saveSemester(
       SemesterInfo(
         id: 'sem',
@@ -113,6 +115,13 @@ Future<void> _settle(WidgetTester tester) async {
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
     await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
+/// Settles until [done], for work with real I/O (a backup snapshot).
+Future<void> _settleUntil(WidgetTester tester, bool Function() done) async {
+  for (var i = 0; i < 40 && !done(); i++) {
+    await _settle(tester);
   }
 }
 
@@ -614,7 +623,92 @@ void main() {
     });
   });
 
+  group('first run', () {
+    testWidgets('a guest imports with a chatbot, which makes the semester', (
+      tester,
+    ) async {
+      final (_, db) = await _start(tester, withSemester: false);
+      await tester.tap(find.text('Continue without an account'));
+      await _settle(tester);
+      expect(find.text('How do you want to add your courses?'), findsOneWidget);
+      await tester.tap(find.text('Import from a screenshot'));
+      await _settle(tester);
+      // Still there: without a semester, the router used to send it back
+      // to the welcome screen.
+      expect(find.text('Import timetable with a chatbot'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), timetableExample);
+      await _settle(tester);
+      await tester.scrollUntilVisible(
+        find.text('Add semester'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.text('Add semester'));
+      await _settle(tester);
+      await tester.tap(find.text('Add semester'));
+      // A backup snapshot is written first.
+      await _settleUntil(
+        tester,
+        () => find.text('Add semester').evaluate().isEmpty,
+      );
+      final semesters = await tester.runAsync(
+        () => db.select(db.semesters).get(),
+      );
+      expect(semesters!.single.name, 'Semester A 2026/27');
+      expect(find.text('How do you want to add your courses?'), findsNothing);
+    });
+
+    testWidgets('adding them by hand starts with the semester form', (
+      tester,
+    ) async {
+      await _start(tester, withSemester: false);
+      await tester.tap(find.text('Continue without an account'));
+      await _settle(tester);
+      await tester.tap(find.text('Add them myself'));
+      await _settle(tester);
+      expect(find.text('Set up your semester'), findsOneWidget);
+    });
+  });
+
   group('timetable import', () {
+    testWidgets('from an empty semester, fills it instead of adding one', (
+      tester,
+    ) async {
+      final (_, db) = await _start(tester, withCourse: false);
+      await tester.tap(find.text('Import from a screenshot'));
+      await _settle(tester);
+      await tester.enterText(find.byType(TextField), timetableExample);
+      await _settle(tester);
+      await tester.scrollUntilVisible(
+        find.text('Add courses'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(
+        find.text('This adds the courses to Semester A. Nothing else changes.'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.text('Add courses'));
+      await _settle(tester);
+      await tester.tap(find.text('Add courses'));
+      // A backup snapshot is written first.
+      await _settleUntil(
+        tester,
+        () => find.text('Add courses').evaluate().isEmpty,
+      );
+      final (semesters, courses) = (await tester.runAsync(
+        () async => (
+          await db.select(db.semesters).get(),
+          await db.select(db.courses).get(),
+        ),
+      ))!;
+      // The semester as it was: its name and dates, not the chatbot's.
+      expect(semesters.single.id, 'sem');
+      expect(semesters.single.name, 'Semester A');
+      expect(courses.single.semesterId, 'sem');
+      expect(find.text('No courses yet'), findsNothing);
+    });
+
     testWidgets('the reply is previewed, then adds a new semester', (
       tester,
     ) async {

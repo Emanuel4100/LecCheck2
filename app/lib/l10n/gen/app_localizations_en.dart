@@ -182,6 +182,30 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can change all of this later in Settings.';
 
   @override
+  String get setupChoiceTitle => 'How do you want to add your courses?';
+
+  @override
+  String get setupChoiceSubtitle =>
+      'You can add more and change anything later.';
+
+  @override
+  String get setupChoiceImport => 'Import from a screenshot';
+
+  @override
+  String get setupChoiceImportBody =>
+      'A chatbot you already use reads your timetable, and you check the result here. About 3 minutes.';
+
+  @override
+  String get setupChoiceRecommended => 'Recommended';
+
+  @override
+  String get setupChoiceManual => 'Add them myself';
+
+  @override
+  String get setupChoiceManualBody =>
+      'Set up the semester, then add each course and when it meets.';
+
+  @override
   String get semesterName => 'Semester name';
 
   @override
@@ -1732,7 +1756,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveGuestNote =>
-      'Your data comes along in a backup: save it, then choose Import backup on the new LecCheck\'s welcome screen.';
+      'Your data comes along in a backup: save it, then in the new LecCheck choose Continue without an account, then Import backup.';
 
   @override
   String get moveStepSync => 'Sync your data';
@@ -1788,7 +1812,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveReadyGuest =>
-      'Done. Open LecCheck and choose Import backup on its welcome screen.';
+      'Done. Open LecCheck, choose Continue without an account, then Import backup.';
 
   @override
   String get moveReadyEmpty => 'Done. Open LecCheck to set it up.';
@@ -2218,6 +2242,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timetableAdd => 'Add semester';
+
+  @override
+  String timetableAddsToSemester(String name) {
+    return 'This adds the courses to $name. Nothing else changes.';
+  }
+
+  @override
+  String get timetableAddCourses => 'Add courses';
 
   @override
   String timetableAdded(String name) {

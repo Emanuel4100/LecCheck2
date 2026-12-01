@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+- **A new start: how do you want to add your courses?** After the welcome screen, a guest
+  or a new account chooses: **Import from a screenshot** with a chatbot (recommended),
+  **Add them myself**, or **Import backup**. The import makes the semester by itself.
+- **Import into an empty semester.** While a semester has no courses, Today offers **Import
+  from a screenshot** next to **Add course**; the courses go into that semester instead of
+  a new one.
+- **Fixes**: the chatbot import's button on the welcome screen did nothing for a new user
+  (it went back to the welcome screen). Typing the semester's name in the import's "A few
+  things are missing" put the rest of the letters into the chatbot's reply, and the fields
+  there disappeared once filled in.
+
 ## 2.0.0-beta.24 — 2026-11-30
 
 - **Panopto finds recordings in sub-folders.** A course whose recordings sit in folders

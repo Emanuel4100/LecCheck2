@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:collection/collection.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,10 +18,13 @@ import '../../domain/local_date.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 /// Import a timetable through the user's own chatbot: our prompt plus their
-/// schedule gives a JSON file, checked and previewed here. It only ever adds
-/// a new semester.
+/// schedule gives a JSON file, checked and previewed here. It only ever adds:
+/// a new semester, or the courses to [semesterId] when that has none.
 class TimetableImportPage extends ConsumerStatefulWidget {
-  const TimetableImportPage({super.key});
+  const TimetableImportPage({super.key, this.semesterId});
+
+  /// A semester without courses to fill (Today's "No courses yet").
+  final String? semesterId;
 
   @override
   ConsumerState<TimetableImportPage> createState() =>
@@ -45,7 +49,12 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
       _error = null;
       if (text.trim().isEmpty) return;
       try {
-        _draft = TimetableDraft.read(text);
+        final draft = _draft = TimetableDraft.read(text);
+        final into = ref
+            .read(semestersProvider)
+            .value
+            ?.firstWhereOrNull((s) => s.id == widget.semesterId);
+        if (into != null) draft.addTo(into);
       } on FormatException catch (e) {
         _error = e.message;
       }
@@ -467,11 +476,18 @@ class _PreviewState extends State<_Preview> {
                 ),
             ],
             const SizedBox(height: 12),
-            Text(l.timetableAddsSemester, style: muted),
+            Text(
+              draft.into == null
+                  ? l.timetableAddsSemester
+                  : l.timetableAddsToSemester(draft.into!.name),
+              style: muted,
+            ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: saving || gaps.isNotEmpty ? null : onAdd,
-              child: Text(l.timetableAdd),
+              child: Text(
+                draft.into == null ? l.timetableAdd : l.timetableAddCourses,
+              ),
             ),
             if (gaps.isNotEmpty)
               Padding(

@@ -66,11 +66,31 @@ class TodayPage extends ConsumerWidget {
                 icon: LecIcons.courses,
                 title: l.noCoursesYet,
                 subtitle: l.addCourseFirst,
-                action: FilledButton.icon(
-                  key: TourTargets.addFirst,
-                  onPressed: () => context.push('/course-editor'),
-                  icon: const Icon(LecIcons.add),
-                  label: Text(l.addCourse),
+                action: Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    FilledButton.icon(
+                      key: TourTargets.addFirst,
+                      onPressed: () => context.push('/course-editor'),
+                      icon: const Icon(LecIcons.add),
+                      label: Text(l.addCourse),
+                    ),
+                    // Fills this semester instead of adding another.
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(
+                        Uri(
+                          path: '/timetable-import',
+                          queryParameters: {
+                            'semester': ?ref.read(currentSemesterIdProvider),
+                          },
+                        ).toString(),
+                      ),
+                      icon: const Icon(LecIcons.chatbot),
+                      label: Text(l.setupChoiceImport),
+                    ),
+                  ],
                 ),
               ),
             )

@@ -7,6 +7,7 @@ import '../features/courses/course_page.dart';
 import '../features/courses/courses_page.dart';
 import '../features/courses/meeting_sheet.dart';
 import '../features/developer/developer_page.dart';
+import '../features/onboarding/setup_choice_page.dart';
 import '../features/onboarding/welcome_page.dart';
 import '../features/semester/semester_choice_page.dart';
 import '../features/semester/semester_form_page.dart';
@@ -43,8 +44,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final semesters = ref.read(semestersProvider);
       if (!semesters.hasValue) return null;
       final location = state.matchedLocation;
+      // Without a semester: the welcome screen and the ways to make one.
       final onboarding =
-          location == '/welcome' || location.startsWith('/semester');
+          location == '/welcome' ||
+          location == '/setup' ||
+          location == '/timetable-import' ||
+          location.startsWith('/semester');
       final hasSemester = semesters.value!.isNotEmpty;
       if (!hasSemester && !onboarding) return '/welcome';
       if (hasSemester && location == '/') {
@@ -57,6 +62,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', builder: (_, _) => const _Splash()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomePage()),
       GoRoute(
+        path: '/setup',
+        parentNavigatorKey: _rootKey,
+        builder: (_, _) => const SetupChoicePage(),
+      ),
+      GoRoute(
         path: '/choose-semester',
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const SemesterChoicePage(),
@@ -64,7 +74,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/timetable-import',
         parentNavigatorKey: _rootKey,
-        builder: (_, _) => const TimetableImportPage(),
+        builder: (_, state) => TimetableImportPage(
+          semesterId: state.uri.queryParameters['semester'],
+        ),
       ),
       GoRoute(
         path: '/panopto-setup',

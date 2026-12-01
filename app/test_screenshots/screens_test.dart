@@ -982,6 +982,8 @@ void main() {
     );
     await _settle(tester);
     await _shot(tester, 'en_light_welcome');
+    await _go(tester, container, '/setup');
+    await _shot(tester, 'en_light_setup_choice');
     await _go(tester, container, '/semester');
     await _shot(tester, 'en_light_semester_form');
   });

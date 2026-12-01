@@ -220,6 +220,8 @@ void main() {
     final c = await _start(tester, withSemester: false);
     await tester.tap(find.text('Continue without an account'));
     await _settle(tester);
+    await tester.tap(find.text('Add them myself'));
+    await _settle(tester);
     await tester.tap(find.text('Create semester'));
     await _settle(tester);
     expect(c.read(tourProvider), TourStep.welcome);

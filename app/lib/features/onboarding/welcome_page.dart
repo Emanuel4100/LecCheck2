@@ -10,7 +10,6 @@ import '../../core/icons/lec_icons.dart';
 import '../../core/sync/sync_config.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../settings/account_section.dart';
-import '../settings/backup_import.dart';
 
 class WelcomePage extends ConsumerStatefulWidget {
   const WelcomePage({super.key});
@@ -22,13 +21,13 @@ class WelcomePage extends ConsumerStatefulWidget {
 class _WelcomePageState extends ConsumerState<WelcomePage> {
   Future<void> _signIn({String? devName}) async {
     final result = await signIn(context, ref, devName: devName);
-    // A new account has nothing to restore: straight to semester setup.
-    if (result == SignInResult.newAccount && mounted) context.push('/semester');
+    // A new account has nothing to restore: how to add the courses.
+    if (result == SignInResult.newAccount && mounted) context.push('/setup');
   }
 
   void _setUp() {
     ref.read(restoreProvider.notifier).reset();
-    context.push('/semester');
+    context.push('/setup');
   }
 
   @override
@@ -131,7 +130,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                         )
                       else ...[
                         FilledButton.icon(
-                          onPressed: () => context.push('/semester'),
+                          onPressed: () => context.push('/setup'),
                           icon: const Icon(LecIcons.check),
                           label: Text(l.continueAsGuest),
                         ),
@@ -162,20 +161,8 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                             onPressed: () => _signIn(devName: 'dev'),
                             child: Text(l.devSignIn),
                           ),
-                        // A backup from another device, or from LecCheck
-                        // before it moved to the Flatpak: once imported, the
-                        // router moves on to Today.
-                        const SizedBox(height: 16),
-                        TextButton.icon(
-                          onPressed: () => importBackup(context, ref),
-                          icon: const Icon(LecIcons.importData),
-                          label: Text(l.importData),
-                        ),
-                        TextButton.icon(
-                          onPressed: () => context.push('/timetable-import'),
-                          icon: const Icon(LecIcons.date),
-                          label: Text(l.timetableImport),
-                        ),
+                        // A backup or the chatbot import: on the next
+                        // screen, "How do you want to add your courses?".
                       ],
                     ],
                   ),

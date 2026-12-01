@@ -181,6 +181,29 @@ class AppLocalizationsHe extends AppLocalizations {
   String get semesterSetupSubtitle => 'אפשר לשנות הכול אחר כך בהגדרות.';
 
   @override
+  String get setupChoiceTitle => 'איך תרצו להוסיף את הקורסים?';
+
+  @override
+  String get setupChoiceSubtitle => 'אפשר להוסיף עוד ולשנות הכול גם אחר כך.';
+
+  @override
+  String get setupChoiceImport => 'ייבוא מצילום מסך';
+
+  @override
+  String get setupChoiceImportBody =>
+      'צ׳אטבוט שאתם כבר משתמשים בו קורא את מערכת השעות, ואתם בודקים את התוצאה כאן. כ־3 דקות.';
+
+  @override
+  String get setupChoiceRecommended => 'מומלץ';
+
+  @override
+  String get setupChoiceManual => 'אוסיף אותם בעצמי';
+
+  @override
+  String get setupChoiceManualBody =>
+      'מגדירים את הסמסטר, ואז מוסיפים כל קורס ומתי הוא מתקיים.';
+
+  @override
   String get semesterName => 'שם הסמסטר';
 
   @override
@@ -1722,7 +1745,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get moveGuestNote =>
-      'הנתונים עוברים בגיבוי: יש לשמור אותו, ואז לבחור „ייבוא גיבוי” במסך הפתיחה של LecCheck החדשה.';
+      'הנתונים עוברים בגיבוי: יש לשמור אותו, ואז ב־LecCheck החדשה לבחור „המשך ללא חשבון” ואחר כך „ייבוא גיבוי”.';
 
   @override
   String get moveStepSync => 'סנכרון הנתונים';
@@ -1778,7 +1801,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get moveReadyGuest =>
-      'המעבר הסתיים. יש לפתוח את LecCheck ולבחור „ייבוא גיבוי” במסך הפתיחה.';
+      'המעבר הסתיים. יש לפתוח את LecCheck, לבחור „המשך ללא חשבון” ואחר כך „ייבוא גיבוי”.';
 
   @override
   String get moveReadyEmpty =>
@@ -2213,6 +2236,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timetableAdd => 'הוספת הסמסטר';
+
+  @override
+  String timetableAddsToSemester(String name) {
+    return 'הקורסים יתווספו לסמסטר $name. שום דבר אחר לא משתנה.';
+  }
+
+  @override
+  String get timetableAddCourses => 'הוספת הקורסים';
 
   @override
   String timetableAdded(String name) {

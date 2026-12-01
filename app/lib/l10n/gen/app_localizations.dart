@@ -416,6 +416,48 @@ abstract class AppLocalizations {
   /// **'You can change all of this later in Settings.'**
   String get semesterSetupSubtitle;
 
+  /// No description provided for @setupChoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you want to add your courses?'**
+  String get setupChoiceTitle;
+
+  /// No description provided for @setupChoiceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add more and change anything later.'**
+  String get setupChoiceSubtitle;
+
+  /// No description provided for @setupChoiceImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from a screenshot'**
+  String get setupChoiceImport;
+
+  /// No description provided for @setupChoiceImportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A chatbot you already use reads your timetable, and you check the result here. About 3 minutes.'**
+  String get setupChoiceImportBody;
+
+  /// No description provided for @setupChoiceRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get setupChoiceRecommended;
+
+  /// No description provided for @setupChoiceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Add them myself'**
+  String get setupChoiceManual;
+
+  /// No description provided for @setupChoiceManualBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up the semester, then add each course and when it meets.'**
+  String get setupChoiceManualBody;
+
   /// No description provided for @semesterName.
   ///
   /// In en, this message translates to:
@@ -2963,7 +3005,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveGuestNote.
   ///
   /// In en, this message translates to:
-  /// **'Your data comes along in a backup: save it, then choose Import backup on the new LecCheck\'s welcome screen.'**
+  /// **'Your data comes along in a backup: save it, then in the new LecCheck choose Continue without an account, then Import backup.'**
   String get moveGuestNote;
 
   /// No description provided for @moveStepSync.
@@ -3059,7 +3101,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveReadyGuest.
   ///
   /// In en, this message translates to:
-  /// **'Done. Open LecCheck and choose Import backup on its welcome screen.'**
+  /// **'Done. Open LecCheck, choose Continue without an account, then Import backup.'**
   String get moveReadyGuest;
 
   /// No description provided for @moveReadyEmpty.
@@ -3757,6 +3799,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add semester'**
   String get timetableAdd;
+
+  /// No description provided for @timetableAddsToSemester.
+  ///
+  /// In en, this message translates to:
+  /// **'This adds the courses to {name}. Nothing else changes.'**
+  String timetableAddsToSemester(String name);
+
+  /// No description provided for @timetableAddCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Add courses'**
+  String get timetableAddCourses;
 
   /// No description provided for @timetableAdded.
   ///

@@ -5,15 +5,21 @@
 1. Pick a language (English / עברית) on the welcome screen.
 2. **Continue without an account** — everything stays on this device — or **Sign in with
    Google** to sync (needs a build with sync configured, see [Setup](SETUP.md)).
-3. **Set up your semester**: name, start and end dates, the day your week starts, and
-   which days the week view shows. Hebrew defaults to an Israeli week (Sunday–Thursday).
-   If you signed in to an account that already has data, you skip this: LecCheck brings
-   your semesters and asks which one to open.
+3. **How do you want to add your courses?** (if you signed in to an account that already
+   has data, you skip this: LecCheck brings your semesters and asks which one to open):
+   - **Import from a screenshot** (recommended): a chatbot you already use turns a
+     screenshot or file of your timetable into the semester and its courses; you check
+     the result, and fill in whatever it left out, before anything is added.
+   - **Add them myself**: **Set up your semester** (name, start and end dates, the day
+     your week starts, and which days the week view shows; Hebrew defaults to an Israeli
+     week, Sunday–Thursday), then add each course.
+   - **Import backup**: everything from a LecCheck backup file.
 4. **A quick tour** follows the first setup: it points at Today, Week, Courses, Stats
    and Settings in turn, offers to set up **Panopto recordings** (experimental, see
    below; **Set it up** opens the steps), and ends at **Add course**. **Skip** (✕) ends
    it; see it again from **Settings → About → Show the app tour**.
-5. Add your courses (Today shows an **Add course** button while you have none).
+5. Add your courses: while a semester has none, Today shows **Add course** and **Import
+   from a screenshot**, which adds the courses to that semester.
 
 ## Courses and meetings
 
@@ -312,8 +318,8 @@ Since 2.0.0-beta.15, LecCheck for Linux is a Flatpak (2.0.0-beta.15 was the last
 Today and in Settings, and a window when it starts:
 
 1. **Your data**: signed in, everything is synced first, and you sign in again in the
-   Flatpak. Otherwise **Save a backup…**, then **Import backup** on the Flatpak's welcome
-   screen.
+   Flatpak. Otherwise **Save a backup…**, then in the Flatpak **Continue without an
+   account** and **Import backup**.
 2. **Install the Flatpak** for your user (Flatpak itself must be installed:
    [flatpak.org/setup](https://flatpak.org/setup/)). The first time, its runtime downloads
    too (about 300 MB, shared with other Flatpak apps).
