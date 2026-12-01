@@ -160,6 +160,14 @@ These are built and compile, but have only been exercised in tests so far:
 Decided with the owner on 2026-12-01: what a new user sees from the welcome screen to their
 first marked class. New Hebrew strings are drafted for the owner's review.
 
+**Status (2026-12-01)**: everything below is built and tested (widget tests, goldens), in
+commits from c1b7981 on, not pushed. Left before the release: the owner's review of the
+new Hebrew (`setupChoice*`, `timetableWiz*`, `stepOf`, `timetableAddsToSemester`,
+`timetableAddCourses`, `builder*`, `pastClasses*`, `pastReview*`, `getStarted*`,
+`panoptoIntro*`, `tip*`, `showTips*`, `panoptoKeepOpen`, `panoptoClosedAlready`,
+`panoptoPaste`, and the changed `panoptoStepPaste`, `moveGuestNote`, `moveReadyGuest`),
+and a try on the phone: a fresh install through each of the three ways in.
+
 - **Bug: the semester name typed into the chatbot's reply.** In the import's "A few things
   are missing", the name field shows only while the name is missing: the first letter
   fills it, the field goes away, and the focus returns to the reply box, so the rest of
