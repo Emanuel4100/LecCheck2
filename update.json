@@ -1,23 +1,23 @@
 {
   "beta": {
-    "version": "2.0.0-beta.25",
-    "build": 33,
-    "date": "2026-12-01",
-    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.0.0-beta.25",
-    "notes": "- **A new start: how do you want to add your courses?** After the welcome screen, a guest\n  or a new account chooses: **Import from a screenshot** with a chatbot (recommended),\n  **Add them myself**, or **Import backup**. The import makes the semester by itself.\n- **The chatbot import, a step at a time.** Get a picture of your timetable; tap ChatGPT,\n  Gemini or Claude to copy the instructions and open it; paste its answer with one button;\n  then check the result on a small week before adding it. Each step has a picture.\n- **Adding courses by hand, a question at a time.** After **Add them myself** and the\n  semester, each course is a few short steps: its name, its number, then when its\n  lectures, practices and labs meet (several days at once, every other week), with your\n  week filling in below.\n- **Started midway?** After setting up a semester that began before you did, Today asks\n  once about the classes that already happened: mark them all attended, go through them\n  one at a time with big buttons, or leave them for later.\n- **Get started.** After the first setup, a card on Today lists what's left: class\n  recordings from Panopto (explained in plain words first), reminders, and sync, each a\n  tap away. Close it any time.\n- **Tips instead of the tour.** No more eight-step tour on empty screens: Today, Week,\n  Courses and Stats each show one short tip at their main action the first time (how to\n  mark a class, with a little swipe animation; how to add one on Week). **Got it** puts it\n  away; **Settings \u2192 About \u2192 Show the tips again** brings them back.\n- **The Panopto guide keeps you from losing the secret.** Panopto shows a new client's\n  secret only once: the guide now says to keep its window open and copy both before\n  closing it, has Paste buttons in both fields, and says what to do if it's closed\n  already (Generate makes a new secret).\n- **Import into an empty semester.** While a semester has no courses, Today offers **Import\n  from a screenshot** next to **Add course**; the courses go into that semester instead of\n  a new one.\n- **Fixes**: the chatbot import's button on the welcome screen did nothing for a new user\n  (it went back to the welcome screen). Typing the semester's name in the import's \"A few\n  things are missing\" put the rest of the letters into the chatbot's reply, and the fields\n  there disappeared once filled in.",
-    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.25/LecCheck-2.0.0-beta.25-android-arm64.apk",
-    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.25/LecCheck-2.0.0-beta.25-android.apk",
-    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.25/LecCheck-2.0.0-beta.25-windows-setup.exe",
+    "version": "2.0.0-beta.26",
+    "build": 34,
+    "date": "2026-12-02",
+    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.0.0-beta.26",
+    "notes": "- **Fix: on Linux, LecCheck opened no window** after Flathub's graphics update of November\n  30 (Mesa 26.2.8 for the freedesktop 26.08 runtime). LecCheck now asks the new driver for\n  its graphics settings in a way it answers, and keeps drawing with the graphics card. On\n  a computer with no working OpenGL at all, it draws without the graphics card instead of\n  showing nothing. A LecCheck without a window can't show its Update button: run\n  \"flatpak update com.leccheck.app\" in a terminal (or update it in your software center)\n  to get this version.",
+    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.26/LecCheck-2.0.0-beta.26-android-arm64.apk",
+    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.26/LecCheck-2.0.0-beta.26-android.apk",
+    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.26/LecCheck-2.0.0-beta.26-windows-setup.exe",
     "flatpakref": "https://emanuel4100.github.io/LecCheck2/leccheck.flatpakref",
     "sha256": {
-      "androidArm64": "a023197ccc716b5cc65d96109740ad5dea778a4405e33ae1262f6c3509c77932",
-      "androidUniversal": "70e77e7aa809e4eed9ef347e350731db53f1a300140d3518ea4baa574ca9f8f7",
-      "windows": "1b45f85e702e7c9d36a1c9f8b1d21dfa4da1ef85b45d0a6dc359ad7c58cfd114"
+      "androidArm64": "32b39db149bfdea8bc3617225a2c8aa55fb0dc4d612fa6aa6506f10efdb182a8",
+      "androidUniversal": "86f82db7b7f28d81b2d003511b5fed973a2eb7ec189d6138041cf69d7122ea5f",
+      "windows": "0193dd83b639d8707279a9624a3e99ec9a029662ecc43fc0efb9377fffb609f7"
     },
     "size": {
       "androidArm64": 29093979,
       "androidUniversal": 81287714,
-      "windows": 14021723
+      "windows": 14020497
     }
   }
 }
