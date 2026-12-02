@@ -57,6 +57,17 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
   the `org.flatpak.Builder` app runs `flatpak` on the host. Hyprland has no Secret
   portal. The portal's first `Update` shows a desktop dialog (answer kept per app:
   `flatpak permission-set flatpak updates com.leccheck.app yes` for tests).
+- `flatpak run --env=XDG_DATA_HOME=…` is ignored: Flatpak sets the `XDG_*` folders to
+  `~/.var/app/com.leccheck.app` (the owner's real data) after `--env`. A test build run
+  in the app's sandbox sets them in a shell inside it (`--command=sh` … `-c 'export …;
+  exec …'`).
+- GTK 3 on Wayland picks its EGL config without `EGL_RENDERABLE_TYPE` (so OpenGL ES 1),
+  and Mesa 26.2.8 has no ES 1 configs: the runner wraps libepoxy's `eglChooseConfig`
+  pointer (`fix_gtk_egl_config_requests`). To check a Mesa without a window: count
+  configs with `eglChooseConfig` on a Wayland `EGLDisplay`, with and without the bit.
+- `FLUTTER_LINUX_RENDERER=software` (the last-resort fallback) aborts with Impeller on:
+  the runner turns Impeller off whenever it is set. A Flatpak override with it makes
+  beta.25 and older crash.
 - Waiting for a process by pid: `kill -0` succeeds on a zombie; check `/proc/PID/stat`.
 - Flutter builds Windows only on Windows: CI's `windows` job builds the setup and
   smoke-tests it. Before pushing runner changes, `scripts/check_windows_runner.sh` (MSVC

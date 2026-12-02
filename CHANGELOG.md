@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Fix: on Linux, LecCheck opened no window** after Flathub's graphics update of November
+  30 (Mesa 26.2.8 for the freedesktop 26.08 runtime). LecCheck now asks the new driver for
+  its graphics settings in a way it answers, and keeps drawing with the graphics card. On
+  a computer with no working OpenGL at all, it draws without the graphics card instead of
+  showing nothing. A LecCheck without a window can't show its Update button: run
+  "flatpak update com.leccheck.app" in a terminal (or update it in your software center)
+  to get this version.
+
 ## 2.0.0-beta.25 — 2026-12-01
 
 - **A new start: how do you want to add your courses?** After the welcome screen, a guest

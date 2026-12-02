@@ -1,6 +1,9 @@
 #include "my_application.h"
 
+#include <dlfcn.h>
 #include <flutter_linux/flutter_linux.h>
+
+#include <cstdint>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -122,6 +125,84 @@ static gboolean on_window_state(GtkWidget*, GdkEventWindowState* event,
   return FALSE;
 }
 
+// GTK 3 on Wayland asks EGL for a config without EGL_RENDERABLE_TYPE, which
+// then means OpenGL ES 1, EGL's default. Mesa 26.2.8 (Flathub's GL.default
+// 26.08 of 2026-11-30) has no OpenGL ES 1 configs, so GTK found none ("No
+// available configurations for the given pixel format"), Flutter never drew a
+// first frame and LecCheck ran without a window. GTK calls EGL through
+// libepoxy's exported function pointers: the runner puts itself in front of
+// eglChooseConfig, and when a request without a renderable type finds
+// nothing, asks again for the API GTK has bound (OpenGL or OpenGL ES 2+), the
+// configs GTK goes on to use anyway.
+//
+// EGL's types and values, as in <EGL/egl.h> (not included: CI's build image
+// needn't have it, and libepoxy and libEGL are looked up at run time).
+using EGLint = int32_t;
+using EGLBoolean = unsigned int;
+using EGLenum = unsigned int;
+using ChooseConfigFunction = EGLBoolean (*)(void* display,
+                                            const EGLint* attributes,
+                                            void** configs, EGLint size,
+                                            EGLint* count);
+using QueryApiFunction = EGLenum (*)();
+constexpr EGLint kEglNone = 0x3038;
+constexpr EGLint kEglRenderableType = 0x3040;
+constexpr EGLint kEglOpenGlEs2Bit = 0x0004;
+constexpr EGLint kEglOpenGlBit = 0x0008;
+constexpr EGLenum kEglOpenGlApi = 0x30A2;
+
+static ChooseConfigFunction egl_choose_config = nullptr;
+static QueryApiFunction egl_query_api = nullptr;
+
+static EGLBoolean choose_config_with_api(void* display,
+                                         const EGLint* attributes,
+                                         void** configs, EGLint size,
+                                         EGLint* count) {
+  const EGLBoolean result =
+      egl_choose_config(display, attributes, configs, size, count);
+  if (!result || count == nullptr || *count > 0 || attributes == nullptr) {
+    return result;
+  }
+  g_autoptr(GArray) retry = g_array_new(FALSE, FALSE, sizeof(EGLint));
+  for (const EGLint* attribute = attributes; *attribute != kEglNone;
+       attribute += 2) {
+    if (attribute[0] == kEglRenderableType) return result;
+    g_array_append_vals(retry, attribute, 2);
+  }
+  const EGLint renderable[] = {
+      kEglRenderableType,
+      egl_query_api() == kEglOpenGlApi ? kEglOpenGlBit : kEglOpenGlEs2Bit,
+      kEglNone};
+  g_array_append_vals(retry, renderable, 3);
+  return egl_choose_config(display, reinterpret_cast<EGLint*>(retry->data),
+                           configs, size, count);
+}
+
+static void fix_gtk_egl_config_requests() {
+  // Epoxy's pointer starts at a stub that replaces it with the real function
+  // on first use, so the real one comes from libEGL itself, as epoxy does.
+  auto* epoxy_choose_config = reinterpret_cast<ChooseConfigFunction*>(
+      dlsym(RTLD_DEFAULT, "epoxy_eglChooseConfig"));
+  void* egl = dlopen("libEGL.so.1", RTLD_LAZY);
+  if (epoxy_choose_config == nullptr || egl == nullptr) return;
+  egl_choose_config =
+      reinterpret_cast<ChooseConfigFunction>(dlsym(egl, "eglChooseConfig"));
+  egl_query_api = reinterpret_cast<QueryApiFunction>(dlsym(egl, "eglQueryAPI"));
+  if (egl_choose_config == nullptr || egl_query_api == nullptr) return;
+  *epoxy_choose_config = choose_config_with_api;
+}
+
+// Whether GTK can make an OpenGL context for the window, the way Flutter's
+// renderer does: without one (no GPU driver, a Mesa broken in a way
+// fix_gtk_egl_config_requests() can't mend), Flutter would never draw a first
+// frame and LecCheck would run without a window.
+static gboolean opengl_works(GtkWidget* window, GError** error) {
+  gtk_widget_realize(window);
+  g_autoptr(GdkGLContext) context =
+      gdk_window_create_gl_context(gtk_widget_get_window(window), error);
+  return context != nullptr && gdk_gl_context_realize(context, error);
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -169,6 +250,24 @@ static void my_application_activate(GApplication* application) {
   if (g_strcmp0(g_getenv("LECCHECK_UI_THREAD"), "separate") == 0) {
     fl_dart_project_set_ui_thread_policy(
         project, FL_UI_THREAD_POLICY_RUN_ON_SEPARATE_THREAD);
+  }
+
+  // Only where GTK still has no OpenGL (see opengl_works()), Flutter draws on
+  // the CPU instead: much slower, but a window. The engine reads the choice when
+  // fl_view_new() creates it. FLUTTER_LINUX_RENDERER set from outside
+  // ("software" or "opengl") decides by itself.
+  if (g_getenv("FLUTTER_LINUX_RENDERER") == nullptr) {
+    g_autoptr(GError) error = nullptr;
+    if (!opengl_works(GTK_WIDGET(window), &error)) {
+      g_warning("No OpenGL (%s): Flutter draws in software",
+                error != nullptr ? error->message : "unknown error");
+      g_setenv("FLUTTER_LINUX_RENDERER", "software", TRUE);
+    }
+  }
+  // Software rendering needs Skia: with Impeller on, the engine aborts at the
+  // first text ("Impeller DlText cannot be drawn to a Skia canvas").
+  if (g_strcmp0(g_getenv("FLUTTER_LINUX_RENDERER"), "software") == 0) {
+    fl_dart_project_set_enable_impeller(project, FALSE);
   }
 
   FlView* view = fl_view_new(project);
@@ -249,9 +348,8 @@ static gboolean my_application_local_command_line(GApplication* application,
 
 // Implements GApplication::startup.
 static void my_application_startup(GApplication* application) {
-  // MyApplication* self = MY_APPLICATION(object);
-
-  // Perform any actions required at application startup.
+  // Before GTK makes its first OpenGL context.
+  fix_gtk_egl_config_requests();
 
   G_APPLICATION_CLASS(my_application_parent_class)->startup(application);
 }
