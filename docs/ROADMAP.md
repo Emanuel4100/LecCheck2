@@ -128,6 +128,12 @@
   started card; tips on each screen instead of the tour; copying the Panopto secret before
   closing its window. Fixes: the welcome screen's import did nothing for a new user, and
   the semester name went into the chatbot's reply.
+- **A window again with Flathub's Mesa 26.2.8** (2.0.0-beta.26, a hotfix): GL.default
+  26.08's build of 2026-11-30 has no OpenGL ES 1 configs, and GTK 3 on Wayland asks for
+  one (no EGL_RENDERABLE_TYPE), so Flutter never drew a first frame. The Linux runner
+  puts itself in front of libepoxy's eglChooseConfig and asks again for the bound API
+  when such a request finds nothing: Impeller on the GPU as before. Only if GDK still has
+  no OpenGL context does it start Flutter's software renderer (Skia, Impeller off).
 - **Panopto on every device** (2.0.0-beta.21): the setup and sign-in in an end-to-end
   encrypted vault in the user's Durable Object; other devices pair with a 6-digit code and
   share one Panopto sign-in; looks every 3 hours for the whole account; disconnect here or
@@ -162,7 +168,7 @@ These are built and compile, but have only been exercised in tests so far:
   ([DEVELOPMENT.md](DEVELOPMENT.md) "Testing on Windows"); the first in-app update is
   beta.22 → beta.23.
 
-## Next: 2.0.0-beta.26
+## Next: 2.0.0-beta.27
 
 - **The first run** (released in beta.25, decided with the owner on 2026-12-01; the owner
   tried it on a Linux test copy): the owner reviews the Hebrew, shipped as drafted

@@ -55,6 +55,13 @@
   </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.0.0-beta.26" date="2026-12-02" type="development">
+      <description>
+        <ul>
+          <li><em>Fix: on Linux, LecCheck opened no window</em> after Flathub's graphics update of November 30 (Mesa 26.2.8 for the freedesktop 26.08 runtime). LecCheck now asks the new driver for its graphics settings in a way it answers, and keeps drawing with the graphics card. On a computer with no working OpenGL at all, it draws without the graphics card instead of showing nothing. A LecCheck without a window can't show its Update button: run "flatpak update com.leccheck.app" in a terminal (or update it in your software center) to get this version.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.0-beta.25" date="2026-12-01" type="development">
       <description>
         <ul>
@@ -126,18 +133,6 @@
           <li><em>Changing the semester's dates warns about every marked session it hides</em>, including every-other-week classes whose weeks move when the start date does.</li>
           <li><em>Sync is sturdier</em>: after the server's data was reset, this device's data is offered again even if the app closed halfway; long Hebrew notes no longer make a sync too big for the server; a sign-in that was revoked is noticed right away; and a first sync applies its rows faster.</li>
           <li><em>Reminders and backups</em>: reminders are re-planned one at a time, so an older plan can't replace a newer one, and the daily automatic backup is written in the background without slowing the app.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.0.0-beta.18" date="2026-11-13" type="development">
-      <description>
-        <ul>
-          <li><em>Reception hours stay visible next to a class.</em> A class at the same time used to cover the reception box on Week; now the reception hour becomes a thin strip beside it, named in its tooltip.</li>
-          <li><em>See which sessions have a recording or a note.</em> Small icons show on session cards and, where there's room, on Week. The Today card has a Recording link button when one is saved.</li>
-          <li><em>All sessions filters and sorts.</em> Show only sessions with a recording or a note, and sort newest or oldest first, by course, or with recordings first. Search finds recording links too.</li>
-          <li><em>A new status: Read the summary.</em> Mark a session you caught up on by reading its summary. It counts like a watched recording: present in your stats, and toward a requirement when recordings count. On phones the status buttons now take two rows. Keys 1 to 6 mark a session on desktop. Older versions of the app show these sessions as unmarked until they update.</li>
-          <li><em>Days off are easier to spot.</em> The day's name at the top of Week is tinted with the day-off icon, and the month calendar on desktop gives a day off its own tinted circle instead of fading it like a day outside the semester.</li>
-          <li><em>Cancel all classes on one day</em> without making it a day off: tap the day's name on Week. The day gets the canceled stripes, and Undo or Restore classes brings them back.</li>
         </ul>
       </description>
     </release>

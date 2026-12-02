@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0-beta.26 — 2026-12-02
 
 - **Fix: on Linux, LecCheck opened no window** after Flathub's graphics update of November
   30 (Mesa 26.2.8 for the freedesktop 26.08 runtime). LecCheck now asks the new driver for
