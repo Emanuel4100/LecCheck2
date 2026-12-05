@@ -1182,11 +1182,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editSemester => 'Edit semester';
 
   @override
-  String get deleteSemesterTitle => 'Delete this semester?';
+  String deleteSemesterTitle(String name) {
+    return 'Delete “$name”?';
+  }
 
   @override
-  String get deleteSemesterBody =>
-      'All its courses and marked sessions will be removed. You can undo right after.';
+  String deleteSemesterBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'All $count of its courses and their marked sessions will be removed. You can undo right after.',
+      one: 'Its course and marked sessions will be removed. You can undo right after.',
+      zero: 'It has no courses yet. You can undo right after.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get semesterDeleted => 'Semester deleted';

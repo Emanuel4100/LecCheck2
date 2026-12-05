@@ -567,8 +567,22 @@
   "semesters": "Semesters",
   "addSemester": "Add semester",
   "editSemester": "Edit semester",
-  "deleteSemesterTitle": "Delete this semester?",
-  "deleteSemesterBody": "All its courses and marked sessions will be removed. You can undo right after.",
+  "deleteSemesterTitle": "Delete “{name}”?",
+  "@deleteSemesterTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSemesterBody": "{count, plural, =0{It has no courses yet. You can undo right after.} =1{Its course and marked sessions will be removed. You can undo right after.} other{All {count} of its courses and their marked sessions will be removed. You can undo right after.}}",
+  "@deleteSemesterBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "semesterDeleted": "Semester deleted",
   "activeSemester": "Active",
   "noClassDays": "Holidays and no-class days",

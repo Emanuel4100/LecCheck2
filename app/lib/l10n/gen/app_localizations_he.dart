@@ -1178,11 +1178,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get editSemester => 'עריכת סמסטר';
 
   @override
-  String get deleteSemesterTitle => 'למחוק את הסמסטר?';
+  String deleteSemesterTitle(String name) {
+    return 'למחוק את „$name”?';
+  }
 
   @override
-  String get deleteSemesterBody =>
-      'כל הקורסים והסימונים שלו יימחקו. אפשר לבטל מיד אחרי.';
+  String deleteSemesterBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'כל $count הקורסים שלו והסימונים שלהם יימחקו. אפשר לבטל מיד אחרי.',
+      one: 'הקורס שלו והסימונים יימחקו. אפשר לבטל מיד אחרי.',
+      zero: 'אין בו קורסים עדיין. אפשר לבטל מיד אחרי.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get semesterDeleted => 'הסמסטר נמחק';
@@ -2400,7 +2410,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timetablePastedInstructions =>
-      'אלה ההוראות של LecCheck, לא התשובה של הצ\'אטבוט. מדביקים אותן בצ\'אטבוט, ואז מדביקים כאן את התשובה שלו.';
+      'אלה ההוראות של LecCheck, לא התשובה של הצ׳אטבוט. הדביקו אותן בצ׳אטבוט, ואז הדביקו כאן את התשובה שלו.';
 
   @override
   String get timetableAdd => 'הוספת הסמסטר';

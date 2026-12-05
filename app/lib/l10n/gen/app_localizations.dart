@@ -2111,14 +2111,14 @@ abstract class AppLocalizations {
   /// No description provided for @deleteSemesterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Delete this semester?'**
-  String get deleteSemesterTitle;
+  /// **'Delete “{name}”?'**
+  String deleteSemesterTitle(String name);
 
   /// No description provided for @deleteSemesterBody.
   ///
   /// In en, this message translates to:
-  /// **'All its courses and marked sessions will be removed. You can undo right after.'**
-  String get deleteSemesterBody;
+  /// **'{count, plural, =0{It has no courses yet. You can undo right after.} =1{Its course and marked sessions will be removed. You can undo right after.} other{All {count} of its courses and their marked sessions will be removed. You can undo right after.}}'**
+  String deleteSemesterBody(int count);
 
   /// No description provided for @semesterDeleted.
   ///

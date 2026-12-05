@@ -1061,6 +1061,30 @@ void main() {
     expect(find.byIcon(LecIcons.add), findsWidgets);
   });
 
+  testWidgets('deleting a semester names it and its courses', (tester) async {
+    final (container, db) = await _start(tester);
+    container.read(routerProvider).push('/settings');
+    await _settle(tester);
+    await tester.tap(find.text('Semester').first);
+    await _settle(tester);
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await _settle(tester);
+    await tester.tap(find.text('Delete').last);
+    await _settle(tester);
+    expect(find.text('Delete “Semester A”?'), findsOneWidget);
+    expect(
+      find.text(
+        'Its course and marked sessions will be removed. '
+        'You can undo right after.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await _settle(tester);
+    final left = await tester.runAsync(() => db.select(db.semesters).get());
+    expect(left!.single.deleted, isFalse);
+  });
+
   testWidgets('tapping the version 7 times opens developer mode', (
     tester,
   ) async {

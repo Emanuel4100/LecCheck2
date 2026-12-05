@@ -841,15 +841,19 @@ class _SemesterSection extends ConsumerWidget {
     SemesterInfo semester,
   ) async {
     final l = AppLocalizations.of(context);
+    final repo = ref.read(repositoryProvider);
+    // Named, with what goes with it, so the right one is deleted.
+    final courses =
+        (await repo.loadSemesterData(semester.id))?.courses.length ?? 0;
+    if (!context.mounted) return;
     final ok = await confirmDialog(
       context,
-      title: l.deleteSemesterTitle,
-      body: l.deleteSemesterBody,
+      title: l.deleteSemesterTitle(semester.name),
+      body: l.deleteSemesterBody(courses),
       confirmLabel: l.delete,
       destructive: true,
     );
     if (!ok || !context.mounted) return;
-    final repo = ref.read(repositoryProvider);
     final messenger = ScaffoldMessenger.of(context);
     final receipt = await repo.deleteSemester(semester.id);
     messenger.showSnackBar(
