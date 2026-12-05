@@ -40,6 +40,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:leccheck/app/notification_controller.dart';
+import 'package:leccheck/core/notifications/notification_service.dart';
+
+import '../core/fake_reminder_os.dart';
 
 final _now = DateTime(2026, 10, 20, 13, 0); // Tuesday, after the 10:00 lecture
 
@@ -1123,6 +1128,34 @@ void main() {
     // Only Calculus is left: no chips for one course.
     expect(chips, findsNothing);
     expect(find.text('1 session'), findsOneWidget);
+  });
+
+  testWidgets('tapping "How was class?" opens that class', (tester) async {
+    final (container, _) = await _start(tester);
+    final controller = NotificationController(
+      container,
+      service: NotificationService.forTesting(FakeReminderOs()),
+    );
+    String payload(String kind) => jsonEncode({
+      'kind': kind,
+      'session': 'm1_20261020',
+      'meeting': 'm1',
+      'date': '2026-10-20',
+      'sig': '',
+    });
+    NotificationResponse tap(String kind) => NotificationResponse(
+      notificationResponseType: NotificationResponseType.selectedNotification,
+      payload: payload(kind),
+    );
+
+    // Before class: just the day's sessions.
+    unawaited(controller.respond(tap('before')));
+    await _settle(tester);
+    expect(find.byType(SessionSheet), findsNothing);
+
+    unawaited(controller.respond(tap('after')));
+    await _settle(tester);
+    expect(find.byType(SessionSheet), findsOneWidget);
   });
 
   testWidgets('deleting a semester names it and its courses', (tester) async {

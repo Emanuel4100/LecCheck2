@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -202,4 +205,24 @@ class _Splash extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Scaffold(backgroundColor: Theme.of(context).colorScheme.surface);
+}
+
+/// Waits (up to 15 s) until the router has left the splash route for Today
+/// or Welcome: a window opened on the splash went away with it.
+Future<void> pastSplash(GoRouter router) async {
+  bool past() => router.routerDelegate.currentConfiguration.uri.path != '/';
+  if (!past()) {
+    final left = Completer<void>();
+    void check() {
+      if (past() && !left.isCompleted) left.complete();
+    }
+
+    router.routerDelegate.addListener(check);
+    try {
+      await left.future.timeout(const Duration(seconds: 15), onTimeout: () {});
+    } finally {
+      router.routerDelegate.removeListener(check);
+    }
+  }
+  await SchedulerBinding.instance.endOfFrame;
 }

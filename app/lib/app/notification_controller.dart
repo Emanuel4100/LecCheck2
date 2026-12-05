@@ -3,6 +3,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,6 +17,7 @@ import '../domain/occurrence.dart';
 import '../domain/reminder_plan.dart';
 import '../domain/schedule_types.dart';
 import '../features/session/session_actions.dart';
+import '../features/session/session_sheet.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'format.dart';
 import 'labels.dart';
@@ -309,6 +311,11 @@ class NotificationController {
     return plan.length;
   }
 
+  /// A tap or a button on one of LecCheck's notifications, as the app gets
+  /// it while running.
+  @visibleForTesting
+  Future<void> respond(NotificationResponse response) => _onResponse(response);
+
   Future<void> _onResponse(NotificationResponse response) async {
     final payload = ReminderPayload.parse(response.payload);
     if (response.actionId == 'open_link' && payload?.link != null) {
@@ -321,7 +328,38 @@ class NotificationController {
     )) {
       return;
     }
-    // A plain tap: show today's sessions.
-    container.read(routerProvider).go('/today');
+    // A plain tap: today's sessions, and for "how was class?" that class.
+    final router = container.read(routerProvider);
+    router.go('/today');
+    if (payload == null ||
+        payload.test ||
+        payload.kind != ReminderKind.after.name) {
+      return;
+    }
+    await _openSession(
+      router,
+      sessionId(payload.meetingId, payload.originalDate),
+    );
+  }
+
+  /// Opens session [id]'s sheet once the app is past its splash and knows
+  /// the session (right after a launch, the schedule is still loading).
+  Future<void> _openSession(GoRouter router, String id) async {
+    await pastSplash(router);
+    if (container.read(sessionProvider(id)) == null) {
+      final known = Completer<void>();
+      final listening = container.listen(sessionProvider(id), (_, session) {
+        if (session != null && !known.isCompleted) known.complete();
+      });
+      await known.future.timeout(const Duration(seconds: 10), onTimeout: () {});
+      listening.close();
+    }
+    final context = router.routerDelegate.navigatorKey.currentContext;
+    if (context == null ||
+        !context.mounted ||
+        container.read(sessionProvider(id)) == null) {
+      return;
+    }
+    await showSessionSheet(context, id);
   }
 }
