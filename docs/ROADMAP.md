@@ -178,12 +178,9 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Still open
 
-- **2.1.0-beta** (planned and built 2026-12-05): the owner reviews the Hebrew
-  (`navToday` "בית", `pastReviewDoneBody`, `allCourses`, `markAllConfirm*`,
-  `deleteSemesterTitle`/`Body`, `panoptoNotSetUp*`, `panoptoNotHereTitle`,
-  `panoptoExpiredTitle`, `semesterNameRequired`, `timetablePastedInstructions`) and tries
-  the course chips, Mark all's question, the round days and a "How was class?" tap on the
-  phone.
+- **2.1.0-beta** (planned and built 2026-12-05; its Hebrew reviewed by the owner the same
+  day): the owner tries the course chips, Mark all's question, the round days and a "How
+  was class?" tap on the phone.
 - **The first run** (released in beta.25, decided with the owner on 2026-12-01; the owner
   tried it on a Linux test copy): the owner reviews the Hebrew, shipped as drafted
   (`setupChoice*`, `timetableWiz*`, `stepOf`, `timetableAddsToSemester`,
@@ -213,8 +210,8 @@ These are built and compile, but have only been exercised in tests so far:
   every-other-week sessions: new wording in English and Hebrew.
 - Check on a phone that Today is current right after unlocking it in the morning.
 - **Panopto, beta.24**: the owner tries sub-folders with a course like 67504, looks after
-  each class, and Found recently on the phone; the Hebrew of `panoptoProgressCourses` and
-  `panoptoFoundNew` (plural forms) wasn't marked on the review page.
+  each class, and Found recently on the phone (the plural forms' Hebrew was approved
+  2026-12-05).
 - **Panopto recordings** (experimental since beta.20, see [PANOPTO.md](PANOPTO.md)): the
   owner tries it on the phone and approves the Hebrew strings (the `panopto*` keys, with
   beta.25's `panoptoIntro*`); pictures for the setup guide when ready; then
