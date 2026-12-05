@@ -168,7 +168,31 @@ These are built and compile, but have only been exercised in tests so far:
   ([DEVELOPMENT.md](DEVELOPMENT.md) "Testing on Windows"); the first in-app update is
   beta.22 → beta.23.
 
-## Next: 2.0.0-beta.27
+## Next: 2.1.0-beta
+
+Versions from here on are `2.feature.fix` with a `-beta` label (decided 2026-12-05): the middle
+number goes up for new features and redesigns, the last for bug-fix releases (`2.1.1-beta`).
+The owner's `0.x.y.z.w` can't work: iPhone allows three numbers, Windows four, and Flutter needs
+semver (an invalid name falls back to 1.0.0, so the Windows update check reads build 0).
+
+From the owner's note (planned 2026-12-05), no database change:
+
+- **Open link** on Today's Next card skips email and phone links: one shared "class link" rule
+  for the Next card, the session menu and the before-class reminder; a bare email opens mail.
+- **Panopto not usable on this device** says why (not set up, connected on another device,
+  sign-in expired) instead of doing nothing or saying "sign-in expired".
+- **The chatbot import**: pasting LecCheck's own instructions into the reply box warns instead of
+  importing the example course; the check step always has an editable semester name, kept
+  across Back.
+- **Delete semester** names the semester and its courses.
+- **Needs marking**: course chips to show one course; "Mark all attended" asks first and marks
+  only what's shown.
+- **A new name for the Today tab** (owner picks; suggested: Home).
+- **Semester form**: "Week starts on" as a dropdown; the shown days as one row of round
+  toggles, the same row in the meeting sheet and the course builder.
+- **Tapping "How was class?"** opens that class.
+
+Still open from earlier releases:
 
 - **The first run** (released in beta.25, decided with the owner on 2026-12-01; the owner
   tried it on a Linux test copy): the owner reviews the Hebrew, shipped as drafted
@@ -209,17 +233,38 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-From the owner's note, not planned yet (ask about each before building): a diff when
-restoring a backup; uploading a syllabus to build the course from it (after beta.25; it
-could start the course builder); a main subject per meeting; the after-class notification showing
-outside the session screen, and its "watch later" doing nothing; a new version scheme;
-stable names for everything
-("bedrock naming"); a better data structure and test suite; Panopto matching beyond HUJI's
-conventions. Off the app: a donation page, a mascot and a better logo, a web version
-(WASM), a Google Calendar plugin.
+## Then: 2.2.0-beta (planned 2026-12-05, no database change)
+
+- **Missed becomes "Watch later"** everywhere (status buttons, swipe, the past-classes review,
+  the widget, filters), stored as `missed` as before so older versions keep working. The
+  after-class notification has two buttons, Attended and Watch later, and a **To watch** list
+  holds those classes until they're marked Watched (an absence until then, as now).
+- **Classes that already happened** asked after any new semester made on the device, not only
+  the first run, with "Mark all Watch later" among the choices.
+- **Add course opens the step-by-step builder** (the full editor is for editing); both warn
+  before saving a course with no meetings.
+- **Show in Week** from a session: Week moves to its week and hour and the tile pulses.
+- **What a restore will change**: one page for importing a file and restoring an automatic
+  backup (which shows nothing today): new, changed and removed courses and meetings, and how
+  many marks differ per course. May move to 2.3.0-beta.
+
+## Then: 2.3.0-beta, the database release (schema v7)
+
+- **An older LecCheck opening a newer database** (above): first, before any column is added.
+- **A subject for each class**.
+- **"Count as attended"** on a Watched or Read the summary class, for courses whose requirement
+  doesn't count recordings (the default).
+- A test helper that checks every per-class field survives the changes that move classes.
+
+Not planned yet (ask before building): uploading a syllabus to build the course from it (it
+could start the course builder); stable names for everything ("bedrock naming"); a better
+data structure and test suite; Panopto matching beyond HUJI's conventions; removing what's
+left from the first LecCheck. Off the app: a donation page, a mascot and a better logo, a web
+version (WASM), a Google Calendar plugin.
 
 On hold: Linux above 60 Hz, crash reporting. Later: a
-translation platform, the way open source apps do it; a backup server; a more desktop-like
+translation platform, the way open source apps do it (Weblate is free for open source and
+reads the ARB files; worth it once others translate); a backup server; a more desktop-like
 Linux layout beyond the sidebar (ask what feels mobile).
 
 ## How Linux ships: a Flatpak (since 2.0.0-beta.15)
