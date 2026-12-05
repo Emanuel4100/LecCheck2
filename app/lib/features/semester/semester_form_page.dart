@@ -9,6 +9,7 @@ import '../../app/adaptive.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../app/shortcuts.dart';
+import '../../app/widgets/weekday_row.dart';
 import '../../core/db/schedule_repository.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../domain/holidays/jewish_holidays.dart';
@@ -285,44 +286,38 @@ class _SemesterFormPageState extends ConsumerState<SemesterFormPage> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                Text(l.weekStartsOn, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 8),
-                SegmentedButton<int>(
-                  segments: [
+                DropdownButtonFormField<int>(
+                  key: const ValueKey('week-start'),
+                  initialValue: _weekStart,
+                  decoration: InputDecoration(labelText: l.weekStartsOn),
+                  items: [
                     for (final d in const [
                       DateTime.saturday,
                       DateTime.sunday,
                       DateTime.monday,
                     ])
-                      ButtonSegment(
+                      DropdownMenuItem(
                         value: d,
-                        label: Text(fmt.isoWeekdayName(d)),
+                        child: Text(fmt.isoWeekdayName(d)),
                       ),
                   ],
-                  selected: {_weekStart},
-                  onSelectionChanged: (s) =>
-                      setState(() => _weekStart = s.first),
+                  onChanged: (d) {
+                    if (d != null) setState(() => _weekStart = d);
+                  },
                 ),
                 const SizedBox(height: 24),
                 Text(l.visibleDays, style: theme.textTheme.titleSmall),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final d in orderedDays)
-                      FilterChip(
-                        label: Text(fmt.isoWeekdayShort(d)),
-                        selected: _days.contains(d),
-                        onSelected: (on) => setState(() {
-                          if (on) {
-                            _days.add(d);
-                          } else if (_days.length > 1) {
-                            _days.remove(d);
-                          }
-                        }),
-                      ),
-                  ],
+                const SizedBox(height: 12),
+                WeekdayRow(
+                  days: orderedDays,
+                  selected: _days,
+                  onToggle: (d, on) => setState(() {
+                    if (on) {
+                      _days.add(d);
+                    } else if (_days.length > 1) {
+                      _days.remove(d);
+                    }
+                  }),
                 ),
                 if (widget.semesterId == null) ...[
                   const SizedBox(height: 16),

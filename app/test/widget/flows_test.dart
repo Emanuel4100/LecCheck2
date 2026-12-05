@@ -782,8 +782,8 @@ void main() {
       expect(find.text('When are its lectures?'), findsOneWidget);
       // A lecture time waits for its day and hours.
       expect(next().onPressed, isNull);
-      await tester.tap(find.widgetWithText(FilterChip, 'Mon'));
-      await tester.tap(find.widgetWithText(FilterChip, 'Wed'));
+      await tester.tap(find.byKey(const ValueKey('weekday-1')));
+      await tester.tap(find.byKey(const ValueKey('weekday-3')));
       await _settle(tester);
       for (final label in ['Start', 'End']) {
         await tester.tap(find.widgetWithText(InputDecorator, label));

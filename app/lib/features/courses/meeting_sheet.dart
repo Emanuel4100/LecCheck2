@@ -5,6 +5,7 @@ import '../../app/adaptive.dart';
 import '../../app/format.dart';
 import '../../app/labels.dart';
 import '../../app/providers.dart';
+import '../../app/widgets/weekday_row.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../domain/local_date.dart';
 import '../../domain/schedule_types.dart';
@@ -402,25 +403,13 @@ class _MeetingSheetState extends State<_MeetingSheet> {
             ),
             const SizedBox(height: 16),
             if (weekly) ...[
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final day in _weekdays)
-                    widget.isNew
-                        ? FilterChip(
-                            showCheckmark: false,
-                            label: Text(fmt.isoWeekdayShort(day)),
-                            selected: _days.contains(day),
-                            onSelected: (on) => _toggleDay(day, on),
-                          )
-                        : ChoiceChip(
-                            showCheckmark: false,
-                            label: Text(fmt.isoWeekdayShort(day)),
-                            selected: d.weekday == day,
-                            onSelected: (_) => _toggleDay(day, true),
-                          ),
-                ],
+              // A new meeting can be on several days; an existing one is
+              // on one (tapping its day again keeps it).
+              WeekdayRow(
+                days: _weekdays,
+                selected: widget.isNew ? _days : {d.weekday},
+                onToggle: (day, on) =>
+                    _toggleDay(day, widget.isNew ? on : true),
               ),
               if (widget.isNew || split)
                 Padding(

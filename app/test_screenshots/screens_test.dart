@@ -444,8 +444,8 @@ void main() {
     await _settle(tester);
     await tester.tap(next);
     await _settle(tester);
-    await tester.tap(find.widgetWithText(FilterChip, 'Mon'));
-    await tester.tap(find.widgetWithText(FilterChip, 'Wed'));
+    await tester.tap(find.byKey(const ValueKey('weekday-1')));
+    await tester.tap(find.byKey(const ValueKey('weekday-3')));
     for (final label in ['Start', 'End']) {
       await tester.tap(find.widgetWithText(InputDecorator, label));
       await _settle(tester);

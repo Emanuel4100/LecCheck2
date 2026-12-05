@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/app/app.dart';
 import 'package:leccheck/app/providers.dart';
+import 'package:leccheck/app/widgets/weekday_row.dart';
 import 'package:leccheck/app/router.dart';
 import 'package:leccheck/core/db/app_database.dart';
 import 'package:leccheck/core/db/mappers.dart';
@@ -161,7 +162,7 @@ void main() {
     await _tap(tester, find.text('Every other week, from week 2'));
     // Sunday is chosen; Tuesday too.
     expect(find.text('Pick one or more days'), findsOneWidget);
-    await _tap(tester, find.text('Tue'));
+    await _tap(tester, find.byKey(const ValueKey('weekday-2')));
     await tester.enterText(
       find.widgetWithText(TextField, 'Room / location'),
       'Room 7',
@@ -215,7 +216,7 @@ void main() {
     expect(find.text('Edit meeting'), findsOneWidget);
     await _tap(tester, find.text('Lecture').last);
     await _tap(tester, find.text('Practice').last);
-    await _tap(tester, find.text('Wed'));
+    await _tap(tester, find.byKey(const ValueKey('weekday-3')));
     // One day only: Wednesday replaces Tuesday.
     expect(find.text('Pick one or more days'), findsNothing);
     await _tap(tester, find.widgetWithText(FilledButton, 'Done'));
@@ -251,8 +252,9 @@ void main() {
     expect(find.text('New meeting'), findsOneWidget);
     expect(
       tester
-          .widget<FilterChip>(find.widgetWithText(FilterChip, 'Thu'))
-          .selected,
+          .widget<WeekdayRow>(find.byType(WeekdayRow))
+          .selected
+          .contains(DateTime.thursday),
       isTrue,
     );
     await _tap(tester, find.widgetWithText(FilledButton, 'Add'));

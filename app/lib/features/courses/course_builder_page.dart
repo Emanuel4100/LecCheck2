@@ -7,6 +7,7 @@ import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../app/theme/colors.dart';
 import '../../app/widgets/mini_week.dart';
+import '../../app/widgets/weekday_row.dart';
 import '../../core/db/schedule_repository.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../domain/schedule_types.dart';
@@ -433,21 +434,13 @@ class _SlotCard extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final d in days)
-                    FilterChip(
-                      label: Text(fmt.isoWeekdayShort(d)),
-                      selected: slot.days.contains(d),
-                      showCheckmark: false,
-                      onSelected: (on) {
-                        on ? slot.days.add(d) : slot.days.remove(d);
-                        onChanged();
-                      },
-                    ),
-                ],
+              child: WeekdayRow(
+                days: days,
+                selected: slot.days,
+                onToggle: (d, on) {
+                  on ? slot.days.add(d) : slot.days.remove(d);
+                  onChanged();
+                },
               ),
             ),
             const SizedBox(height: 12),
