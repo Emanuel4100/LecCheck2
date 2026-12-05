@@ -217,6 +217,37 @@ String lecturerNames(Iterable<CourseContact> contacts) => contacts
     .map((c) => c.name)
     .join(', ');
 
+/// The link a class's Open link opens (Today's Next card, the session menu,
+/// the before-class reminder): the meeting's links, then the course's, then
+/// the course website. Emails and phone numbers are skipped: they are for
+/// writing to someone, not for joining the class.
+String? classLink(MeetingRule? meeting, CourseInfo? course) {
+  final urls = [
+    ...?meeting?.links.map((l) => l.url),
+    ...?course?.links.map((l) => l.url),
+    if (course != null) course.website,
+  ];
+  for (final url in urls) {
+    final text = url.trim();
+    if (text.isNotEmpty && !isContactLink(text)) return text;
+  }
+  return null;
+}
+
+/// Whether [url] is for writing to someone: `mailto:`, `tel:`, or a bare
+/// email address.
+bool isContactLink(String url) {
+  final text = url.trim().toLowerCase();
+  return text.startsWith('mailto:') ||
+      text.startsWith('tel:') ||
+      isEmailAddress(text);
+}
+
+/// Whether [text] is a bare email address (`lecturer@uni.ac.il`).
+bool isEmailAddress(String text) => _emailAddress.hasMatch(text.trim());
+
+final _emailAddress = RegExp(r'^[^\s/:@]+@[^\s/:@]+\.[^\s/:@]+$');
+
 class NamedLink {
   const NamedLink({required this.title, required this.url});
 

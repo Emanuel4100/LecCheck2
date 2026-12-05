@@ -15,18 +15,11 @@ import 'status_buttons.dart';
 
 enum _Extra { clear, counts, details, link, course }
 
-/// The first link a session offers: meeting links, then course links, then
-/// the course website.
-String? sessionLink(WidgetRef ref, Occurrence session) {
-  final course = ref.read(courseProvider(session.courseId));
-  final meeting = ref.read(meetingProvider(session.meetingId));
-  final links = [
-    ...?meeting?.links.map((l) => l.url),
-    ...?course?.links.map((l) => l.url),
-    if (course != null) course.website,
-  ];
-  return links.where((url) => url.isNotEmpty).firstOrNull;
-}
+/// The link a session's Open link opens ([classLink]).
+String? sessionLink(WidgetRef ref, Occurrence session) => classLink(
+  ref.read(meetingProvider(session.meetingId)),
+  ref.read(courseProvider(session.courseId)),
+);
 
 /// Right-click menu for a session (pointer devices): mark, details, link,
 /// course.

@@ -122,11 +122,7 @@ List<PlannedReminder> planReminders({
         Duration(minutes: settings.beforeMinutes),
       );
       if (at.isAfter(now)) {
-        final meeting = meetings[session.meetingId];
-        final link =
-            meeting?.links.firstOrNull?.url ??
-            course.links.firstOrNull?.url ??
-            (course.website.isEmpty ? null : course.website);
+        final link = classLink(meetings[session.meetingId], course);
         plan.add(
           PlannedReminder(
             id: reminderId(session.id, ReminderKind.before),

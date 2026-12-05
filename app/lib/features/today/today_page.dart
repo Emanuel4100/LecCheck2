@@ -295,8 +295,7 @@ class _HeroSession extends ConsumerWidget {
     final countdown = inProgress
         ? l.endsIn(formatCountdown(session.end.difference(now), l))
         : l.startsIn(formatCountdown(session.start.difference(now), l));
-    final link =
-        meeting?.links.firstOrNull?.url ?? course?.links.firstOrNull?.url;
+    final link = classLink(meeting, course);
     final recording = (session.recordingUrl?.trim().isEmpty ?? true)
         ? null
         : session.recordingUrl!.trim();

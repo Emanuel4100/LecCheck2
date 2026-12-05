@@ -104,8 +104,9 @@ Future<void> restoreSessions(
 const _openableSchemes = {'http', 'https', 'mailto', 'tel'};
 
 /// The link [url] as it would be opened, or null if LecCheck doesn't open
-/// it. Text without a scheme is a web address (`example.com`; note that
-/// `example.com:8080/x` parses with the scheme `example.com`).
+/// it. A bare email address opens the mail app; other text without a scheme
+/// is a web address (`example.com`; note that `example.com:8080/x` parses
+/// with the scheme `example.com`).
 Uri? openableLink(String url) {
   final text = url.trim();
   final parsed = Uri.tryParse(text);
@@ -113,6 +114,7 @@ Uri? openableLink(String url) {
       _openableSchemes.contains(parsed.scheme.toLowerCase())) {
     return parsed;
   }
+  if (isEmailAddress(text)) return Uri(scheme: 'mailto', path: text);
   if (text.isEmpty || text.contains('://')) return null;
   final web = Uri.tryParse('https://$text');
   return web == null || web.host.isEmpty ? null : web;
