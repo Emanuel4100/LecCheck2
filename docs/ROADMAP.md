@@ -134,6 +134,14 @@
   puts itself in front of libepoxy's eglChooseConfig and asks again for the bound API
   when such a request finds nothing: Impeller on the GPU as before. Only if GDK still has
   no OpenGL context does it start Flutter's software renderer (Skia, Impeller off).
+- **Home, course chips, a version scheme** (2.1.0-beta): versions are `2.feature.fix` with
+  a `-beta` label from here on. The Today tab is Home with a house icon; Needs marking has
+  a chip per course, and Mark all attended asks first and marks only what's shown; tapping
+  "How was class?" opens that class; the semester form's week start is a menu and its days
+  a row of round buttons (shared with the meeting sheet and the course builder); deleting a
+  semester names it; Find in Panopto says why it can't look on this device. Fixes: Open
+  link skipped emails, pasting the import's instructions back warns, the new semester's
+  name is always a field.
 - **Panopto on every device** (2.0.0-beta.21): the setup and sign-in in an end-to-end
   encrypted vault in the user's Durable Object; other devices pair with a 6-digit code and
   share one Panopto sign-in; looks every 3 hours for the whole account; disconnect here or
@@ -168,32 +176,14 @@ These are built and compile, but have only been exercised in tests so far:
   ([DEVELOPMENT.md](DEVELOPMENT.md) "Testing on Windows"); the first in-app update is
   beta.22 → beta.23.
 
-## Next: 2.1.0-beta
+## Still open
 
-Versions from here on are `2.feature.fix` with a `-beta` label (decided 2026-12-05): the middle
-number goes up for new features and redesigns, the last for bug-fix releases (`2.1.1-beta`).
-The owner's `0.x.y.z.w` can't work: iPhone allows three numbers, Windows four, and Flutter needs
-semver (an invalid name falls back to 1.0.0, so the Windows update check reads build 0).
-
-From the owner's note (planned 2026-12-05), no database change:
-
-- **Open link** on Today's Next card skips email and phone links: one shared "class link" rule
-  for the Next card, the session menu and the before-class reminder; a bare email opens mail.
-- **Panopto not usable on this device** says why (not set up, connected on another device,
-  sign-in expired) instead of doing nothing or saying "sign-in expired".
-- **The chatbot import**: pasting LecCheck's own instructions into the reply box warns instead of
-  importing the example course; the check step always has an editable semester name, kept
-  across Back.
-- **Delete semester** names the semester and its courses.
-- **Needs marking**: course chips to show one course; "Mark all attended" asks first and marks
-  only what's shown.
-- **A new name for the Today tab** (owner picks; suggested: Home).
-- **Semester form**: "Week starts on" as a dropdown; the shown days as one row of round
-  toggles, the same row in the meeting sheet and the course builder.
-- **Tapping "How was class?"** opens that class.
-
-Still open from earlier releases:
-
+- **2.1.0-beta** (planned and built 2026-12-05): the owner reviews the Hebrew
+  (`navToday` "בית", `pastReviewDoneBody`, `allCourses`, `markAllConfirm*`,
+  `deleteSemesterTitle`/`Body`, `panoptoNotSetUp*`, `panoptoNotHereTitle`,
+  `panoptoExpiredTitle`, `semesterNameRequired`, `timetablePastedInstructions`) and tries
+  the course chips, Mark all's question, the round days and a "How was class?" tap on the
+  phone.
 - **The first run** (released in beta.25, decided with the owner on 2026-12-01; the owner
   tried it on a Linux test copy): the owner reviews the Hebrew, shipped as drafted
   (`setupChoice*`, `timetableWiz*`, `stepOf`, `timetableAddsToSemester`,
@@ -233,7 +223,7 @@ Still open from earlier releases:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Then: 2.2.0-beta (planned 2026-12-05, no database change)
+## Next: 2.2.0-beta (planned 2026-12-05, no database change)
 
 - **Missed becomes "Watch later"** everywhere (status buttons, swipe, the past-classes review,
   the widget, filters), stored as `missed` as before so older versions keep working. The
@@ -331,6 +321,10 @@ goes once nobody is left on the tarball.
 - Done in 2.0.0-beta.25: the first run (the owner's note of 2026-12-01: import suggestions
   for a new user, a hands-on chatbot guide, starting a semester midway, the Panopto secret
   step, introducing Panopto and the chatbot, the semester name bug, a better tour).
+- Done in 2.1.0-beta: the owner's note of 2026-12-05, part 1 (the email as Open link,
+  "Panopto isn't set up", the pasted instructions, the semester name, the delete name, Mark
+  all's question, Needs marking by course, a new name for Today, the semester form, the
+  notification tap, the version scheme).
 
 ## Panopto recordings: after the experimental release
 

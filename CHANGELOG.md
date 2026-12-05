@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.1.0-beta — 2026-12-05
+
+- **New version numbers.** From this release, the version says what changed: the middle
+  number goes up with new features and redesigns, the last one with fixes (2.1.0, then
+  2.1.1 for a fix). It stays a beta until it's ready.
+- **Today is now Home**, with a house icon: it shows more than today's classes.
+- **Needs marking, one course at a time.** When classes wait in two or more courses,
+  buttons above the list show one course's classes. **Mark all attended** asks first now,
+  and marks only the classes shown.
+- **Tapping "How was class?"** opens that class, to mark it or add a note.
+- **The semester form**: "Week starts on" is a menu, and the days shown in the week are one
+  row of round buttons, like the days of a meeting and of the course builder.
+- **Deleting a semester** says which one, and how many courses go with it.
+- **Find in Panopto** is in every class's recording field. Where this device can't look,
+  it says why: Panopto isn't set up yet, it's set up on another device, or its sign-in
+  expired, with the button that fixes it.
+- **Fixes**: Home's **Open link** could open a course's email address instead of its class
+  link; emails and phone numbers are skipped now, and an email address saved as a link
+  opens your mail app. Pasting LecCheck's instructions into the chatbot import's reply box
+  offered to add the example course; it now says to paste them into the chatbot. The new
+  semester's name can always be changed before adding it, also when the chatbot wrote one,
+  and stays when you go Back.
+
 ## 2.0.0-beta.26 — 2026-12-02
 
 - **Fix: on Linux, LecCheck opened no window** after Flathub's graphics update of November

@@ -212,7 +212,7 @@ exec dbus-run-session -- bash -c '
 | `release.yml` | tag `v*` | signed Android APKs, unsigned iOS IPA, the Windows setup, AltStore source → GitHub Release, after the server for that commit is live; the Linux Flatpak's GPG-signed repository (artifact `flatpak-site-<tag>`), which `pages.yml` puts on GitHub Pages; then `altstore-source.json` and `update.json` (the apps' update check) on the `altstore` branch |
 | `pages.yml` | push to main touching `website/`, every release, manual, monthly | the website with the newest release's Flatpak repository → GitHub Pages (see "Website") |
 
-To release: bump `version:` in `app/pubspec.yaml`, then `git tag vX.Y.Z && git push --tags`.
+To release: bump `version:` in `app/pubspec.yaml`, then `git tag -a vX.Y.Z-beta && git push --tags`.
 Required secrets and variables are listed in [SETUP.md](SETUP.md).
 
 ### Release routine
@@ -221,16 +221,22 @@ Required secrets and variables are listed in [SETUP.md](SETUP.md).
    changes listed under `## Unreleased` in `CHANGELOG.md` as they happen. That section
    becomes the GitHub release notes and the update window's What's new: it can render
    `- ` items, `**bold**` and `### ` headings (not nested lists).
-2. A last commit, "Prepare the vX pre-release": `version: 2.0.0+N` in
+2. A last commit, "Prepare the vX pre-release": `version: X.Y.Z+N` in
    `app/pubspec.yaml` (the build number **must** go up: Android, AltStore and the update
-   check compare it), the CHANGELOG heading `## 2.0.0-beta.N — YYYY-MM-DD`, a "Done"
+   check compare it), the CHANGELOG heading `## X.Y.Z-beta — YYYY-MM-DD`, a "Done"
    entry in `docs/ROADMAP.md`, and `python3 scripts/metainfo_releases.py` (the Linux
    metainfo's release notes; the release workflow runs it again anyway).
+   **Version numbers** (since 2.1.0-beta; before it, `2.0.0-beta.N`): `2.feature.fix`.
+   The middle number goes up for new features and redesigns (`2.2.0`), the last for a
+   release of fixes only (`2.1.1`). Keep three numbers: iPhone allows no more, and Flutter
+   needs a semver name (anything else falls back to 1.0.0, and the Windows update check
+   then reads build 0). The `-beta` label keeps updates on the beta channel (the update
+   check and `update.json` look for a "-"); a stable release drops it.
 3. Before tagging: `flutter analyze`, `TZ=Asia/Jerusalem flutter test`,
    `flutter test test_screenshots` (only intended goldens change; don't commit
    `en_light_semester_form.png`, it depends on today's date), and the E2E sync tests when
    sync changed. Deploy the server first only if `server/` changed (pushing main does it).
-4. Push main, then an annotated tag: `git tag -a v2.0.0-beta.N -m "LecCheck 2.0.0-beta.N"`.
+4. Push main, then an annotated tag: `git tag -a vX.Y.Z-beta -m "LecCheck X.Y.Z-beta"`.
    To try every build first (the Flatpak too) without publishing anything, run the
    Release workflow by hand on main: `gh workflow run release.yml --ref main`.
    `python3 scripts/watch_run.py` follows the latest Release run with a progress bar.

@@ -55,6 +55,20 @@
   </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.1.0-beta" date="2026-12-05" type="development">
+      <description>
+        <ul>
+          <li><em>New version numbers.</em> From this release, the version says what changed: the middle number goes up with new features and redesigns, the last one with fixes (2.1.0, then 2.1.1 for a fix). It stays a beta until it's ready.</li>
+          <li><em>Today is now Home</em>, with a house icon: it shows more than today's classes.</li>
+          <li><em>Needs marking, one course at a time.</em> When classes wait in two or more courses, buttons above the list show one course's classes. <em>Mark all attended</em> asks first now, and marks only the classes shown.</li>
+          <li><em>Tapping "How was class?"</em> opens that class, to mark it or add a note.</li>
+          <li><em>The semester form</em>: "Week starts on" is a menu, and the days shown in the week are one row of round buttons, like the days of a meeting and of the course builder.</li>
+          <li><em>Deleting a semester</em> says which one, and how many courses go with it.</li>
+          <li><em>Find in Panopto</em> is in every class's recording field. Where this device can't look, it says why: Panopto isn't set up yet, it's set up on another device, or its sign-in expired, with the button that fixes it.</li>
+          <li><em>Fixes</em>: Home's <em>Open link</em> could open a course's email address instead of its class link; emails and phone numbers are skipped now, and an email address saved as a link opens your mail app. Pasting LecCheck's instructions into the chatbot import's reply box offered to add the example course; it now says to paste them into the chatbot. The new semester's name can always be changed before adding it, also when the chatbot wrote one, and stays when you go Back.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.0-beta.26" date="2026-12-02" type="development">
       <description>
         <ul>
@@ -121,18 +135,6 @@
         <ul>
           <li><em>Panopto recordings, found by themselves (experimental).</em> Settings → Panopto recordings connects LecCheck to your university's Panopto with an API client you create there once. It finds each course's folder by the course number and fills in each finished class's recording link, so missed classes show under Catch up on recordings by themselves. When several groups are recorded at the same time, the course page asks once which group is yours, with a suggestion. Found links are marked "Found in Panopto", and your own links always win. One connected device is enough: the links reach your other devices through sync. Android also looks once a day in the background. A meeting learns its group by itself when the links you pasted into it all point to one group. Removing a link asks whether Panopto may fill it (or, for a link Panopto found, whether it was wrong). In Developer mode, <em>Matching details</em> shows why each session got a link or not, and why each recording wasn't used. The tour offers to set it up.</li>
           <li><em>Removing a recording link</em> now keeps it removed (stored as an empty link) unless you let Panopto fill it, so a link found in Panopto doesn't take its place.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.0.0-beta.19" date="2026-11-16" type="development">
-      <description>
-        <ul>
-          <li><em>A change for one week only keeps following the meeting.</em> Changing only the room for a week used to fix that week's time too, so moving the class later for every week left that week behind. Now only what you changed is kept.</li>
-          <li><em>Today is up to date as soon as you open it</em>, instead of showing the time (or yesterday) from before the phone went to sleep for up to a minute.</li>
-          <li><em>"How was class?" for a late class</em> is no longer skipped when it's due just after midnight.</li>
-          <li><em>Changing the semester's dates warns about every marked session it hides</em>, including every-other-week classes whose weeks move when the start date does.</li>
-          <li><em>Sync is sturdier</em>: after the server's data was reset, this device's data is offered again even if the app closed halfway; long Hebrew notes no longer make a sync too big for the server; a sign-in that was revoked is noticed right away; and a first sync applies its rows faster.</li>
-          <li><em>Reminders and backups</em>: reminders are re-planned one at a time, so an older plan can't replace a newer one, and the daily automatic backup is written in the background without slowing the app.</li>
         </ul>
       </description>
     </release>

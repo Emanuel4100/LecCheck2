@@ -1,7 +1,7 @@
 # Builds LecCheck for Windows and its setup (Inno Setup), on Windows only (CI's
 # windows-latest): Flutter can't build Windows apps on Linux.
 #
-#   pwsh scripts/windows_build.ps1 [-BuildName 2.0.0-beta.22] [-BuildNumber 30]
+#   pwsh scripts/windows_build.ps1 [-BuildName 2.1.0-beta] [-BuildNumber 35]
 #                                   [-DartDefine API_BASE_URL=https://...]
 #
 # Without -BuildName or -BuildNumber, pubspec.yaml's version is used. The setup
