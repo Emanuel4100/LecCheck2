@@ -272,7 +272,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get semesterName => 'שם הסמסטר';
 
   @override
-  String get semesterNameRequired => 'צריך שם לסמסטר';
+  String get semesterNameRequired => 'הזן שם לסמסטר';
 
   @override
   String get semesterDefaultName => 'סמסטר א׳';
@@ -2867,7 +2867,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoNotSetUpBody =>
-      'LecCheck יכולה למצוא את ההקלטה של כל שיעור ב־Panopto של האוניברסיטה ולמלא את הקישור אליה. ההגדרה לוקחת כ־3 דקות, פעם אחת, במכשיר אחד.';
+      'LecCheck יכול למצוא את ההקלטה של כל שיעור ב־Panopto של האוניברסיטה ולמלא את הקישור אליה. להגדיר את זה לוקח כ־3 דקות, פעם אחת, במכשיר אחד.';
 
   @override
   String panoptoNotHereTitle(String device) {
@@ -2875,7 +2875,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get panoptoExpiredTitle => 'ההתחברות ל־Panopto פגה';
+  String get panoptoExpiredTitle => 'תוקף ההתחברות ל-Panopto פג';
 
   @override
   String get panoptoFoundHere => 'ההקלטה של השיעור נמצאה ב־Panopto';
