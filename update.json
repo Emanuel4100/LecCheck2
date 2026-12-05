@@ -1,23 +1,23 @@
 {
   "beta": {
-    "version": "2.0.0-beta.26",
-    "build": 34,
-    "date": "2026-12-02",
-    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.0.0-beta.26",
-    "notes": "- **Fix: on Linux, LecCheck opened no window** after Flathub's graphics update of November\n  30 (Mesa 26.2.8 for the freedesktop 26.08 runtime). LecCheck now asks the new driver for\n  its graphics settings in a way it answers, and keeps drawing with the graphics card. On\n  a computer with no working OpenGL at all, it draws without the graphics card instead of\n  showing nothing. A LecCheck without a window can't show its Update button: run\n  \"flatpak update com.leccheck.app\" in a terminal (or update it in your software center)\n  to get this version.",
-    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.26/LecCheck-2.0.0-beta.26-android-arm64.apk",
-    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.26/LecCheck-2.0.0-beta.26-android.apk",
-    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.0.0-beta.26/LecCheck-2.0.0-beta.26-windows-setup.exe",
+    "version": "2.1.0-beta",
+    "build": 35,
+    "date": "2026-12-05",
+    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.1.0-beta",
+    "notes": "- **New version numbers.** From this release, the version says what changed: the middle\n  number goes up with new features and redesigns, the last one with fixes (2.1.0, then\n  2.1.1 for a fix). It stays a beta until it's ready.\n- **Today is now Home**, with a house icon: it shows more than today's classes.\n- **Needs marking, one course at a time.** When classes wait in two or more courses,\n  buttons above the list show one course's classes. **Mark all attended** asks first now,\n  and marks only the classes shown.\n- **Tapping \"How was class?\"** opens that class, to mark it or add a note.\n- **The semester form**: \"Week starts on\" is a menu, and the days shown in the week are one\n  row of round buttons, like the days of a meeting and of the course builder.\n- **Deleting a semester** says which one, and how many courses go with it.\n- **Find in Panopto** is in every class's recording field. Where this device can't look,\n  it says why: Panopto isn't set up yet, it's set up on another device, or its sign-in\n  expired, with the button that fixes it.\n- **Fixes**: Home's **Open link** could open a course's email address instead of its class\n  link; emails and phone numbers are skipped now, and an email address saved as a link\n  opens your mail app. Pasting LecCheck's instructions into the chatbot import's reply box\n  offered to add the example course; it now says to paste them into the chatbot. The new\n  semester's name can always be changed before adding it, also when the chatbot wrote one,\n  and stays when you go Back. Its list of courses showed the number of meetings beside the\n  name when the name ended in a letter or digit of the other language (\"\u05d7\u05d3\u05d5\"\u05d0 I\").",
+    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.0-beta/LecCheck-2.1.0-beta-android-arm64.apk",
+    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.0-beta/LecCheck-2.1.0-beta-android.apk",
+    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.0-beta/LecCheck-2.1.0-beta-windows-setup.exe",
     "flatpakref": "https://emanuel4100.github.io/LecCheck2/leccheck.flatpakref",
     "sha256": {
-      "androidArm64": "32b39db149bfdea8bc3617225a2c8aa55fb0dc4d612fa6aa6506f10efdb182a8",
-      "androidUniversal": "86f82db7b7f28d81b2d003511b5fed973a2eb7ec189d6138041cf69d7122ea5f",
-      "windows": "0193dd83b639d8707279a9624a3e99ec9a029662ecc43fc0efb9377fffb609f7"
+      "androidArm64": "5b648fe1b2a8538f8cbf883ee1d0d626d40eaa4220b70f40ff6c7ee939393851",
+      "androidUniversal": "c72f3910a6125550cae9ddfbe6235bda77dc1b328a3b49483fa33c0e7cb50bef",
+      "windows": "e3fc1673463a237de82403eceac7e1af2490bfed8b075aa73937655c68d4c712"
     },
     "size": {
-      "androidArm64": 29093979,
-      "androidUniversal": 81287714,
-      "windows": 14020497
+      "androidArm64": 29093835,
+      "androidUniversal": 81303962,
+      "windows": 14023517
     }
   }
 }
