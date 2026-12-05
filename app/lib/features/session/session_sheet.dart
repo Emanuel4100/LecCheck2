@@ -164,10 +164,15 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
     if (allow != true) return;
     await saving;
     await _repo.allowFoundRecording(session);
-    if (!found && panopto.status == PanoptoStatus.connected) {
+    if (found) return;
+    if (panopto.status == PanoptoStatus.connected) {
       unawaited(
         ref.read(panoptoProvider.notifier).lookNow(courseId: session.courseId),
       );
+    } else if (panopto.status != PanoptoStatus.elsewhere && mounted) {
+      // Set up on another device, that one's looks fill it in. Otherwise
+      // nothing will: say why.
+      await explainPanoptoUnavailable(context, ref);
     }
   }
 
@@ -230,15 +235,23 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
         ? ref.watch(noClassLabelProvider(session.date))
         : null;
 
-    // Find in Panopto: only where this device can look.
+    // Find in Panopto: in every build that can use Panopto. Where this
+    // device can't look yet, it says why and what to do.
     final panopto = ref.watch(panoptoProvider);
-    final findButton = panopto.status == PanoptoStatus.connected
+    final canUsePanopto =
+        panopto.status == PanoptoStatus.connected ||
+        ref.watch(panoptoRedirectProvider) != null;
+    final findButton = canUsePanopto
         ? IconButton(
             key: const ValueKey('find-in-panopto'),
             tooltip: l.panoptoFindHere,
             onPressed: panopto.busy
                 ? null
                 : () async {
+                    if (panopto.status != PanoptoStatus.connected) {
+                      await explainPanoptoUnavailable(context, ref);
+                      return;
+                    }
                     setState(() => _findNote = null);
                     final note = await findInPanopto(context, ref, session);
                     if (mounted) setState(() => _findNote = note);

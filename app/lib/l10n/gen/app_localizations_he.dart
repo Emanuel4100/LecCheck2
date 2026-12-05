@@ -2822,6 +2822,21 @@ class AppLocalizationsHe extends AppLocalizations {
   String get panoptoFindHere => 'חפש ב־Panopto';
 
   @override
+  String get panoptoNotSetUpTitle => 'Panopto עוד לא מוגדר';
+
+  @override
+  String get panoptoNotSetUpBody =>
+      'LecCheck יכולה למצוא את ההקלטה של כל שיעור ב־Panopto של האוניברסיטה ולמלא את הקישור אליה. ההגדרה לוקחת כ־3 דקות, פעם אחת, במכשיר אחד.';
+
+  @override
+  String panoptoNotHereTitle(String device) {
+    return 'Panopto מוגדר ב־$device';
+  }
+
+  @override
+  String get panoptoExpiredTitle => 'ההתחברות ל־Panopto פגה';
+
+  @override
   String get panoptoFoundHere => 'ההקלטה של השיעור נמצאה ב־Panopto';
 
   @override

@@ -1271,6 +1271,17 @@
   "panoptoAskFindTitle": "Let Panopto find it?",
   "panoptoAskFindBody": "You removed the link. LecCheck can fill in this class's recording from Panopto, or leave it empty.",
   "panoptoFindHere": "Find in Panopto",
+  "panoptoNotSetUpTitle": "Panopto isn't set up yet",
+  "panoptoNotSetUpBody": "LecCheck can find each class's recording in your university's Panopto and fill in its link. Setting it up takes about 3 minutes, once, on one device.",
+  "panoptoNotHereTitle": "Panopto is set up on {device}",
+  "@panoptoNotHereTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "panoptoExpiredTitle": "Panopto's sign-in expired",
   "panoptoFoundHere": "Found this class's recording in Panopto",
   "panoptoLinkMatches": "Your link is this class's recording in Panopto",
   "panoptoReplaceTitle": "Replace your link?",

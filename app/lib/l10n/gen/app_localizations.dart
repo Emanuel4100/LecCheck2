@@ -4694,6 +4694,30 @@ abstract class AppLocalizations {
   /// **'Find in Panopto'**
   String get panoptoFindHere;
 
+  /// No description provided for @panoptoNotSetUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Panopto isn\'t set up yet'**
+  String get panoptoNotSetUpTitle;
+
+  /// No description provided for @panoptoNotSetUpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LecCheck can find each class\'s recording in your university\'s Panopto and fill in its link. Setting it up takes about 3 minutes, once, on one device.'**
+  String get panoptoNotSetUpBody;
+
+  /// No description provided for @panoptoNotHereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Panopto is set up on {device}'**
+  String panoptoNotHereTitle(String device);
+
+  /// No description provided for @panoptoExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Panopto\'s sign-in expired'**
+  String get panoptoExpiredTitle;
+
   /// No description provided for @panoptoFoundHere.
   ///
   /// In en, this message translates to:

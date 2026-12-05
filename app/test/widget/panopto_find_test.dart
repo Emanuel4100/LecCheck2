@@ -110,6 +110,7 @@ class _ScriptedLinker extends RecordingLinker {
 Future<(ProviderContainer, ScheduleRepository, _ScriptedLinker)> _start(
   WidgetTester tester, {
   bool connected = true,
+  String? server,
 }) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 2.6;
@@ -164,6 +165,7 @@ Future<(ProviderContainer, ScheduleRepository, _ScriptedLinker)> _start(
       minuteClockProvider.overrideWith((ref) => Stream.value(_now)),
       panoptoConnectionProvider.overrideWithValue(connection),
       recordingLinkerProvider.overrideWithValue(linker),
+      if (server != null) panoptoRedirectProvider.overrideWithValue(server),
     ],
   );
   addTearDown(container.dispose);
@@ -208,10 +210,33 @@ Future<void> _tapFind(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('not connected: no button', (tester) async {
+  testWidgets('a build without a server: no button', (tester) async {
     final (container, _, _) = await _start(tester, connected: false);
     await _openSheet(tester, container);
     expect(find.byKey(const ValueKey('find-in-panopto')), findsNothing);
+  });
+
+  testWidgets('not set up: the button says so and offers the setup', (
+    tester,
+  ) async {
+    final (container, _, linker) = await _start(
+      tester,
+      connected: false,
+      server: 'https://sync.example/v1/panopto/done',
+    );
+    var asked = false;
+    linker.answer = (_) async {
+      asked = true;
+      return const SessionCheck(outcome: SessionOutcome.noRecording);
+    };
+    await _openSheet(tester, container);
+    await _tapFind(tester);
+    expect(find.text("Panopto isn't set up yet"), findsOneWidget);
+    expect(find.text('Set up'), findsOneWidget);
+    expect(asked, isFalse);
+    await tester.tap(find.text('Not now'));
+    await _settle(tester);
+    expect(find.text("Panopto isn't set up yet"), findsNothing);
   });
 
   testWidgets('found: fills the empty link', (tester) async {

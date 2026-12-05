@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/adaptive.dart';
@@ -7,12 +8,65 @@ import '../../app/providers.dart';
 import '../../app/recordings_controller.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../core/recordings/panopto_api.dart';
+import '../../core/recordings/panopto_connection.dart';
 import '../../core/recordings/recording_linker.dart';
 import '../../domain/occurrence.dart';
 import '../../domain/recording_match.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../courses/panopto_group_choice.dart';
+import '../settings/panopto_pairing.dart';
 import '../settings/panopto_section.dart';
+
+/// Find in Panopto where this device can't look: says why, and offers what
+/// fixes it (set it up, use the account's setup here, or connect again).
+Future<void> explainPanoptoUnavailable(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  final l = AppLocalizations.of(context);
+  final view = ref.read(panoptoProvider);
+  final device = view.device ?? '';
+  final (title, body, action) = switch (view.status) {
+    PanoptoStatus.elsewhere => (
+      l.panoptoNotHereTitle(device),
+      l.panoptoUseHereSubtitle(device),
+      l.panoptoUseHere,
+    ),
+    PanoptoStatus.reconnect => (
+      l.panoptoExpiredTitle,
+      l.panoptoErrorReconnect,
+      l.panoptoReconnect,
+    ),
+    _ => (l.panoptoNotSetUpTitle, l.panoptoNotSetUpBody, l.panoptoSetUp),
+  };
+  final go = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      icon: const Icon(LecIcons.recording),
+      title: Text(title),
+      content: Text(body),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: Text(l.notNow),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(action),
+        ),
+      ],
+    ),
+  );
+  if (go != true || !context.mounted) return;
+  switch (view.status) {
+    case PanoptoStatus.elsewhere:
+      await usePanoptoHere(context, ref);
+    case PanoptoStatus.reconnect:
+      await reconnectPanopto(context, ref);
+    case PanoptoStatus.off || PanoptoStatus.connected:
+      await context.push('/panopto-setup');
+  }
+}
 
 /// "Find in Panopto" in a session's sheet: finds this session's recording
 /// now and fills its link. Several groups at its time: asks which one is

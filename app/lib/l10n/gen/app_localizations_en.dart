@@ -2829,6 +2829,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get panoptoFindHere => 'Find in Panopto';
 
   @override
+  String get panoptoNotSetUpTitle => 'Panopto isn\'t set up yet';
+
+  @override
+  String get panoptoNotSetUpBody =>
+      'LecCheck can find each class\'s recording in your university\'s Panopto and fill in its link. Setting it up takes about 3 minutes, once, on one device.';
+
+  @override
+  String panoptoNotHereTitle(String device) {
+    return 'Panopto is set up on $device';
+  }
+
+  @override
+  String get panoptoExpiredTitle => 'Panopto\'s sign-in expired';
+
+  @override
   String get panoptoFoundHere => 'Found this class\'s recording in Panopto';
 
   @override

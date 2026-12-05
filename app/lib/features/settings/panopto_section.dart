@@ -17,6 +17,18 @@ import '../developer/developer_page.dart';
 import '../session/session_actions.dart';
 import 'panopto_pairing.dart';
 
+/// Connects again with the saved setup (the setup guide if there is none).
+Future<void> reconnectPanopto(BuildContext context, WidgetRef ref) async {
+  final controller = ref.read(panoptoProvider.notifier);
+  final setup = await controller.savedSetup();
+  if (!context.mounted) return;
+  if (setup == null) {
+    await context.push('/panopto-setup');
+    return;
+  }
+  await connectPanopto(context, ref, setup);
+}
+
 /// What a [PanoptoException] code means for the user.
 String panoptoErrorText(String code, AppLocalizations l) => switch (code) {
   'client' => l.panoptoErrorClient,
@@ -170,7 +182,9 @@ class PanoptoSection extends ConsumerWidget {
               title: Text(l.panoptoErrorReconnect),
               subtitle: view.site == null ? null : Text(view.site!),
               trailing: TextButton(
-                onPressed: view.busy ? null : () => _reconnect(context, ref),
+                onPressed: view.busy
+                    ? null
+                    : () => reconnectPanopto(context, ref),
                 child: Text(l.panoptoReconnect),
               ),
             ),
@@ -292,17 +306,6 @@ class PanoptoSection extends ConsumerWidget {
     final day = LocalDate.fromDateTime(at);
     return '${fmt.relativeDay(day, LocalDate.today(), l)} '
         '${fmt.time(at.hour * 60 + at.minute)}';
-  }
-
-  static Future<void> _reconnect(BuildContext context, WidgetRef ref) async {
-    final controller = ref.read(panoptoProvider.notifier);
-    final setup = await controller.savedSetup();
-    if (!context.mounted) return;
-    if (setup == null) {
-      await context.push('/panopto-setup');
-      return;
-    }
-    await connectPanopto(context, ref, setup);
   }
 
   static Future<void> _disconnect(
