@@ -421,6 +421,25 @@ class _NeedsMarkingSectionState extends ConsumerState<_NeedsMarkingSection> {
   /// Tiles swiped away but not yet confirmed by the database.
   final _hidden = <String>{};
 
+  /// The course whose classes are shown (null: every course).
+  String? _course;
+
+  /// After a yes, marks [sessions] attended ("Mark all attended" marks only
+  /// what's shown: one course's classes, or every course's).
+  Future<void> _markAll(List<Occurrence> sessions, CourseInfo? course) async {
+    final l = AppLocalizations.of(context);
+    final ok = await confirmDialog(
+      context,
+      title: l.markAllConfirmTitle(sessions.length),
+      body: course == null
+          ? l.markAllConfirmBody
+          : l.markAllConfirmCourseBody(course.name),
+      confirmLabel: l.markAllAttended,
+    );
+    if (!ok || !mounted) return;
+    await markSessions(context, ref, sessions, AttendanceStatus.attended);
+  }
+
   void _swiped(Occurrence session, AttendanceStatus status) {
     setState(() => _hidden.add(session.id));
     markSession(
@@ -443,14 +462,33 @@ class _NeedsMarkingSectionState extends ConsumerState<_NeedsMarkingSection> {
     // The class in progress is marked from the Now card above.
     final now = ref.watch(nowNextProvider);
     final pending = ref.watch(needsMarkingProvider).items;
-    final ids = [
+    final all = [
       for (final id in pending)
         if (!_hidden.contains(id) && id != now) id,
     ];
     // Not "all caught up" right under a class still to mark.
-    if (ids.isEmpty && pending.contains(now)) {
+    if (all.isEmpty && pending.contains(now)) {
       return const SliverToBoxAdapter(child: SizedBox.shrink());
     }
+    // A chip per course with classes waiting, in the courses' order, when
+    // there are two or more; a chosen course that has none left goes back
+    // to all of them.
+    final index = ref.watch(occurrenceIndexProvider);
+    String? courseOf(String id) => index.byId[id]?.courseId;
+    final waiting = {for (final id in all) ?courseOf(id)};
+    final courses = [
+      for (final c in ref.watch(coursesProvider).items)
+        if (waiting.contains(c.id)) c,
+    ];
+    final course = courses.length < 2
+        ? null
+        : courses.where((c) => c.id == _course).firstOrNull;
+    final ids = course == null
+        ? all
+        : [
+            for (final id in all)
+              if (courseOf(id) == course.id) id,
+          ];
     final hintKey = AppIdiom.isDesktop ? rightClickHintKey : swipeHintKey;
     // The tip says it, under the first class, until Got it.
     final tip = ref.watch(tipsProvider.select((t) => t.contains(Tip.today)));
@@ -492,22 +530,43 @@ class _NeedsMarkingSectionState extends ConsumerState<_NeedsMarkingSection> {
             subtitle: l.needsMarkingCount(ids.length),
             trailing: ids.length > 1
                 ? TextButton.icon(
-                    onPressed: () {
-                      final index = ref.read(occurrenceIndexProvider);
-                      final sessions = [for (final id in ids) ?index.byId[id]];
-                      markSessions(
-                        context,
-                        ref,
-                        sessions,
-                        AttendanceStatus.attended,
-                      );
-                    },
+                    onPressed: () => _markAll([
+                      for (final id in ids) ?index.byId[id],
+                    ], course),
                     icon: const Icon(LecIcons.doneAll),
                     label: Text(l.markAllAttended),
                   )
                 : null,
           ),
         ),
+        if (courses.length > 1)
+          SliverToBoxAdapter(
+            child: SingleChildScrollView(
+              key: const ValueKey('needs-marking-courses'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  for (final c in [null, ...courses])
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: ChoiceChip(
+                        label: Text(
+                          c == null
+                              ? l.allCourses
+                              : c.shortName.isNotEmpty
+                              ? c.shortName
+                              : c.name,
+                        ),
+                        showCheckmark: false,
+                        selected: c?.id == course?.id,
+                        onSelected: (_) => setState(() => _course = c?.id),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           sliver: SliverList.separated(

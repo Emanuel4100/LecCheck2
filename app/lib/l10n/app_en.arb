@@ -235,6 +235,24 @@
   "allCaughtUp": "You're all caught up",
   "allCaughtUpSubtitle": "Every past session has a status.",
   "markAllAttended": "Mark all attended",
+  "allCourses": "All courses",
+  "markAllConfirmTitle": "{count, plural, =1{Mark 1 class as attended?} other{Mark {count} classes as attended?}}",
+  "@markAllConfirmTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "markAllConfirmBody": "Every class waiting under Needs marking, in all your courses, will be marked Attended. You can undo right after.",
+  "markAllConfirmCourseBody": "Every {course} class waiting under Needs marking will be marked Attended. You can undo right after.",
+  "@markAllConfirmCourseBody": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
   "pastClassesTitle": "{count, plural, =1{1 class already happened} other{{count} classes already happened}}",
   "@pastClassesTitle": {"placeholders": {"count": {"type": "int"}}},
   "pastClassesBody": "Your semester started before you set up LecCheck. What should happen with them?",

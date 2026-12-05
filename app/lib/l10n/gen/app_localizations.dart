@@ -782,6 +782,30 @@ abstract class AppLocalizations {
   /// **'Mark all attended'**
   String get markAllAttended;
 
+  /// No description provided for @allCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'All courses'**
+  String get allCourses;
+
+  /// No description provided for @markAllConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Mark 1 class as attended?} other{Mark {count} classes as attended?}}'**
+  String markAllConfirmTitle(int count);
+
+  /// No description provided for @markAllConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every class waiting under Needs marking, in all your courses, will be marked Attended. You can undo right after.'**
+  String get markAllConfirmBody;
+
+  /// No description provided for @markAllConfirmCourseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Every {course} class waiting under Needs marking will be marked Attended. You can undo right after.'**
+  String markAllConfirmCourseBody(String course);
+
   /// No description provided for @pastClassesTitle.
   ///
   /// In en, this message translates to:

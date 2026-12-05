@@ -424,6 +424,30 @@ class AppLocalizationsHe extends AppLocalizations {
   String get markAllAttended => 'סימון הכול כנוכחות';
 
   @override
+  String get allCourses => 'כל הקורסים';
+
+  @override
+  String markAllConfirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לסמן $count מפגשים כנוכחות?',
+      two: 'לסמן שני מפגשים כנוכחות?',
+      one: 'לסמן מפגש אחד כנוכחות?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markAllConfirmBody =>
+      'כל המפגשים שממתינים לסימון, בכל הקורסים, יסומנו כנוכחות. אפשר לבטל מיד אחרי.';
+
+  @override
+  String markAllConfirmCourseBody(String course) {
+    return 'כל המפגשים של $course שממתינים לסימון יסומנו כנוכחות. אפשר לבטל מיד אחרי.';
+  }
+
+  @override
   String pastClassesTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

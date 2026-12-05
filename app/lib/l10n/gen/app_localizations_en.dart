@@ -425,6 +425,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get markAllAttended => 'Mark all attended';
 
   @override
+  String get allCourses => 'All courses';
+
+  @override
+  String markAllConfirmTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mark $count classes as attended?',
+      one: 'Mark 1 class as attended?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markAllConfirmBody =>
+      'Every class waiting under Needs marking, in all your courses, will be marked Attended. You can undo right after.';
+
+  @override
+  String markAllConfirmCourseBody(String course) {
+    return 'Every $course class waiting under Needs marking will be marked Attended. You can undo right after.';
+  }
+
+  @override
   String pastClassesTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -1061,6 +1061,70 @@ void main() {
     expect(find.byIcon(LecIcons.add), findsWidgets);
   });
 
+  testWidgets('Needs marking by course; Mark all asks first', (tester) async {
+    final (_, db) = await _start(tester);
+    await tester.runAsync(
+      () => ScheduleRepository(db).saveCourse(
+        const CourseInfo(id: 'c2', semesterId: 'sem', name: 'Physics'),
+        meetings: const [
+          MeetingRule(
+            id: 'm2',
+            courseId: 'c2',
+            type: SessionType.lecture,
+            kind: MeetingKind.weekly,
+            weekday: DateTime.sunday,
+            startMin: 600,
+            endMin: 720,
+          ),
+          MeetingRule(
+            id: 'm3',
+            courseId: 'c2',
+            type: SessionType.practice,
+            kind: MeetingKind.weekly,
+            weekday: DateTime.monday,
+            startMin: 600,
+            endMin: 720,
+          ),
+        ],
+        requirements: const [],
+      ),
+    );
+    await _settle(tester);
+    final chips = find.byKey(const ValueKey('needs-marking-courses'));
+    expect(chips, findsOneWidget);
+    expect(
+      find.descendant(of: chips, matching: find.byType(ChoiceChip)),
+      findsNWidgets(3),
+    );
+    expect(find.text('3 sessions'), findsOneWidget);
+
+    final physics = find.descendant(of: chips, matching: find.text('Physics'));
+    // The row scrolls sideways on a phone.
+    await tester.drag(chips, const Offset(-300, 0));
+    await _settle(tester);
+    await tester.tap(physics);
+    await _settle(tester);
+    expect(find.text('2 sessions'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all attended'));
+    await _settle(tester);
+    expect(find.text('Mark 2 classes as attended?'), findsOneWidget);
+    expect(find.textContaining('Every Physics class'), findsOneWidget);
+    await tester.tap(find.text('Mark all attended').last);
+    await _settle(tester);
+
+    final rows = await tester.runAsync(
+      () => db.select(db.sessionOverrides).get(),
+    );
+    expect(
+      {for (final r in rows!) r.meetingId: r.status},
+      {'m2': 'attended', 'm3': 'attended'},
+    );
+    // Only Calculus is left: no chips for one course.
+    expect(chips, findsNothing);
+    expect(find.text('1 session'), findsOneWidget);
+  });
+
   testWidgets('deleting a semester names it and its courses', (tester) async {
     final (container, db) = await _start(tester);
     container.read(routerProvider).push('/settings');
