@@ -272,6 +272,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get semesterName => 'שם הסמסטר';
 
   @override
+  String get semesterNameRequired => 'צריך שם לסמסטר';
+
+  @override
   String get semesterDefaultName => 'סמסטר א׳';
 
   @override
@@ -2394,6 +2397,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timetableFillIn => 'השלימו את מה שחסר כדי להוסיף את הסמסטר.';
+
+  @override
+  String get timetablePastedInstructions =>
+      'אלה ההוראות של LecCheck, לא התשובה של הצ\'אטבוט. מדביקים אותן בצ\'אטבוט, ואז מדביקים כאן את התשובה שלו.';
 
   @override
   String get timetableAdd => 'הוספת הסמסטר';

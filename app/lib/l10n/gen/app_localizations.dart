@@ -572,6 +572,12 @@ abstract class AppLocalizations {
   /// **'Semester name'**
   String get semesterName;
 
+  /// No description provided for @semesterNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a semester name'**
+  String get semesterNameRequired;
+
   /// No description provided for @semesterDefaultName.
   ///
   /// In en, this message translates to:
@@ -4045,6 +4051,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Fill in what\'s missing to add the semester.'**
   String get timetableFillIn;
+
+  /// No description provided for @timetablePastedInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'These are LecCheck\'s instructions, not the chatbot\'s answer. Paste them into the chatbot, then paste its answer here.'**
+  String get timetablePastedInstructions;
 
   /// No description provided for @timetableAdd.
   ///

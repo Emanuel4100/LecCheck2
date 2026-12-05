@@ -33,11 +33,15 @@ const timetableExample = '''
   ]
 }''';
 
+/// The prompt's first line: a reply that has it is the prompt itself.
+const _promptStart =
+    "You turn a student's weekly schedule into a JSON file for the LecCheck app.";
+
 /// For the user's own chatbot, along with a screenshot or file of their
 /// schedule.
 const timetablePrompt =
     '''
-You turn a student's weekly schedule into a JSON file for the LecCheck app.
+$_promptStart
 
 The schedule is attached or pasted below: a screenshot, a PDF, a calendar export or plain text, from a university system, Google Calendar or anywhere else.
 
@@ -154,6 +158,12 @@ class CourseDraft {
   final List<MeetingDraft> meetings;
 }
 
+/// What was pasted as the chatbot's reply is LecCheck's instructions: they
+/// go into the chatbot, and its answer comes back.
+class PastedInstructions extends FormatException {
+  const PastedInstructions() : super('These are the instructions.');
+}
+
 /// A timetable a chatbot wrote, read leniently: what's missing or doesn't
 /// fit stays open for the user to fill in ([gaps]), then [build] makes the
 /// semester. Nothing is saved.
@@ -195,8 +205,11 @@ class TimetableDraft {
   ];
 
   /// Reads a chatbot's reply. Throws [FormatException] only for what the
-  /// user can't fix here (no JSON, another format, no courses…).
+  /// user can't fix here (no JSON, another format, no courses…), and
+  /// [PastedInstructions] for LecCheck's own instructions.
   factory TimetableDraft.read(String text) {
+    // The instructions hold the example, which reads as a timetable.
+    if (text.contains(_promptStart)) throw const PastedInstructions();
     // Chatbots wrap the JSON in a code block and a sentence or two.
     final from = text.indexOf('{');
     final to = text.lastIndexOf('}');

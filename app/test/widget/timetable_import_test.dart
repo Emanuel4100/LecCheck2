@@ -143,6 +143,53 @@ void main() {
     expect(find.textContaining('Write the whole file again'), findsOneWidget);
   });
 
+  testWidgets('pasting the instructions back says where they go', (
+    tester,
+  ) async {
+    await _open(tester);
+    await _next(tester);
+    await _next(tester);
+    _clipboard = timetablePrompt;
+    await tester.tap(find.text('Paste the answer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Check it'), findsNothing);
+    expect(
+      find.textContaining("These are LecCheck's instructions"),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Write the whole file again'), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Next'))
+          .onPressed,
+      isNull,
+    );
+  });
+
+  testWidgets("the chatbot's semester name can be changed, and stays", (
+    tester,
+  ) async {
+    await _pump(tester, timetableExample);
+    final name = find.widgetWithText(TextField, 'Semester name');
+    expect(
+      tester.widget<TextField>(name).controller!.text,
+      'Semester A 2026/27',
+    );
+    await tester.enterText(name, 'Semester B');
+    await tester.pump();
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    await _next(tester);
+    expect(tester.widget<TextField>(name).controller!.text, 'Semester B');
+    expect(_canAdd(tester), isTrue);
+
+    await tester.enterText(name, '');
+    await tester.pump();
+    expect(find.text('Enter a semester name'), findsOneWidget);
+    expect(_canAdd(tester), isFalse);
+  });
+
   testWidgets('the missing semester name is typed into its own field', (
     tester,
   ) async {

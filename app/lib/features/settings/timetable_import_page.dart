@@ -52,7 +52,16 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
   var _step = _Step.picture;
   TimetableDraft? _draft;
   String? _error;
+
+  /// What was pasted is LecCheck's instructions, not the chatbot's answer.
+  bool _pastedInstructions = false;
   bool _saving = false;
+
+  /// Every field the check step has asked for, as (kind, course, meeting),
+  /// and the courses the chatbot wrote without a number. Kept here, for the
+  /// draft, so a field stays when the user goes Back and Next again.
+  final _asked = <(TimetableGapKind, int?, int?)>{};
+  List<int> _missingCodes = const [];
 
   @override
   void dispose() {
@@ -66,6 +75,9 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     setState(() {
       _draft = null;
       _error = null;
+      _pastedInstructions = false;
+      _asked.clear();
+      _missingCodes = const [];
       if (text.trim().isEmpty) return;
       try {
         final draft = _draft = TimetableDraft.read(text);
@@ -74,6 +86,10 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
             .value
             ?.firstWhereOrNull((s) => s.id == widget.semesterId);
         if (into != null) draft.addTo(into);
+        _missingCodes = draft.coursesWithoutCode.toList();
+      } on PastedInstructions catch (e) {
+        _error = e.message;
+        _pastedInstructions = true;
       } on FormatException catch (e) {
         _error = e.message;
       }
@@ -262,12 +278,16 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
           keyboardType: TextInputType.multiline,
           decoration: InputDecoration(
             labelText: l.timetablePaste,
-            errorText: _error == null ? null : l.timetableInvalid(_error!),
+            errorText: _error == null
+                ? null
+                : _pastedInstructions
+                ? l.timetablePastedInstructions
+                : l.timetableInvalid(_error!),
             errorMaxLines: 4,
           ),
           onChanged: _read,
         ),
-        if (_error != null) tip(l.timetableWizAgain),
+        if (_error != null && !_pastedInstructions) tip(l.timetableWizAgain),
       ],
       _Step.check => [
         heading(l.timetableWizCheckTitle, l.timetableWizCheckBody),
@@ -284,6 +304,8 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
           _Preview(
             key: ObjectKey(draft),
             draft: draft,
+            asked: _asked,
+            missingCodes: _missingCodes,
             saving: _saving,
             onChanged: () => setState(() {}),
             onAdd: () => _add(draft.build()),
@@ -399,12 +421,23 @@ class _Preview extends StatefulWidget {
   const _Preview({
     super.key,
     required this.draft,
+    required this.asked,
+    required this.missingCodes,
     required this.saving,
     required this.onChanged,
     required this.onAdd,
   });
 
   final TimetableDraft draft;
+
+  /// Every field asked for so far, as (kind, course, meeting): the page's,
+  /// added to here. A field stays once shown: one that went away as soon as
+  /// it was filled took the keyboard with it, and the next letters landed in
+  /// the reply.
+  final Set<(TimetableGapKind, int?, int?)> asked;
+
+  /// Courses the chatbot wrote without a number, kept for the same reason.
+  final List<int> missingCodes;
   final bool saving;
   final VoidCallback onChanged;
   final VoidCallback onAdd;
@@ -414,13 +447,7 @@ class _Preview extends StatefulWidget {
 }
 
 class _PreviewState extends State<_Preview> {
-  /// Every field this preview has asked for, as (kind, course, meeting).
-  /// A field stays once shown: one that went away as soon as it was filled
-  /// took the keyboard with it, and the next letters landed in the reply.
-  final _asked = <(TimetableGapKind, int?, int?)>{};
-
-  /// Courses the chatbot wrote without a number, kept for the same reason.
-  late final List<int> _missingCodes = widget.draft.coursesWithoutCode.toList();
+  Set<(TimetableGapKind, int?, int?)> get _asked => widget.asked;
 
   @override
   void initState() {
@@ -457,7 +484,14 @@ class _PreviewState extends State<_Preview> {
     final kinds = {for (final a in _asked) a.$1};
     final start = draft.start;
     final end = draft.end;
-    final missingCodes = _missingCodes;
+    final missingCodes = widget.missingCodes;
+    // A new semester's name is always a field (at the top), whether the
+    // chatbot wrote one or not; the rest is asked only when missing.
+    final newSemester = draft.into == null;
+    final askedBelow = {
+      for (final a in _asked)
+        if (a.$1 != TimetableGapKind.semesterName) a,
+    };
 
     // Meetings with something to fill in, each once, in order.
     final meetings = <(int, int)>{
@@ -526,8 +560,23 @@ class _PreviewState extends State<_Preview> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (draft.semesterName.trim().isNotEmpty &&
-                !kinds.contains(TimetableGapKind.semesterName))
+            if (newSemester)
+              TextFormField(
+                key: const ValueKey('timetable-semester-name'),
+                initialValue: draft.semesterName,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: l.semesterName,
+                  errorText: draft.semesterName.trim().isEmpty
+                      ? l.semesterNameRequired
+                      : null,
+                ),
+                onChanged: (v) {
+                  draft.semesterName = v;
+                  onChanged();
+                },
+              )
+            else
               Text(draft.semesterName, style: theme.textTheme.titleMedium),
             if (start != null &&
                 end != null &&
@@ -536,22 +585,10 @@ class _PreviewState extends State<_Preview> {
             const SizedBox(height: 8),
             for (final c in draft.courses)
               Text('${c.name}: ${l.timetableMeetings(c.meetings.length)}'),
-            if (_asked.isNotEmpty) ...[
+            if (askedBelow.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(l.timetableMissingTitle, style: theme.textTheme.titleSmall),
               Text(l.timetableMissingBody, style: muted),
-              if (kinds.contains(TimetableGapKind.semesterName))
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: TextFormField(
-                    initialValue: draft.semesterName,
-                    decoration: InputDecoration(labelText: l.semesterName),
-                    onChanged: (v) {
-                      draft.semesterName = v;
-                      onChanged();
-                    },
-                  ),
-                ),
               if (kinds.contains(TimetableGapKind.semesterStart) ||
                   kinds.contains(TimetableGapKind.semesterEnd)) ...[
                 field(

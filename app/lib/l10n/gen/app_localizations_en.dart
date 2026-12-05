@@ -274,6 +274,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get semesterName => 'Semester name';
 
   @override
+  String get semesterNameRequired => 'Enter a semester name';
+
+  @override
   String get semesterDefaultName => 'Semester A';
 
   @override
@@ -2400,6 +2403,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timetableFillIn => 'Fill in what\'s missing to add the semester.';
+
+  @override
+  String get timetablePastedInstructions =>
+      'These are LecCheck\'s instructions, not the chatbot\'s answer. Paste them into the chatbot, then paste its answer here.';
 
   @override
   String get timetableAdd => 'Add semester';
