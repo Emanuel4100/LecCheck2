@@ -584,7 +584,10 @@ class _PreviewState extends State<_Preview> {
               Text('${fmt.dayMonth(start)} – ${fmt.dayMonth(end)}'),
             const SizedBox(height: 8),
             for (final c in draft.courses)
-              Text('${c.name}: ${l.timetableMeetings(c.meetings.length)}'),
+              Text(
+                '${isolated(c.name)}: '
+                '${l.timetableMeetings(c.meetings.length)}',
+              ),
             if (askedBelow.isNotEmpty) ...[
               const SizedBox(height: 16),
               Text(l.timetableMissingTitle, style: theme.textTheme.titleSmall),

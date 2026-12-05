@@ -16,6 +16,7 @@ import 'package:leccheck/domain/recording_match.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:leccheck/app/app.dart';
+import 'package:leccheck/app/format.dart' show isolated;
 import 'package:leccheck/app/last_undo.dart';
 import 'package:leccheck/app/providers.dart';
 import 'package:leccheck/app/recordings_controller.dart';
@@ -960,7 +961,10 @@ void main() {
         200,
         scrollable: page,
       );
-      expect(find.text('Calculus 1: 4 meetings'), findsOneWidget);
+      expect(
+        find.text('${isolated('Calculus 1')}: 4 meetings'),
+        findsOneWidget,
+      );
       await tester.ensureVisible(find.text('Add semester'));
       await _settle(tester);
       await tester.tap(find.text('Add semester'));

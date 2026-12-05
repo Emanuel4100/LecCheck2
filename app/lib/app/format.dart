@@ -83,6 +83,11 @@ class Fmt {
       context.dependOnInheritedWidgetOfExactType<FmtScope>()!.fmt;
 }
 
+/// [text] (a name someone typed) in a first-strong isolate, so its own
+/// direction stays inside it: "חדו"א I: 3 מפגשים" otherwise reads "I: 3" as
+/// one left-to-right run and shows the 3 beside the name.
+String isolated(String text) => '\u2068$text\u2069';
+
 String formatDuration(Duration d, AppLocalizations l) {
   final totalMinutes = d.inMinutes < 1 ? 1 : d.inMinutes;
   final hours = totalMinutes ~/ 60;

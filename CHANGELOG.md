@@ -21,7 +21,8 @@
   opens your mail app. Pasting LecCheck's instructions into the chatbot import's reply box
   offered to add the example course; it now says to paste them into the chatbot. The new
   semester's name can always be changed before adding it, also when the chatbot wrote one,
-  and stays when you go Back.
+  and stays when you go Back. Its list of courses showed the number of meetings beside the
+  name when the name ended in a letter or digit of the other language ("חדו"א I").
 
 ## 2.0.0-beta.26 — 2026-12-02
 

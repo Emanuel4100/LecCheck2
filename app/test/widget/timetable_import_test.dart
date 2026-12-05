@@ -129,7 +129,9 @@ void main() {
     await tester.tap(find.text('Paste the answer'));
     await tester.pumpAndSettle();
     expect(find.text('Check it'), findsOneWidget);
-    expect(find.text('Calculus 1: 4 meetings'), findsOneWidget);
+    // The name is isolated, so a name ending in a letter or digit of the
+    // other direction keeps the count after it ("חדו\"א I: 3 מפגשים").
+    expect(find.text('${isolated('Calculus 1')}: 4 meetings'), findsOneWidget);
     expect(_canAdd(tester), isTrue);
   });
 
