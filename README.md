@@ -14,7 +14,7 @@ Android · iPhone · Linux · Windows (experimental) &nbsp;|&nbsp; English · ע
 </div>
 
 <p align="center">
-  <img src="app/test_screenshots/goldens/en_light_today.png" width="200" alt="Today" />
+  <img src="app/test_screenshots/goldens/en_light_today.png" width="200" alt="Home" />
   <img src="app/test_screenshots/goldens/en_light_week.png" width="200" alt="Week" />
   <img src="app/test_screenshots/goldens/en_light_stats.png" width="200" alt="Stats" />
   <img src="app/test_screenshots/goldens/he_dark_today.png" width="200" alt="Hebrew, dark" />
@@ -31,7 +31,7 @@ fields in the background — so it is instant, works offline, and never loses ed
 
 ## Features
 
-- **Today** — what's on now or next with a live countdown, one-tap Attended / Missed /
+- **Home** — what's on now or next with a live countdown, one-tap Attended / Missed /
   Watched, and a "needs marking" queue (swipe right = attended, left = missed, with undo).
 - **Week** — swipe between weeks; pinned day headers, a live "now" line, overlapping
   sessions side by side, pinch to zoom, tap a day to mark it as a holiday. Course names

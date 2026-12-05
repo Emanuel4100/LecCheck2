@@ -75,7 +75,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings => 'הגדרות';
 
   @override
-  String get navToday => 'היום';
+  String get navToday => 'בית';
 
   @override
   String get navWeek => 'שבוע';
@@ -482,7 +482,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pastReviewDoneBody =>
-      'אלה שדילגתם עליהם עדיין מחכים ב„ממתינים לסימון” במסך היום.';
+      'אלה שדילגתם עליהם עדיין מחכים ב„ממתינים לסימון” במסך הבית.';
 
   @override
   String get getStartedTitle => 'צעדים ראשונים';

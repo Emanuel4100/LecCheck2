@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @navToday.
   ///
   /// In en, this message translates to:
-  /// **'Today'**
+  /// **'Home'**
   String get navToday;
 
   /// No description provided for @navWeek.
@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @pastReviewDoneBody.
   ///
   /// In en, this message translates to:
-  /// **'Any you skipped are still under Needs marking on Today.'**
+  /// **'Any you skipped are still under Needs marking on Home.'**
   String get pastReviewDoneBody;
 
   /// No description provided for @getStartedTitle.

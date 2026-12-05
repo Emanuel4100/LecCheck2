@@ -75,7 +75,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
-  String get navToday => 'Today';
+  String get navToday => 'Home';
 
   @override
   String get navWeek => 'Week';
@@ -481,7 +481,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pastReviewDoneBody =>
-      'Any you skipped are still under Needs marking on Today.';
+      'Any you skipped are still under Needs marking on Home.';
 
   @override
   String get getStartedTitle => 'Get started';

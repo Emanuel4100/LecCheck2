@@ -19,7 +19,7 @@
      the courses added so far stay.
    - **Import backup**: everything from a LecCheck backup file.
 4. **Tips**: after the first setup, Today, Week, Courses and Stats each show one short
-   tip the first time there's something to show it on (on Today, under the first class to
+   tip the first time there's something to show it on (on Home, under the first class to
    mark: how to mark it, with a little swipe animation). **Got it** puts it away; see them
    again from **Settings → About → Show the tips again**.
 5. Add your courses: while a semester has none, Today shows **Add course** and **Import
@@ -29,7 +29,7 @@
    **Go through them** (one class at a time, with big **Attended**, **Watched** and
    **Missed** buttons; **Skip** leaves one for later, **Back** changes the one before), or
    **Leave them for now** (they stay under **Needs marking**).
-7. **Get started** on Today lists what's left to set up, each a tap away: **Find class
+7. **Get started** on Home lists what's left to set up, each a tap away: **Find class
    recordings** (Panopto in plain words, then its guide; or **My university doesn't use
    it**), **Turn on reminders** (the reminder settings in a sheet) and, without an
    account, **Sync your devices**. It goes away when everything is done or with ✕.
@@ -58,7 +58,7 @@ empty Today, or from **Settings → Import timetable with a chatbot**. Four step
 
 ## Courses and meetings
 
-Open **Courses → +** (or the button on an empty Today screen), or tap an empty spot in
+Open **Courses → +** (or the button on an empty Home screen), or tap an empty spot in
 **Week** (see below).
 
 - **Course info** — the name, with its color as a dot at the end of the name field (tap
@@ -121,7 +121,7 @@ a requirement of 80% of 10 lectures becomes 80% of 9. Lists show it with a small
 
 Ways to mark:
 
-- **Today → Now card**: the buttons under a session in progress.
+- **Home → Now card**: the buttons under a session in progress.
 - **Needs marking** list: tap ✓ / ✗, or **swipe right** for attended and **left** for
   missed (also in Hebrew). **Mark all attended** marks the whole queue.
 - **Long-press** any session (list or week grid) for all statuses.
@@ -218,7 +218,7 @@ Then:
 - **Disconnect** on one device or on all of them. "All my devices" asks Panopto to cancel
   the sign-in. Tick the box to also remove every link it found.
 
-## Today
+## Home
 
 - Semester progress (week X of N).
 - **Now / Next** card with a countdown and a link button.
@@ -295,7 +295,7 @@ recording link).
   one course (e.g. one you only watch as recordings) on this device.
 
 Permission is requested when you switch a reminder on. If the phone blocks LecCheck's
-notifications later, **Today** shows a warning with an **Allow** button (it opens the
+notifications later, **Home** shows a warning with an **Allow** button (it opens the
 system settings when Android won't ask again). On Android, **Settings → Notifications**
 also points out what can delay or stop reminders: exact alarms, battery optimization,
 restricted background use, and, on some phones, autostart.
@@ -313,7 +313,7 @@ no reminders yet.
 
 On Android, Linux and Windows, LecCheck checks for a new version every time it starts. When there is one,
 the **update window** opens when you start LecCheck, with what's new in it, and
-**LecCheck X is available** appears at the top of Settings (and on Today, until **Later**).
+**LecCheck X is available** appears at the top of Settings (and on Home, until **Later**).
 **Later** asks again the next time you start LecCheck.
 
 - The window says how big the download is. **Update** shows each step there: the
@@ -413,8 +413,8 @@ it. Tap the widget to open the app.
 - **Sign out on all devices** — revokes every session (it asks first, and does nothing
   if the server can't be reached).
 - **Signed out on a device that keeps the account's data**: changes you make there wait,
-  and **Today** says how many, with a **Sign in** button. Refused changes and "update
-  LecCheck to keep syncing" also show on Today.
+  and **Home** says how many, with a **Sign in** button. Refused changes and "update
+  LecCheck to keep syncing" also show on Home.
 - **Delete cloud data** — asks you to type **DELETE** first, then removes your data from the server (this device keeps a copy;
   the server keeps a copy for 30 days in case it was a mistake). Other devices are signed
   out but keep their copy; if one of them signs in to the account again, its copy syncs
