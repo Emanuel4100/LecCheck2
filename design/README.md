@@ -2,7 +2,7 @@
 
 ## Icon font (`icons/`)
 
-24 hand-drawn icons for the app's identity: navigation (outline + filled), session types,
+27 hand-drawn icons for the app's identity: navigation (outline + filled), session types,
 attendance statuses, and a few objects (streak, requirement flag, holiday, moved).
 Generic actions (add, close, search…) use Material icons.
 

@@ -7,6 +7,8 @@ import 'lec_icon_font.dart';
 /// LecCheck font built from `design/icons/`; generic actions use Material.
 abstract final class LecIcons {
   // Navigation
+  static const home = LecIconFont.home;
+  static const homeFilled = LecIconFont.homeFilled;
   static const today = LecIconFont.today;
   static const todayFilled = LecIconFont.todayFilled;
   static const week = LecIconFont.week;

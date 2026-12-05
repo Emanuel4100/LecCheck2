@@ -98,7 +98,7 @@ class AppShell extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final size = WindowSize.of(context);
     final destinations = [
-      (LecIcons.today, LecIcons.todayFilled, l.navToday),
+      (LecIcons.home, LecIcons.homeFilled, l.navToday),
       (LecIcons.week, LecIcons.weekFilled, l.navWeek),
       (LecIcons.courses, LecIcons.coursesFilled, l.navCourses),
       (LecIcons.stats, LecIcons.statsFilled, l.navStats),
@@ -167,7 +167,7 @@ class AppRail extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final extended = WindowSize.of(context) == WindowSize.large;
     final destinations = [
-      (LecIcons.today, LecIcons.todayFilled, l.navToday),
+      (LecIcons.home, LecIcons.homeFilled, l.navToday),
       (LecIcons.week, LecIcons.weekFilled, l.navWeek),
       (LecIcons.courses, LecIcons.coursesFilled, l.navCourses),
       (LecIcons.stats, LecIcons.statsFilled, l.navStats),

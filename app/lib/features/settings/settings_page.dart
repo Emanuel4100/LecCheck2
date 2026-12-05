@@ -454,7 +454,7 @@ class _DeviceSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ListTile(
-          leading: const Icon(LecIcons.today),
+          leading: const Icon(LecIcons.home),
           title: Text(l.startTab),
           subtitle: Text(l.startTabSubtitle),
           trailing: DropdownButton<int>(
