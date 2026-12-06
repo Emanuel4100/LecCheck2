@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/settings/update_notices.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'format.dart';
 import 'providers.dart';
@@ -73,7 +74,16 @@ class LecCheckApp extends ConsumerWidget {
               // its widgets resolve our material_ui theme until it migrates.
               // ignore: deprecated_member_use
               child: MaterialUiCompatibilityBridge(
-                child: WindowSizeScope(child: child!),
+                child: WindowSizeScope(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      child!,
+                      // "Updating LecCheck…" from an update's Restart.
+                      const UpdateClosingCover(),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

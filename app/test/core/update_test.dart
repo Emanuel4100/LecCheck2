@@ -648,6 +648,7 @@ void main() {
         dir = await Directory.systemTemp.createTemp('update_test');
         UpdateController.directory = () async => Directory('${dir.path}/u');
         UpdateController.verifyAtLeast = Duration.zero;
+        UpdateController.closingFor = Duration.zero;
         served = {'beta': _hashed(_entry('2.0.1-beta.1', 21))};
       });
       tearDown(() => dir.delete(recursive: true));
@@ -830,8 +831,51 @@ void main() {
             await controller.restart();
             expect(ran, [(setup, '${dir.path}/u/setup.log')]);
             expect(exited, 1);
+            // "Updating LecCheck…" covered the window until it quit.
+            expect(c.read(updateClosingProvider), isTrue);
           },
         );
+
+        test(
+          'the next start says whether the update installed, once',
+          () async {
+            final c = container();
+            final controller = c.read(updateProvider.notifier);
+            expect(await controller.takeInstalled(), isNull);
+            await controller.check(now: morning);
+            await controller.install();
+            await controller.restart();
+
+            // Opened again on the new build.
+            PackageInfo.setMockInitialValues(
+              appName: 'LecCheck',
+              packageName: 'com.leccheck.app',
+              version: '2.0.1-beta.1',
+              buildNumber: '21',
+              buildSignature: '',
+            );
+            final later = container().read(updateProvider.notifier);
+            final result = await later.takeInstalled();
+            expect(result?.installed, isTrue);
+            expect(result?.version, '2.0.1-beta.1');
+            expect(result?.notesUrl, startsWith('https://'));
+            expect(await later.takeInstalled(), isNull);
+          },
+        );
+
+        test('an update that didn\'t install says so', () async {
+          final c = container();
+          final controller = c.read(updateProvider.notifier);
+          await controller.check(now: morning);
+          await controller.install();
+          await controller.restart();
+          // Still the old build (2013 in this group's setUp).
+          final result = await container()
+              .read(updateProvider.notifier)
+              .takeInstalled();
+          expect(result?.installed, isFalse);
+          expect(result?.version, '2.0.1-beta.1');
+        });
 
         test('a setup that doesn\'t start fails, and LecCheck stays', () async {
           UpdateController.runSetup = (_, {required log}) async =>
@@ -845,6 +889,9 @@ void main() {
           expect(c.read(updateProvider).failedStep, UpdateStep.install);
           expect(c.read(updateProvider).failure, UpdateFailure.setup);
           expect(exited, 0);
+          // The window is back, and nothing is reported on the next start.
+          expect(c.read(updateClosingProvider), isFalse);
+          expect(await controller.takeInstalled(), isNull);
         });
 
         test('a copy the setup didn\'t install opens the browser', () async {

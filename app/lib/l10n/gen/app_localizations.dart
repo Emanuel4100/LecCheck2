@@ -3173,7 +3173,7 @@ abstract class AppLocalizations {
   /// Windows: the update's setup is downloaded and checked; Restart runs it.
   ///
   /// In en, this message translates to:
-  /// **'Ready. Restart: LecCheck closes, the setup installs the new version and opens it again.'**
+  /// **'Ready. Restart: LecCheck closes and opens again with the new version in a few seconds.'**
   String get updateSetupReady;
 
   /// Windows: the downloaded setup couldn't be started.
@@ -3187,6 +3187,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This copy of LecCheck wasn\'t installed by its setup, so it can\'t update itself: download the setup from the release page.'**
   String get updateWindowsHint;
+
+  /// Covers the window for a moment after Restart, before LecCheck closes to install the update.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating LecCheck…'**
+  String get updateClosingTitle;
+
+  /// No description provided for @updateClosingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It opens again in a few seconds.'**
+  String get updateClosingBody;
+
+  /// Shown once when LecCheck opens after installing an update, with a What's new button.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated to {version}'**
+  String updatedTo(String version);
+
+  /// Shown once when LecCheck opens after Restart but is still the old version.
+  ///
+  /// In en, this message translates to:
+  /// **'The update to {version} didn\'t install. You can try again.'**
+  String updateNotInstalled(String version);
 
   /// No description provided for @updateCopyCommand.
   ///

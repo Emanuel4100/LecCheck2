@@ -7,6 +7,15 @@
   colors once instead of on every frame of the change.
 - **Smoother window resizing on Windows and Linux.** Dragging the window's edge no longer
   redraws every screen at each step, only when the layout actually changes.
+- **A friendlier Windows setup.** Fewer pages to click through, LecCheck's own colors and
+  icon, and if LecCheck is open the setup closes it for you. Installed apps now shows the
+  publisher as **LecCheck**. Uninstalling asks whether to delete your data too: **No** is
+  the default and keeps it for a later install.
+- **Updates install quietly, and say so.** After **Restart**, LecCheck shows "Updating
+  LecCheck…" for a moment, closes, and opens again with the new version a few seconds later,
+  with no setup window in between on Windows. It then says **Updated to …** once, with
+  **What's new**, or that the update didn't install so you can try again. If the setup
+  runs into a problem, its message still shows.
 
 ## 2.1.0-beta — 2026-12-05
 

@@ -1883,7 +1883,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateSetupReady =>
-      'Ready. Restart: LecCheck closes, the setup installs the new version and opens it again.';
+      'Ready. Restart: LecCheck closes and opens again with the new version in a few seconds.';
 
   @override
   String get updateFailedSetup =>
@@ -1892,6 +1892,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateWindowsHint =>
       'This copy of LecCheck wasn\'t installed by its setup, so it can\'t update itself: download the setup from the release page.';
+
+  @override
+  String get updateClosingTitle => 'Updating LecCheck…';
+
+  @override
+  String get updateClosingBody => 'It opens again in a few seconds.';
+
+  @override
+  String updatedTo(String version) {
+    return 'Updated to $version';
+  }
+
+  @override
+  String updateNotInstalled(String version) {
+    return 'The update to $version didn\'t install. You can try again.';
+  }
 
   @override
   String get updateCopyCommand => 'Copy command';

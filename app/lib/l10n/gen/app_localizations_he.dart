@@ -1874,7 +1874,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateSetupReady =>
-      'מוכן. בהפעלה מחדש LecCheck נסגרת, ההתקנה מתקינה את הגרסה החדשה ופותחת אותה שוב.';
+      'מוכן. בהפעלה מחדש LecCheck נסגרת ונפתחת שוב עם הגרסה החדשה תוך כמה שניות.';
 
   @override
   String get updateFailedSetup =>
@@ -1883,6 +1883,22 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get updateWindowsHint =>
       'העותק הזה של LecCheck לא הותקן בתוכנית ההתקנה שלה, ולכן הוא לא יכול להתעדכן בעצמו: אפשר להוריד את ההתקנה מהאתר.';
+
+  @override
+  String get updateClosingTitle => 'מעדכנים את LecCheck…';
+
+  @override
+  String get updateClosingBody => 'היא תיפתח שוב תוך כמה שניות.';
+
+  @override
+  String updatedTo(String version) {
+    return 'העדכון לגרסה $version הושלם';
+  }
+
+  @override
+  String updateNotInstalled(String version) {
+    return 'העדכון לגרסה $version לא הותקן. אפשר לנסות שוב.';
+  }
 
   @override
   String get updateCopyCommand => 'העתקת הפקודה';

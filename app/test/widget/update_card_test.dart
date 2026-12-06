@@ -334,7 +334,7 @@ void main() {
       expect(find.widgetWithText(FilledButton, 'Update'), findsOneWidget);
 
       await show(tester, setup(UpdatePhase.restart));
-      expect(find.textContaining('the setup installs'), findsOneWidget);
+      expect(find.textContaining('opens again'), findsOneWidget);
       // Not "Installed": that happens after Restart.
       expect(find.textContaining('Installed'), findsNothing);
       expect(button('Restart'), findsOneWidget);

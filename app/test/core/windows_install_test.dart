@@ -27,7 +27,7 @@ void main() {
     );
     expect(log, r'C:\Users\Dana Levi\AppData\Local\LecCheck\updates\setup.log');
     expect(WindowsInstall.setupArguments(log), [
-      '/SILENT',
+      '/VERYSILENT',
       '/NORESTART',
       '/RELAUNCH=1',
       '/LOG=$log',

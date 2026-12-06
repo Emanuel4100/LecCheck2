@@ -251,6 +251,17 @@ class UpdateController extends Notifier<UpdateState> {
   static const _skippedKey = 'update.skipBuild';
   static const _laterKey = 'update.laterBuild';
 
+  /// The release Restart is installing, for [takeInstalled] on the next
+  /// start.
+  static const _installingBuildKey = 'update.installing.build';
+  static const _installingVersionKey = 'update.installing.version';
+  static const _installingNotesKey = 'update.installing.notes';
+
+  /// How long "Updating LecCheck…" shows before LecCheck quits, so closing
+  /// looks meant; zero in tests.
+  @visibleForTesting
+  static Duration closingFor = const Duration(milliseconds: 1200);
+
   /// Replaced in tests.
   @visibleForTesting
   static http.Client Function() client = http.Client.new;
@@ -660,7 +671,19 @@ class UpdateController extends Notifier<UpdateState> {
   /// Restart, after Update: on Flatpak starts the new version, on Windows
   /// runs the setup (which opens the new version when it's done); then
   /// quits.
+  ///
+  /// First "Updating LecCheck…" covers the window for a moment
+  /// ([updateClosingProvider]), and the release is remembered so the next
+  /// start says whether it was installed ([takeInstalled]).
   Future<void> restart() async {
+    final update = state.update;
+    switch (state.via) {
+      case UpdateVia.flatpak || UpdateVia.setup:
+        if (state.via == UpdateVia.setup && _setup == null) return;
+        await _closing(update);
+      case UpdateVia.apk || UpdateVia.browser || UpdateVia.move:
+        return;
+    }
     switch (state.via) {
       case UpdateVia.flatpak:
         try {
@@ -668,12 +691,12 @@ class UpdateController extends Notifier<UpdateState> {
         } on Object catch (e) {
           // It's installed: closing and opening LecCheck again starts it.
           debugPrint('Restart failed: $e');
+          await _notClosing();
           if (ref.mounted) state = state._with(failure: UpdateFailure.restart);
           return;
         }
       case UpdateVia.setup:
-        final setup = _setup;
-        if (setup == null) return;
+        final setup = _setup!;
         try {
           await runSetup(
             setup.path,
@@ -681,6 +704,7 @@ class UpdateController extends Notifier<UpdateState> {
           );
         } on Object catch (e) {
           debugPrint('The Windows setup did not start: $e');
+          await _notClosing();
           _fail(UpdateStep.install, UpdateFailure.setup);
           return;
         }
@@ -688,6 +712,50 @@ class UpdateController extends Notifier<UpdateState> {
         return;
     }
     await exitApp();
+  }
+
+  Future<void> _closing(AppUpdate? update) async {
+    if (update != null) {
+      await _prefs.setInt(_installingBuildKey, update.build);
+      await _prefs.setString(_installingVersionKey, update.version);
+      await _prefs.setString(_installingNotesKey, update.notesUrl);
+    }
+    ref.read(updateClosingProvider.notifier).set(true);
+    await Future<void>.delayed(closingFor);
+  }
+
+  /// Restart didn't get as far as quitting: nothing is being installed.
+  Future<void> _notClosing() async {
+    await _forgetInstalling();
+    if (ref.mounted) ref.read(updateClosingProvider.notifier).set(false);
+  }
+
+  Future<void> _forgetInstalling() => Future.wait([
+    _prefs.remove(_installingBuildKey),
+    _prefs.remove(_installingVersionKey),
+    _prefs.remove(_installingNotesKey),
+  ]);
+
+  /// After LecCheck quit to install an update (Restart): which release it
+  /// was and whether this LecCheck is it now. Answers once; null when no
+  /// update was being installed. Never throws.
+  Future<InstalledUpdate?> takeInstalled() async {
+    final build = _prefs.getInt(_installingBuildKey);
+    if (build == null) return null;
+    final version = _prefs.getString(_installingVersionKey) ?? '';
+    final notesUrl = _prefs.getString(_installingNotesKey);
+    try {
+      await _forgetInstalling();
+      final info = await PackageInfo.fromPlatform();
+      return InstalledUpdate(
+        version: version,
+        notesUrl: notesUrl,
+        installed: installedBuild(info.buildNumber) >= build,
+      );
+    } on Object catch (e) {
+      debugPrint('Update result unknown: $e');
+      return null;
+    }
   }
 
   void _set(UpdatePhase phase) {
@@ -759,3 +827,36 @@ class UpdateController extends Notifier<UpdateState> {
 final updateProvider = NotifierProvider<UpdateController, UpdateState>(
   UpdateController.new,
 );
+
+/// What [UpdateController.takeInstalled] found after an update's Restart.
+@immutable
+class InstalledUpdate {
+  const InstalledUpdate({
+    required this.version,
+    required this.notesUrl,
+    required this.installed,
+  });
+
+  /// The release Restart was installing, e.g. `2.2.0`.
+  final String version;
+
+  /// Its release page ("What's new"), if known.
+  final String? notesUrl;
+
+  /// Whether this LecCheck is that release (or newer); false when the
+  /// update didn't install.
+  final bool installed;
+}
+
+/// True from Restart until LecCheck quits: "Updating LecCheck…" covers the
+/// window.
+final updateClosingProvider = NotifierProvider<UpdateClosing, bool>(
+  UpdateClosing.new,
+);
+
+class UpdateClosing extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void set(bool closing) => state = closing;
+}

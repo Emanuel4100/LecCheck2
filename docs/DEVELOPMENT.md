@@ -317,7 +317,12 @@ Windows PC, see [Building on a Windows PC](#building-on-a-windows-pc)):
   `AppId`, Runner.rc's ProductName, or add a CompanyName: the data is in
   `%APPDATA%\LecCheck` (path_provider builds it from those), with the window's place in
   `window.ini` beside it; downloaded updates go to `%LOCALAPPDATA%\LecCheck\updates`.
-  Uninstalling keeps the data.
+  Uninstalling keeps the data unless the person uninstalling answers **Yes** to deleting
+  it (No is the default; a silent uninstall never asks or deletes). Started by hand, the
+  setup and the uninstaller close an open LecCheck themselves (`WM_CLOSE` to its window)
+  and ask only if it hasn't closed after 10 s. Installed apps shows the publisher
+  "LecCheck" (`AppPublisher`, safe to change, unlike `AppId`). The wizard's images come
+  from `design/make_installer_images.ps1`.
 - **Not signed** yet: Windows' SmartScreen asks once (**More info → Run anyway**). Updates
   from inside the app aren't asked about (the app downloads the file itself).
 
@@ -333,10 +338,12 @@ On a Windows PC, with a test setup from CI or a release:
    LecCheck a second time: the first window comes forward.
 5. Settings → Data: export a backup and import it; Panopto pairing, if used.
 6. Settings → Reminders says they aren't on Windows yet.
-7. Uninstall (Settings → Apps), install again: the data is still there.
+7. Uninstall (Settings → Apps) and answer **No** to deleting the data, then install again:
+   the data is still there. Running the setup while LecCheck is open closes it.
 8. Updates: install a setup with an older build than the latest release, then **Update**
    in the update window: it downloads and checks the setup, **Restart** closes LecCheck,
-   the setup's progress shows, and the new version opens. Settings → Developer → the log
+   "Updating LecCheck…" shows for a moment, no setup window shows, and the new version
+   opens a few seconds later saying "Updated to …". Settings → Developer → the log
    says "Windows setup: the update was installed".
 
 ### Building on a Windows PC
@@ -457,9 +464,13 @@ With a hash, the card's **Update** installs the release from inside the app:
 - **Windows** (2.0.0-beta.22 on): only a LecCheck its setup installed (`unins000.exe`
   beside it, `WindowsInstall.setupDir`). It downloads the release's setup (`windows` in
   `update.json`) into the updates folder and checks the hash; **Restart** starts it with
-  `/SILENT /NORESTART /RELAUNCH=1 /LOG=…` and quits. The setup waits up to 30 s for the
-  app's mutex, installs, and opens the new version; the next start puts the setup's log in
-  Settings → Developer when it failed. Other copies get **Download**.
+  `/VERYSILENT /NORESTART /RELAUNCH=1 /LOG=…` and quits. The setup shows no window
+  (only an error's message), waits up to 30 s for the app's mutex, installs, and opens
+  the new version; the next start puts the setup's log in
+  Settings → Developer when it failed. Restart (Windows and Flatpak) first covers the
+  window with "Updating LecCheck…" (`updateClosingProvider`, 1.2 s) and saves the release
+  it installs (`update.installing.*`); the next start compares the running build with it
+  (`takeInstalled`) and shows "Updated to …" with What's new, or that it didn't install. Other copies get **Download**.
 
 Without a hash (older manifests, other Linux builds), **Download** opens the browser as
 before. To try **Update** for real, point a build with a lower build number at a test

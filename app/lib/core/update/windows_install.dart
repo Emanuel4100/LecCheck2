@@ -32,11 +32,12 @@ abstract final class WindowsInstall {
     }
   }
 
-  /// How Update runs the setup: progress and errors show, its wizard pages
-  /// don't; no restart of Windows; LecCheck opens again when it's done
-  /// (`RELAUNCH`, read by the setup's script); a log in [log].
+  /// How Update runs the setup: no window at all (`/VERYSILENT`), but an
+  /// error still shows its message (no `/SUPPRESSMSGBOXES`); no restart of
+  /// Windows; LecCheck opens again when it's done (`RELAUNCH`, read by the
+  /// setup's script); a log in [log].
   static List<String> setupArguments(String log) => [
-    '/SILENT',
+    '/VERYSILENT',
     '/NORESTART',
     '/RELAUNCH=1',
     '/LOG=$log',

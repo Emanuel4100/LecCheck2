@@ -27,6 +27,7 @@ import 'features/settings/move_dialog.dart';
 import 'features/settings/panopto_pairing.dart';
 import 'features/settings/report_page.dart';
 import 'features/settings/update_dialog.dart';
+import 'features/settings/update_notices.dart';
 
 /// Startup does only local work: read preferences, then show UI. The
 /// database opens on its own isolate; notifications are set up after the
@@ -174,13 +175,20 @@ void _updateChecks(ProviderContainer container) {
   void check({bool startup = false}) {
     final updates = container.read(updateProvider.notifier);
     final move = container.read(moveProvider.notifier);
-    (updates.check(startup: startup), moving).wait.then((_) async {
+    // Whether the update Restart was installing is this LecCheck now.
+    final installed = startup
+        ? updates.takeInstalled()
+        : Future<InstalledUpdate?>.value();
+    (updates.check(startup: startup), moving, installed).wait.then((
+      results,
+    ) async {
       // Once per launch: the move window, or while an update waits, the
       // update window.
       final router = container.read(routerProvider);
       await pastSplash(router);
       final context = router.routerDelegate.navigatorKey.currentContext;
       if (context == null || !context.mounted) return;
+      if (results.$3 case final result?) showInstalledNotice(context, result);
       if (container.read(moveProvider).offered) {
         if (move.takePrompt()) showMoveDialog(context);
       } else if (updates.takePrompt()) {
