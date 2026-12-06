@@ -4,10 +4,12 @@
 ; It installs for the current user only, so it never asks for admin rights, in
 ; %LOCALAPPDATA%\Programs\LecCheck. The same setup updates LecCheck: the app
 ; downloads it, checks its SHA-256 and runs it with
-; /SILENT /NORESTART /RELAUNCH=1 /LOG=... (lib/core/update/windows_install.dart).
+; /VERYSILENT /NORESTART /RELAUNCH=1 /LOG=... (lib/core/update/windows_install.dart):
+; no window unless something fails.
 ;
 ; Never change AppId: Windows and the setup know an installed LecCheck by it.
-; The data (%APPDATA%\LecCheck) is never touched, uninstalling too.
+; The data (%APPDATA%\LecCheck) is never touched, except when the person
+; uninstalling says yes to deleting it (asked, No by default; never silently).
 
 #ifndef AppVersion
   #define AppVersion "0.0.0-dev"
@@ -25,13 +27,18 @@
 
 ; Held by the running app (windows/runner/main.cpp).
 #define AppMutex "LecCheck.com.leccheck.app"
+; The app window's class (windows/runner/win32_window.h), to ask it to close.
+#define AppWindowClass "LECCHECK_WINDOW"
+; Wizard images for 100-200 % display scale, from design/make_installer_images.ps1.
+#define Scales(Name) "images\" + Name + "-100.bmp,images\" + Name + "-125.bmp,images\" + Name + "-150.bmp,images\" + Name + "-175.bmp,images\" + Name + "-200.bmp"
 
 [Setup]
 AppId={{7D49E649-14CD-4DF2-BE7F-7EC3EA3FF682}
 AppName=LecCheck
 AppVersion={#AppVersion}
 AppVerName=LecCheck {#AppVersion}
-AppPublisher=Emanuel
+; What Installed apps shows as the publisher (the copyright stays the author's).
+AppPublisher=LecCheck
 AppPublisherURL=https://github.com/Emanuel4100/LecCheck2
 AppSupportURL=https://github.com/Emanuel4100/LecCheck2/issues
 AppUpdatesURL=https://github.com/Emanuel4100/LecCheck2/releases
@@ -41,13 +48,19 @@ VersionInfoProductVersion={#AppNumericVersion}
 VersionInfoProductTextVersion={#AppVersion}
 VersionInfoDescription=LecCheck setup
 DefaultDirName={localappdata}\Programs\LecCheck
+; Few clicks: no folder, Start menu folder or "Ready to install" pages. The
+; folder is per user and fixed; the desktop icon page stays.
+DisableDirPage=yes
 DisableProgramGroupPage=yes
+DisableReadyPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ; Windows 10 1903: the time zone comes from Windows' own ICU (icu.dll).
 MinVersion=10.0.18362
 WizardStyle=modern
+WizardImageFile={#Scales("wizard")}
+WizardSmallImageFile={#Scales("small")}
 SetupIconFile=..\runner\resources\app_icon.ico
 UninstallDisplayIcon={app}\leccheck.exe
 UninstallDisplayName=LecCheck
@@ -69,6 +82,8 @@ Name: "he"; MessagesFile: "compiler:Languages\Hebrew.isl"
 [CustomMessages]
 en.CloseLecCheck=LecCheck is open. Close it, then choose OK to continue.
 he.CloseLecCheck=LecCheck פתוחה. סגרו אותה ובחרו "אישור" כדי להמשיך.
+en.DeleteData=Also delete your LecCheck data on this computer?%n%nThis removes your semesters, courses, attendance, settings and backups saved here. If you sync with an account, your data stays in the account. It can't be undone.%n%nChoose No to keep it for a later install.
+he.DeleteData=למחוק גם את הנתונים של LecCheck במחשב הזה?%n%nפעולה זו מוחקת את הסמסטרים, הקורסים, הנוכחות, ההגדרות והגיבויים השמורים כאן. אם אתם מסנכרנים עם חשבון, הנתונים נשארים בחשבון. אי אפשר לבטל את המחיקה.%n%nבחרו "לא" כדי לשמור אותם להתקנה הבאה.
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
@@ -114,8 +129,24 @@ begin
   Result := not CheckForMutexes('{#AppMutex}');
 end;
 
+{ Asks an open LecCheck to close, as its window's close button does (the
+  window saves its place), and waits up to Seconds for it. }
+function CloseLecCheck(Seconds: Integer): Boolean;
+var
+  Wnd: HWND;
+begin
+  Result := LecCheckClosed(0);
+  if Result then
+    Exit;
+  Wnd := FindWindowByClassName('{#AppWindowClass}');
+  if Wnd <> 0 then
+    PostMessage(Wnd, 16 { WM_CLOSE }, 0, 0);
+  Result := LecCheckClosed(Seconds);
+end;
+
 { An update from inside the app quits LecCheck right after starting this
-  setup: wait for it. Started by hand while LecCheck is open: ask to close it. }
+  setup: wait for it. Started by hand while LecCheck is open: close it, and
+  ask only if it doesn't close. }
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   Result := '';
@@ -125,6 +156,8 @@ begin
       Result := CustomMessage('CloseLecCheck');
     Exit;
   end;
+  if CloseLecCheck(10) then
+    Exit;
   while not LecCheckClosed(1) do
     if MsgBox(CustomMessage('CloseLecCheck'), mbInformation, MB_OKCANCEL) = IDCANCEL then
     begin
@@ -136,6 +169,8 @@ end;
 function InitializeUninstall: Boolean;
 begin
   Result := True;
+  if not UninstallSilent and CloseLecCheck(10) then
+    Exit;
   while not LecCheckClosed(1) do
   begin
     if UninstallSilent then
@@ -148,5 +183,22 @@ begin
       Result := False;
       Exit;
     end;
+  end;
+end;
+
+{ After uninstalling by hand: offer to delete the data too, No by default.
+  Never in a silent uninstall. The data is %APPDATA%\LecCheck (database,
+  settings, sign-in, snapshots, window place); downloaded updates are in
+  %LOCALAPPDATA%\LecCheck (not Programs\LecCheck, which is the app). }
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if (CurUninstallStep <> usPostUninstall) or UninstallSilent then
+    Exit;
+  if not DirExists(ExpandConstant('{userappdata}\LecCheck')) then
+    Exit;
+  if MsgBox(CustomMessage('DeleteData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
+  begin
+    DelTree(ExpandConstant('{userappdata}\LecCheck'), True, True, True);
+    DelTree(ExpandConstant('{localappdata}\LecCheck'), True, True, True);
   end;
 end;

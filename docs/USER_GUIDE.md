@@ -345,8 +345,9 @@ LecCheck for Windows is experimental. Download `LecCheck-…-windows-setup.exe` 
 LecCheck for you only, without asking for admin rights (64-bit Windows 10 version 1903 or
 later, or Windows 11). The setup isn't signed yet, so Windows may say **Windows protected
 your PC**: choose **More info**, then **Run anyway**. Updates after that come from inside
-the app. Uninstall it in **Settings → Apps**: your data stays, and comes back if you
-install it again.
+the app. If LecCheck is open when you run the setup, the setup closes it for you. Uninstall
+it in **Settings → Apps**: it asks whether to delete your data too. Choose **No** (the
+default) and your data stays, and comes back if you install it again.
 
 ### Linux: moving to the Flatpak
 
