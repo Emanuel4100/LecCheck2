@@ -55,6 +55,16 @@
   </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.1.1-beta" date="2026-12-06" type="development">
+      <description>
+        <ul>
+          <li><em>Settings → Appearance is smooth again.</em> Choosing a color theme or switching light and dark no longer stutters, most noticeably on Windows: LecCheck now works out each theme's colors once instead of on every frame of the change.</li>
+          <li><em>Smoother window resizing on Windows and Linux.</em> Dragging the window's edge no longer redraws every screen at each step, only when the layout actually changes.</li>
+          <li><em>A friendlier Windows setup.</em> Fewer pages to click through, LecCheck's own colors and icon, and if LecCheck is open the setup closes it for you. Installed apps now shows the publisher as <em>LecCheck</em>. Uninstalling asks whether to delete your data too: <em>No</em> is the default and keeps it for a later install.</li>
+          <li><em>Updates install quietly, and say so.</em> After <em>Restart</em>, LecCheck shows "Updating LecCheck…" for a moment, closes, and opens again with the new version a few seconds later, with no setup window in between on Windows. It then says <em>Updated to …</em> once, with <em>What's new</em>, or that the update didn't install so you can try again. If the setup runs into a problem, its message still shows.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.0-beta" date="2026-12-05" type="development">
       <description>
         <ul>
@@ -65,7 +75,7 @@
           <li><em>The semester form</em>: "Week starts on" is a menu, and the days shown in the week are one row of round buttons, like the days of a meeting and of the course builder.</li>
           <li><em>Deleting a semester</em> says which one, and how many courses go with it.</li>
           <li><em>Find in Panopto</em> is in every class's recording field. Where this device can't look, it says why: Panopto isn't set up yet, it's set up on another device, or its sign-in expired, with the button that fixes it.</li>
-          <li><em>Fixes</em>: Home's <em>Open link</em> could open a course's email address instead of its class link; emails and phone numbers are skipped now, and an email address saved as a link opens your mail app. Pasting LecCheck's instructions into the chatbot import's reply box offered to add the example course; it now says to paste them into the chatbot. The new semester's name can always be changed before adding it, also when the chatbot wrote one, and stays when you go Back.</li>
+          <li><em>Fixes</em>: Home's <em>Open link</em> could open a course's email address instead of its class link; emails and phone numbers are skipped now, and an email address saved as a link opens your mail app. Pasting LecCheck's instructions into the chatbot import's reply box offered to add the example course; it now says to paste them into the chatbot. The new semester's name can always be changed before adding it, also when the chatbot wrote one, and stays when you go Back. Its list of courses showed the number of meetings beside the name when the name ended in a letter or digit of the other language ("חדו"א I").</li>
         </ul>
       </description>
     </release>
@@ -127,14 +137,6 @@
           <li><em>Importing a timetable from a chatbot asks for what's missing.</em> The prompt has the chatbot ask first about the semester's dates, which group is yours when several are shown, course numbers and unreadable times. If its file still leaves something out, LecCheck asks you for it in the summary (dates, days, times, and optionally course numbers, which find Panopto recordings) instead of refusing the file.</li>
           <li><em>A clearer Panopto setup guide</em>, in English and Hebrew.</li>
           <li><em>"Couldn't reach Panopto" no longer sticks.</em> Android's daily look now waits for a connection, a look that failed without one tries again when you open the app instead of 3 hours later, and each read retries once after a dropped connection. Two rare ways to lose the Panopto sign-in during a refresh are fixed.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.0.0-beta.20" date="2026-11-16" type="development">
-      <description>
-        <ul>
-          <li><em>Panopto recordings, found by themselves (experimental).</em> Settings → Panopto recordings connects LecCheck to your university's Panopto with an API client you create there once. It finds each course's folder by the course number and fills in each finished class's recording link, so missed classes show under Catch up on recordings by themselves. When several groups are recorded at the same time, the course page asks once which group is yours, with a suggestion. Found links are marked "Found in Panopto", and your own links always win. One connected device is enough: the links reach your other devices through sync. Android also looks once a day in the background. A meeting learns its group by itself when the links you pasted into it all point to one group. Removing a link asks whether Panopto may fill it (or, for a link Panopto found, whether it was wrong). In Developer mode, <em>Matching details</em> shows why each session got a link or not, and why each recording wasn't used. The tour offers to set it up.</li>
-          <li><em>Removing a recording link</em> now keeps it removed (stored as an empty link) unless you let Panopto fill it, so a link found in Panopto doesn't take its place.</li>
         </ul>
       </description>
     </release>

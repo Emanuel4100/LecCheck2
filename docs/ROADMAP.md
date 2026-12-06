@@ -134,6 +134,14 @@
   puts itself in front of libepoxy's eglChooseConfig and asks again for the bound API
   when such a request finds nothing: Impeller on the GPU as before. Only if GDK still has
   no OpenGL context does it start Flutter's software renderer (Skia, Impeller off).
+- **Smoother, quieter Windows** (2.1.1-beta): the theme picker builds each preset's colors
+  once instead of ~10 full themes per frame of the theme animation; screens rebuild when
+  the window's size class changes, not on every pixel of a resize; one date formatter per
+  language and 24-hour setting. The setup shows "LecCheck" as publisher, skips the folder
+  and Ready pages, has wizard images from the icon, closes an open LecCheck itself, and
+  uninstalling asks (No by default) whether to delete the data. Updates run the setup with
+  no window; Restart shows "Updating LecCheck…", and the next start says "Updated to …"
+  with What's new, or that it didn't install.
 - **Home, course chips, a version scheme** (2.1.0-beta): versions are `2.feature.fix` with
   a `-beta` label from here on. The Today tab is Home with a house icon; Needs marking has
   a chip per course, and Mark all attended asks first and marks only what's shown; tapping
@@ -178,6 +186,11 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Still open
 
+- **2.1.1-beta** (built 2026-12-06): the owner tries the new setup on Windows (it closes an
+  open LecCheck, Installed apps shows "LecCheck", uninstall's data question answered No
+  keeps the data) and reviews the Hebrew (`updateClosing*`, `updatedTo`,
+  `updateNotInstalled`, `updateSetupReady`, the setup's `DeleteData`). The first update
+  that shows "Updating LecCheck…" and "Updated to …" is 2.1.1-beta → the next release.
 - **2.1.0-beta** (planned and built 2026-12-05; its Hebrew reviewed by the owner the same
   day): the owner tries the course chips, Mark all's question, the round days and a "How
   was class?" tap on the phone.
