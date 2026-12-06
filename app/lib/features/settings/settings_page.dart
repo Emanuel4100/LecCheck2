@@ -508,8 +508,15 @@ class _ThemePresetPicker extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final selected = ref.watch(appearanceProvider.select((a) => a.preset));
     final custom = ref.watch(appearanceProvider.select((a) => a.customColor));
-    final brightness = Theme.of(context).brightness;
-    final motion = AppMotion.of(context);
+    // Not Theme.of: it changes on every frame of the 400 ms theme animation,
+    // which rebuilt every tile per frame.
+    final brightness = switch (ref.watch(
+      appearanceProvider.select((a) => a.mode),
+    )) {
+      ThemeMode.light => Brightness.light,
+      ThemeMode.dark => Brightness.dark,
+      ThemeMode.system => MediaQuery.platformBrightnessOf(context),
+    };
     // iPhone has no wallpaper colors; desktops offer their accent color.
     final presets = [
       for (final p in ThemePreset.values)
@@ -549,55 +556,86 @@ class _ThemePresetPicker extends ConsumerWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 12),
         itemBuilder: (context, i) {
           final preset = presets[i];
-          final scheme = preset == ThemePreset.wallpaper
-              ? Theme.of(context).colorScheme
-              : AppTheme.build(
-                  preset: preset,
-                  brightness: brightness,
-                  customSeed: custom,
-                ).colorScheme;
           final isSelected = preset == selected;
-          // Custom before a color was picked: an icon instead of colors.
-          final unpicked = preset == ThemePreset.custom && custom == null;
-          return GestureDetector(
-            key: ValueKey('preset-${preset.name}'),
-            onTap: preset == ThemePreset.custom
-                ? pickCustom
-                : () => ref.read(appearanceProvider.notifier).setPreset(preset),
-            child: Column(
-              children: [
-                AnimatedContainer(
-                  duration: motion.medium,
-                  curve: motion.spatialFast,
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    color: scheme.surfaceContainerHigh,
-                    borderRadius: BorderRadius.circular(isSelected ? 20 : 36),
-                    border: Border.all(
-                      color: isSelected
-                          ? scheme.primary
-                          : scheme.outlineVariant,
-                      width: isSelected ? 3 : 1,
-                    ),
+          final tile = _PresetTile(
+            // The accent/wallpaper tile shows the live theme's colors.
+            scheme: preset == ThemePreset.wallpaper
+                ? null
+                : AppTheme.scheme(
+                    preset: preset,
+                    brightness: brightness,
+                    customSeed: custom,
                   ),
-                  padding: const EdgeInsets.all(12),
-                  child: unpicked
-                      ? Icon(LecIcons.palette, color: scheme.primary, size: 28)
-                      : _Swatches(scheme),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  name(preset),
-                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    fontWeight: isSelected ? FontWeight.w700 : null,
-                  ),
-                ),
-              ],
+            selected: isSelected,
+            // Custom before a color was picked: an icon instead of colors.
+            unpicked: preset == ThemePreset.custom && custom == null,
+            label: name(preset),
+          );
+          return RepaintBoundary(
+            child: GestureDetector(
+              key: ValueKey('preset-${preset.name}'),
+              onTap: preset == ThemePreset.custom
+                  ? pickCustom
+                  : () =>
+                        ref.read(appearanceProvider.notifier).setPreset(preset),
+              child: tile,
             ),
           );
         },
       ),
+    );
+  }
+}
+
+/// One theme in the picker: its colors in a tile that rounds into a squircle
+/// when chosen, and its name.
+class _PresetTile extends StatelessWidget {
+  const _PresetTile({
+    required this.scheme,
+    required this.selected,
+    required this.unpicked,
+    required this.label,
+  });
+
+  /// Null: the app's current scheme (the accent/wallpaper preset).
+  final ColorScheme? scheme;
+  final bool selected;
+  final bool unpicked;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = this.scheme ?? theme.colorScheme;
+    final motion = AppMotion.of(context);
+    return Column(
+      children: [
+        AnimatedContainer(
+          duration: motion.medium,
+          curve: motion.spatialFast,
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(selected ? 20 : 36),
+            border: Border.all(
+              color: selected ? scheme.primary : scheme.outlineVariant,
+              width: selected ? 3 : 1,
+            ),
+          ),
+          padding: const EdgeInsets.all(12),
+          child: unpicked
+              ? Icon(LecIcons.palette, color: scheme.primary, size: 28)
+              : _Swatches(scheme),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          label,
+          style: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: selected ? FontWeight.w700 : null,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -654,11 +692,13 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final color = _color(_hue);
-    final scheme = AppTheme.build(
-      preset: ThemePreset.custom,
+    // Only the scheme, not a whole theme, on every slider step. Uncached:
+    // dragging would fill the cache with hues nobody keeps.
+    final scheme = ColorScheme.fromSeed(
+      seedColor: color,
       brightness: Theme.of(context).brightness,
-      customSeed: color,
-    ).colorScheme;
+      dynamicSchemeVariant: ThemePreset.custom.variant,
+    );
     return AlertDialog(
       title: Text(l.customColorTitle),
       content: SizedBox(

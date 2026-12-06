@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Settings → Appearance is smooth again.** Choosing a color theme or switching light and
+  dark no longer stutters, most noticeably on Windows: LecCheck now works out each theme's
+  colors once instead of on every frame of the change.
+
 ## 2.1.0-beta — 2026-12-05
 
 - **New version numbers.** From this release, the version says what changed: the middle

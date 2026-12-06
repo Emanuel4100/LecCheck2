@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +10,64 @@ import 'motion.dart';
 
 /// Builds the Material 3 (Expressive-styled) theme for a preset.
 abstract final class AppTheme {
+  /// `ColorScheme.fromSeed` runs HCT math for every role: costly enough that
+  /// the theme picker, which shows every preset, dropped frames rebuilding
+  /// them. The inputs are few (presets × brightness, one custom color).
+  static final _schemes =
+      <(Color, Brightness, DynamicSchemeVariant), ColorScheme>{};
+
+  /// Whole themes, so app rebuilds that don't change the theme (language,
+  /// 24-hour time, a repeated accent-color event) reuse it.
+  static final _themes =
+      <
+        (
+          ThemePreset,
+          Brightness,
+          ColorScheme?,
+          Color?,
+          bool,
+          TargetPlatform,
+        ),
+        ThemeData
+      >{};
+
+  static const _cacheLimit = 32;
+
+  static V _cached<K, V>(Map<K, V> cache, K key, V Function() make) {
+    final hit = cache[key];
+    if (hit != null) return hit;
+    if (cache.length >= _cacheLimit) cache.remove(cache.keys.first);
+    return cache[key] = make();
+  }
+
+  /// The color scheme a seeded [preset] makes (cached). For
+  /// [ThemePreset.wallpaper] this is its fallback, used when the platform
+  /// gives no colors.
+  static ColorScheme scheme({
+    required ThemePreset preset,
+    required Brightness brightness,
+    Color? customSeed,
+  }) => seeded(
+    preset == ThemePreset.custom ? customSeed ?? preset.seed : preset.seed,
+    brightness,
+    preset.variant,
+  );
+
+  /// A cached `ColorScheme.fromSeed`.
+  static ColorScheme seeded(
+    Color seed,
+    Brightness brightness,
+    DynamicSchemeVariant variant,
+  ) => _cached(
+    _schemes,
+    (seed, brightness, variant),
+    () => ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: brightness,
+      dynamicSchemeVariant: variant,
+    ),
+  );
+
   static ThemeData build({
     required ThemePreset preset,
     required Brightness brightness,
@@ -16,15 +75,36 @@ abstract final class AppTheme {
     Color? customSeed,
     bool pureBlack = false,
   }) {
-    var scheme = preset == ThemePreset.wallpaper && wallpaperScheme != null
-        ? wallpaperScheme
-        : ColorScheme.fromSeed(
-            seedColor: preset == ThemePreset.custom
-                ? customSeed ?? preset.seed
-                : preset.seed,
-            brightness: brightness,
-            dynamicSchemeVariant: preset.variant,
-          );
+    final wallpaper = preset == ThemePreset.wallpaper ? wallpaperScheme : null;
+    final custom = preset == ThemePreset.custom ? customSeed : null;
+    final black = pureBlack && brightness == Brightness.dark;
+    return _cached(
+      _themes,
+      (preset, brightness, wallpaper, custom, black, defaultTargetPlatform),
+      () => _build(
+        preset: preset,
+        brightness: brightness,
+        wallpaperScheme: wallpaper,
+        customSeed: custom,
+        pureBlack: black,
+      ),
+    );
+  }
+
+  static ThemeData _build({
+    required ThemePreset preset,
+    required Brightness brightness,
+    ColorScheme? wallpaperScheme,
+    Color? customSeed,
+    bool pureBlack = false,
+  }) {
+    var scheme =
+        wallpaperScheme ??
+        AppTheme.scheme(
+          preset: preset,
+          brightness: brightness,
+          customSeed: customSeed,
+        );
     if (pureBlack && brightness == Brightness.dark) {
       scheme = scheme.copyWith(
         surface: Colors.black,
