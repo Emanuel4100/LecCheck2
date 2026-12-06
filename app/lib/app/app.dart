@@ -9,6 +9,7 @@ import 'providers.dart';
 import 'router.dart';
 import 'sync_providers.dart';
 import 'theme/app_theme.dart';
+import 'widgets/common.dart';
 import 'window_frame.dart';
 
 class LecCheckApp extends ConsumerWidget {
@@ -71,7 +72,9 @@ class LecCheckApp extends ConsumerWidget {
               // fl_chart still uses package:flutter/material; the bridge lets
               // its widgets resolve our material_ui theme until it migrates.
               // ignore: deprecated_member_use
-              child: MaterialUiCompatibilityBridge(child: child!),
+              child: MaterialUiCompatibilityBridge(
+                child: WindowSizeScope(child: child!),
+              ),
             ),
           ),
         ),

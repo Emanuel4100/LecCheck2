@@ -5,6 +5,8 @@
 - **Settings → Appearance is smooth again.** Choosing a color theme or switching light and
   dark no longer stutters, most noticeably on Windows: LecCheck now works out each theme's
   colors once instead of on every frame of the change.
+- **Smoother window resizing on Windows and Linux.** Dragging the window's edge no longer
+  redraws every screen at each step, only when the layout actually changes.
 
 ## 2.1.0-beta — 2026-12-05
 

@@ -173,7 +173,11 @@ enum WindowSize {
   expanded,
   large;
 
+  /// The window's size class. Under [WindowSizeScope] (the whole app) the
+  /// caller rebuilds only when the class changes, not on every pixel of a
+  /// desktop window resize.
   static WindowSize of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_WindowSizeClass>()?.size ??
       fromWidth(MediaQuery.sizeOf(context).width);
 
   static WindowSize fromWidth(double width) {
@@ -185,6 +189,30 @@ enum WindowSize {
 
   /// Room for side-by-side panes (840 dp and up).
   bool get isWide => index >= expanded.index;
+}
+
+/// Gives [WindowSize.of] to everything below it. Only this widget follows
+/// the window's exact width; the widgets that ask for the size class rebuild
+/// when it changes.
+class WindowSizeScope extends StatelessWidget {
+  const WindowSizeScope({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _WindowSizeClass(
+    size: WindowSize.fromWidth(MediaQuery.sizeOf(context).width),
+    child: child,
+  );
+}
+
+class _WindowSizeClass extends InheritedWidget {
+  const _WindowSizeClass({required this.size, required super.child});
+
+  final WindowSize size;
+
+  @override
+  bool updateShouldNotify(_WindowSizeClass oldWidget) => oldWidget.size != size;
 }
 
 /// Centers a sliver at most [maxWidth] wide in whatever width it gets.
