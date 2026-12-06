@@ -12,6 +12,19 @@ import '../l10n/gen/app_localizations.dart';
 class Fmt {
   Fmt(this.locale, {required this.use24h});
 
+  /// The app's formatter, reused while the language and 24-hour setting stay
+  /// the same, so the date formats it has built are kept: the app root
+  /// rebuilds on every frame of a theme change.
+  factory Fmt.shared(String locale, {required bool use24h}) {
+    final last = _shared;
+    if (last != null && last.locale == locale && last.use24h == use24h) {
+      return last;
+    }
+    return _shared = Fmt(locale, use24h: use24h);
+  }
+
+  static Fmt? _shared;
+
   final String locale;
   final bool use24h;
 

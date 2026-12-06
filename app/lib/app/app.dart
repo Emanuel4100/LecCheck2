@@ -64,7 +64,7 @@ class LecCheckApp extends ConsumerWidget {
           child: WindowFrameTheme(
             brightness: Theme.of(context).brightness,
             child: FmtScope(
-              fmt: Fmt(
+              fmt: Fmt.shared(
                 Localizations.localeOf(context).toLanguageTag(),
                 use24h: use24h ?? MediaQuery.alwaysUse24HourFormatOf(context),
               ),
