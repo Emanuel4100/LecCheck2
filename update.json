@@ -1,23 +1,23 @@
 {
   "beta": {
-    "version": "2.1.0-beta",
-    "build": 35,
-    "date": "2026-12-05",
-    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.1.0-beta",
-    "notes": "- **New version numbers.** From this release, the version says what changed: the middle\n  number goes up with new features and redesigns, the last one with fixes (2.1.0, then\n  2.1.1 for a fix). It stays a beta until it's ready.\n- **Today is now Home**, with a house icon: it shows more than today's classes.\n- **Needs marking, one course at a time.** When classes wait in two or more courses,\n  buttons above the list show one course's classes. **Mark all attended** asks first now,\n  and marks only the classes shown.\n- **Tapping \"How was class?\"** opens that class, to mark it or add a note.\n- **The semester form**: \"Week starts on\" is a menu, and the days shown in the week are one\n  row of round buttons, like the days of a meeting and of the course builder.\n- **Deleting a semester** says which one, and how many courses go with it.\n- **Find in Panopto** is in every class's recording field. Where this device can't look,\n  it says why: Panopto isn't set up yet, it's set up on another device, or its sign-in\n  expired, with the button that fixes it.\n- **Fixes**: Home's **Open link** could open a course's email address instead of its class\n  link; emails and phone numbers are skipped now, and an email address saved as a link\n  opens your mail app. Pasting LecCheck's instructions into the chatbot import's reply box\n  offered to add the example course; it now says to paste them into the chatbot. The new\n  semester's name can always be changed before adding it, also when the chatbot wrote one,\n  and stays when you go Back. Its list of courses showed the number of meetings beside the\n  name when the name ended in a letter or digit of the other language (\"\u05d7\u05d3\u05d5\"\u05d0 I\").",
-    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.0-beta/LecCheck-2.1.0-beta-android-arm64.apk",
-    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.0-beta/LecCheck-2.1.0-beta-android.apk",
-    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.0-beta/LecCheck-2.1.0-beta-windows-setup.exe",
+    "version": "2.1.1-beta",
+    "build": 36,
+    "date": "2026-12-06",
+    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.1.1-beta",
+    "notes": "- **Settings \u2192 Appearance is smooth again.** Choosing a color theme or switching light and\n  dark no longer stutters, most noticeably on Windows: LecCheck now works out each theme's\n  colors once instead of on every frame of the change.\n- **Smoother window resizing on Windows and Linux.** Dragging the window's edge no longer\n  redraws every screen at each step, only when the layout actually changes.\n- **A friendlier Windows setup.** Fewer pages to click through, LecCheck's own colors and\n  icon, and if LecCheck is open the setup closes it for you. Installed apps now shows the\n  publisher as **LecCheck**. Uninstalling asks whether to delete your data too: **No** is\n  the default and keeps it for a later install.\n- **Updates install quietly, and say so.** After **Restart**, LecCheck shows \"Updating\n  LecCheck\u2026\" for a moment, closes, and opens again with the new version a few seconds later,\n  with no setup window in between on Windows. It then says **Updated to \u2026** once, with\n  **What's new**, or that the update didn't install so you can try again. If the setup\n  runs into a problem, its message still shows.",
+    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.1-beta/LecCheck-2.1.1-beta-android-arm64.apk",
+    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.1-beta/LecCheck-2.1.1-beta-android.apk",
+    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.1-beta/LecCheck-2.1.1-beta-windows-setup.exe",
     "flatpakref": "https://emanuel4100.github.io/LecCheck2/leccheck.flatpakref",
     "sha256": {
-      "androidArm64": "5b648fe1b2a8538f8cbf883ee1d0d626d40eaa4220b70f40ff6c7ee939393851",
-      "androidUniversal": "c72f3910a6125550cae9ddfbe6235bda77dc1b328a3b49483fa33c0e7cb50bef",
-      "windows": "e3fc1673463a237de82403eceac7e1af2490bfed8b075aa73937655c68d4c712"
+      "androidArm64": "3c133b13c314d6aeee1adde07ebcad55b95dbcd117a2b7db070091ba27b24304",
+      "androidUniversal": "ff44a3f6489de671559a0563ee0c51bcfa53e0ee40355f8475ed863dd3e40885",
+      "windows": "661c459341dccbc025524f0d36f2cc27804810a9554d718c21de9c1d41f6d51d"
     },
     "size": {
       "androidArm64": 29093835,
-      "androidUniversal": 81303962,
-      "windows": 14023517
+      "androidUniversal": 81320342,
+      "windows": 14071053
     }
   }
 }
