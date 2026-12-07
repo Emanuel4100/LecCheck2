@@ -198,8 +198,10 @@ These are built and compile, but have only been exercised in tests so far:
 - **2.2.0-beta** (planned and built 2026-12-07): `REPORTS_GITHUB_TOKEN` is on the Worker
   since 2026-12-07 (the health check says `"reports":"ok"`); it expires 2027-03-07, with a
   reminder in the owner's calendar on 2027-02-28. Its Hebrew and 2.1.1's were reviewed the
-  same day. The owner sends a test report and tries the Week direction on the phone and
-  the desktop.
+  same day; then LecCheck became masculine in Hebrew (the owner's choice: 28 strings and the
+  setup's `CloseLecCheck`, on the review page as round 2026-12-07b). A test Flatpak (branch
+  `test`, 2.2.0-beta with build 36) is installed on the owner's PC. The owner sends a test
+  report and tries the Week direction on the phone and the desktop.
 - **2.1.1-beta** (built 2026-12-06): the owner tries the new setup on Windows (it closes an
   open LecCheck, Installed apps shows "LecCheck", uninstall's data question answered No
   keeps the data); its Hebrew was reviewed on 2026-12-07. The first update
