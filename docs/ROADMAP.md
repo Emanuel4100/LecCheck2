@@ -134,6 +134,15 @@
   puts itself in front of libepoxy's eglChooseConfig and asks again for the bound API
   when such a request finds nothing: Impeller on the GPU as before. Only if GDK still has
   no OpenGL context does it start Flutter's software renderer (Skia, Impeller off).
+- **Week direction, reports that work, course buttons that fit** (2.2.0-beta): Settings →
+  Appearance → Week direction (Automatic / Left to right / Right to left, on this device):
+  Week's grid, arrows, swipe, ←/→, the sidebar's month and the round day buttons follow
+  it, class tiles keep the language's direction. Report a problem never worked (the Worker
+  had no `REPORTS_GITHUB_TOKEN` since reports were added): `GET /v1/reports` says on opening
+  whether reports work, Send says what happened (sent, saved, off, too many, refused), a
+  failed filing doesn't count against the limit, `fitReport` keeps reports under 64 KB, and
+  the health check warns when reports don't work. Needs marking's course chips wrap, long
+  names cut with "…" and a tooltip.
 - **Smoother, quieter Windows** (2.1.1-beta): the theme picker builds each preset's colors
   once instead of ~10 full themes per frame of the theme animation; screens rebuild when
   the window's size class changes, not on every pixel of a resize; one date formatter per
@@ -186,10 +195,16 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Still open
 
+- **2.2.0-beta** (planned and built 2026-12-07): the owner sets `REPORTS_GITHUB_TOKEN` on
+  the Worker (docs/SETUP.md "Bug reports"; Claude never sees it) and sends a test report;
+  Claude adds a calendar reminder a week before the token expires. The owner reviews the
+  Hebrew (round 2026-12-07 on the review page, with 2.1.1's strings) and tries the Week
+  direction on the phone and the desktop.
 - **2.1.1-beta** (built 2026-12-06): the owner tries the new setup on Windows (it closes an
   open LecCheck, Installed apps shows "LecCheck", uninstall's data question answered No
   keeps the data) and reviews the Hebrew (`updateClosing*`, `updatedTo`,
-  `updateNotInstalled`, `updateSetupReady`, the setup's `DeleteData`). The first update
+  `updateNotInstalled`, `updateSetupReady`, the setup's `DeleteData`: on the review page's
+  2026-12-07 round). The first update
   that shows "Updating LecCheck…" and "Updated to …" is 2.1.1-beta → the next release.
 - **2.1.0-beta** (planned and built 2026-12-05; its Hebrew reviewed by the owner the same
   day): the owner tries the course chips, Mark all's question, the round days and a "How
@@ -233,7 +248,7 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Next: 2.2.0-beta (planned 2026-12-05, no database change)
+## Next: 2.3.0-beta (planned 2026-12-05 as 2.2.0, no database change)
 
 - **Missed becomes "Watch later"** everywhere (status buttons, swipe, the past-classes review,
   the widget, filters), stored as `missed` as before so older versions keep working. The
@@ -246,9 +261,9 @@ These are built and compile, but have only been exercised in tests so far:
 - **Show in Week** from a session: Week moves to its week and hour and the tile pulses.
 - **What a restore will change**: one page for importing a file and restoring an automatic
   backup (which shows nothing today): new, changed and removed courses and meetings, and how
-  many marks differ per course. May move to 2.3.0-beta.
+  many marks differ per course. May move to 2.4.0-beta.
 
-## Then: 2.3.0-beta, the database release (schema v7)
+## Then: 2.4.0-beta, the database release (schema v7)
 
 - **An older LecCheck opening a newer database** (above): first, before any column is added.
 - **A subject for each class**.
@@ -335,6 +350,9 @@ goes once nobody is left on the tarball.
   "Panopto isn't set up", the pasted instructions, the semester name, the delete name, Mark
   all's question, Needs marking by course, a new name for Today, the semester form, the
   notification tap, the version scheme).
+- Done in 2.1.1-beta: the Appearance tab's lag on Windows, the publisher shown as Emanuel.
+- Done in 2.2.0-beta: the owner's note of 2026-12-06 (long course names under Mark all, a
+  report section that works, a right-to-left Week in English).
 
 ## Panopto recordings: after the experimental release
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.2.0-beta — 2026-12-07
+
+- **Choose which way Week runs.** Settings → Appearance → **Week direction**: Automatic
+  follows the language as before, or pick **Left to right** or **Right to left** whatever
+  the language is. The hours move to the side the week starts from, and the arrows, swipes
+  and ←/→ keys go forward along the days. The month in the desktop sidebar and the round
+  day buttons in forms follow it too; class names still read as your language does.
+- **Report a problem works.** Reports now reach the developer. If they can't be sent
+  right now, the page says so when you open it, before you write anything, and after
+  **Send** it says what really happened: sent, saved to send later, switched off for now,
+  or too many today. A long log no longer makes a report too big to send.
+- **Course buttons that fit.** Under Needs marking, the buttons for each course go onto a
+  second line when they don't fit, instead of running off the screen (on a computer they
+  couldn't be reached at all). A long name ends with "…", and the whole name shows when
+  you point at it or press and hold.
+
 ## 2.1.1-beta — 2026-12-06
 
 - **Settings → Appearance is smooth again.** Choosing a color theme or switching light and
