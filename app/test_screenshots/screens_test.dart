@@ -982,6 +982,12 @@ void main() {
       await _go(tester, c, '/week');
       await _shot(tester, '${locale}_${mode.name}_week_long_names');
     });
+
+    // Needs marking's course buttons wrap, long names cut with "…".
+    testWidgets('Home · long names · $locale', (tester) async {
+      await _pumpApp(tester, locale: locale, mode: mode, longNames: true);
+      await _shot(tester, '${locale}_${mode.name}_today_long_names');
+    });
   }
 
   testWidgets('Onboarding', (tester) async {

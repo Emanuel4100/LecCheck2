@@ -1108,9 +1108,11 @@ void main() {
     expect(find.text('3 sessions'), findsOneWidget);
 
     final physics = find.descendant(of: chips, matching: find.text('Physics'));
-    // The row scrolls sideways on a phone.
-    await tester.drag(chips, const Offset(-300, 0));
-    await _settle(tester);
+    // A short name needs no tooltip.
+    expect(
+      find.ancestor(of: physics, matching: find.byType(Tooltip)),
+      findsNothing,
+    );
     await tester.tap(physics);
     await _settle(tester);
     expect(find.text('2 sessions'), findsOneWidget);
@@ -1160,6 +1162,59 @@ void main() {
     unawaited(controller.respond(tap('after')));
     await _settle(tester);
     expect(find.byType(SessionSheet), findsOneWidget);
+  });
+
+  testWidgets('long course names end with … and the buttons wrap', (
+    tester,
+  ) async {
+    final (_, db) = await _start(tester);
+    const long = 'Advanced Computer Architecture and Parallel Systems';
+    for (final (i, name) in [long, '$long II'].indexed) {
+      await tester.runAsync(
+        () => ScheduleRepository(db).saveCourse(
+          CourseInfo(id: 'long$i', semesterId: 'sem', name: name),
+          meetings: [
+            MeetingRule(
+              id: 'long-m$i',
+              courseId: 'long$i',
+              type: SessionType.lecture,
+              kind: MeetingKind.weekly,
+              weekday: DateTime.sunday,
+              startMin: 600 + i * 120,
+              endMin: 720 + i * 120,
+            ),
+          ],
+          requirements: const [],
+        ),
+      );
+    }
+    await _settle(tester);
+    final chips = find.byKey(const ValueKey('needs-marking-courses'));
+    final labels = find.descendant(of: chips, matching: find.text(long));
+    expect(labels, findsOneWidget);
+    // Cut to fit, with the whole name as the tooltip.
+    expect(tester.getSize(labels).width, lessThanOrEqualTo(180));
+    expect(tester.widget<Text>(labels).overflow, TextOverflow.ellipsis);
+    expect(
+      find.descendant(
+        of: chips,
+        matching: find.byWidgetPredicate(
+          (w) => w is Tooltip && w.message == long,
+        ),
+      ),
+      findsOneWidget,
+    );
+    // Everything stays inside the screen: the buttons take more lines.
+    final screen = tester.getSize(find.byType(MaterialApp).first);
+    final tops = <double>{};
+    for (final chip in tester.widgetList<ChoiceChip>(
+      find.descendant(of: chips, matching: find.byType(ChoiceChip)),
+    )) {
+      final rect = tester.getRect(find.byWidget(chip));
+      expect(rect.right, lessThanOrEqualTo(screen.width));
+      tops.add(rect.top);
+    }
+    expect(tops.length, greaterThan(1));
   });
 
   testWidgets('deleting a semester names it and its courses', (tester) async {

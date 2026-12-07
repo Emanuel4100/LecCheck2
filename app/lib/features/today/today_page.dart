@@ -541,27 +541,25 @@ class _NeedsMarkingSectionState extends ConsumerState<_NeedsMarkingSection> {
         ),
         if (courses.length > 1)
           SliverToBoxAdapter(
-            child: SingleChildScrollView(
+            // Lines rather than a sideways row: every course stays in
+            // sight, and a mouse can't scroll a row sideways.
+            child: Padding(
               key: const ValueKey('needs-marking-courses'),
-              scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Row(
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
                 children: [
                   for (final c in [null, ...courses])
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 8),
-                      child: ChoiceChip(
-                        label: Text(
-                          c == null
-                              ? l.allCourses
-                              : c.shortName.isNotEmpty
-                              ? c.shortName
-                              : c.name,
-                        ),
-                        showCheckmark: false,
-                        selected: c?.id == course?.id,
-                        onSelected: (_) => setState(() => _course = c?.id),
-                      ),
+                    _CourseChip(
+                      label: c == null
+                          ? l.allCourses
+                          : c.shortName.isNotEmpty
+                          ? c.shortName
+                          : c.name,
+                      fullName: c?.name,
+                      selected: c?.id == course?.id,
+                      onSelected: () => setState(() => _course = c?.id),
                     ),
                 ],
               ),
@@ -619,6 +617,55 @@ class _NeedsMarkingSectionState extends ConsumerState<_NeedsMarkingSection> {
           ),
       ],
     );
+  }
+}
+
+/// One course's button above Needs marking. A long name ends with "…" so
+/// the buttons fit; the whole name is then the tooltip (hover or
+/// long-press).
+class _CourseChip extends StatelessWidget {
+  const _CourseChip({
+    required this.label,
+    required this.fullName,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  static const maxLabelWidth = 180.0;
+
+  final String label;
+
+  /// The course's name, or null for "All courses".
+  final String? fullName;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final chip = ChoiceChip(
+      label: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: maxLabelWidth),
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+      showCheckmark: false,
+      selected: selected,
+      onSelected: (_) => onSelected(),
+    );
+    final name = fullName;
+    if (name == null) return chip;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: theme.chipTheme.labelStyle ?? theme.textTheme.labelLarge,
+      ),
+      maxLines: 1,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final cut = painter.width > maxLabelWidth;
+    painter.dispose();
+    return name != label || cut ? Tooltip(message: name, child: chip) : chip;
   }
 }
 
