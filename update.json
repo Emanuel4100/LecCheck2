@@ -1,23 +1,23 @@
 {
   "beta": {
-    "version": "2.1.1-beta",
-    "build": 36,
-    "date": "2026-12-06",
-    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.1.1-beta",
-    "notes": "- **Settings \u2192 Appearance is smooth again.** Choosing a color theme or switching light and\n  dark no longer stutters, most noticeably on Windows: LecCheck now works out each theme's\n  colors once instead of on every frame of the change.\n- **Smoother window resizing on Windows and Linux.** Dragging the window's edge no longer\n  redraws every screen at each step, only when the layout actually changes.\n- **A friendlier Windows setup.** Fewer pages to click through, LecCheck's own colors and\n  icon, and if LecCheck is open the setup closes it for you. Installed apps now shows the\n  publisher as **LecCheck**. Uninstalling asks whether to delete your data too: **No** is\n  the default and keeps it for a later install.\n- **Updates install quietly, and say so.** After **Restart**, LecCheck shows \"Updating\n  LecCheck\u2026\" for a moment, closes, and opens again with the new version a few seconds later,\n  with no setup window in between on Windows. It then says **Updated to \u2026** once, with\n  **What's new**, or that the update didn't install so you can try again. If the setup\n  runs into a problem, its message still shows.",
-    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.1-beta/LecCheck-2.1.1-beta-android-arm64.apk",
-    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.1-beta/LecCheck-2.1.1-beta-android.apk",
-    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.1.1-beta/LecCheck-2.1.1-beta-windows-setup.exe",
+    "version": "2.2.0-beta",
+    "build": 37,
+    "date": "2026-12-07",
+    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.2.0-beta",
+    "notes": "- **Choose which way Week runs.** Settings \u2192 Appearance \u2192 **Week direction**: Automatic\n  follows the language as before, or pick **Left to right** or **Right to left** whatever\n  the language is. The hours move to the side the week starts from, and the arrows, swipes\n  and \u2190/\u2192 keys go forward along the days. The month in the desktop sidebar and the round\n  day buttons in forms follow it too; class names still read as your language does.\n- **Report a problem works.** Reports now reach the developer. If they can't be sent\n  right now, the page says so when you open it, before you write anything, and after\n  **Send** it says what really happened: sent, saved to send later, switched off for now,\n  or too many today. A long log no longer makes a report too big to send.\n- **Course buttons that fit.** Under Needs marking, the buttons for each course go onto a\n  second line when they don't fit, instead of running off the screen (on a computer they\n  couldn't be reached at all). A long name ends with \"\u2026\", and the whole name shows when\n  you point at it or press and hold.",
+    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.0-beta/LecCheck-2.2.0-beta-android-arm64.apk",
+    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.0-beta/LecCheck-2.2.0-beta-android.apk",
+    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.0-beta/LecCheck-2.2.0-beta-windows-setup.exe",
     "flatpakref": "https://emanuel4100.github.io/LecCheck2/leccheck.flatpakref",
     "sha256": {
-      "androidArm64": "3c133b13c314d6aeee1adde07ebcad55b95dbcd117a2b7db070091ba27b24304",
-      "androidUniversal": "ff44a3f6489de671559a0563ee0c51bcfa53e0ee40355f8475ed863dd3e40885",
-      "windows": "661c459341dccbc025524f0d36f2cc27804810a9554d718c21de9c1d41f6d51d"
+      "androidArm64": "f4844420816c2e2ecaf7853f90fb875ca68490122bb71aa585fe65d75a92d22a",
+      "androidUniversal": "0fed63466348a7dc8f52bc79b21543f876f1abb408b1c60535f8407e765ef9b9",
+      "windows": "016792c157a0f4301e0352e9aeaa968c143dd010d808db64ce47c3f176844213"
     },
     "size": {
-      "androidArm64": 29093835,
-      "androidUniversal": 81320342,
-      "windows": 14071053
+      "androidArm64": 29093923,
+      "androidUniversal": 81336814,
+      "windows": 14075140
     }
   }
 }
