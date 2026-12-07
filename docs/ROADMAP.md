@@ -195,16 +195,14 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Still open
 
-- **2.2.0-beta** (planned and built 2026-12-07): the owner sets `REPORTS_GITHUB_TOKEN` on
-  the Worker (docs/SETUP.md "Bug reports"; Claude never sees it) and sends a test report;
-  Claude adds a calendar reminder a week before the token expires. The owner reviews the
-  Hebrew (round 2026-12-07 on the review page, with 2.1.1's strings) and tries the Week
-  direction on the phone and the desktop.
+- **2.2.0-beta** (planned and built 2026-12-07): `REPORTS_GITHUB_TOKEN` is on the Worker
+  since 2026-12-07 (the health check says `"reports":"ok"`); it expires 2027-03-07, with a
+  reminder in the owner's calendar on 2027-02-28. Its Hebrew and 2.1.1's were reviewed the
+  same day. The owner sends a test report and tries the Week direction on the phone and
+  the desktop.
 - **2.1.1-beta** (built 2026-12-06): the owner tries the new setup on Windows (it closes an
   open LecCheck, Installed apps shows "LecCheck", uninstall's data question answered No
-  keeps the data) and reviews the Hebrew (`updateClosing*`, `updatedTo`,
-  `updateNotInstalled`, `updateSetupReady`, the setup's `DeleteData`: on the review page's
-  2026-12-07 round). The first update
+  keeps the data); its Hebrew was reviewed on 2026-12-07. The first update
   that shows "Updating LecCheck…" and "Updated to …" is 2.1.1-beta → the next release.
 - **2.1.0-beta** (planned and built 2026-12-05; its Hebrew reviewed by the owner the same
   day): the owner tries the course chips, Mark all's question, the round days and a "How

@@ -1181,7 +1181,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get time24h => 'תצוגת 24 שעות';
 
   @override
-  String get weekDirection => 'כיוון השבוע';
+  String get weekDirection => 'כיוון הלוח השבועי';
 
   @override
   String get weekDirectionAuto => 'אוטומטי (לפי השפה)';
@@ -1886,7 +1886,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateSetupReady =>
-      'מוכן. בהפעלה מחדש LecCheck נסגרת ונפתחת שוב עם הגרסה החדשה תוך כמה שניות.';
+      'מוכן. בהפעלה מחדש LecCheck נסגר ונפתח שוב עם הגרסה החדשה תוך כמה שניות.';
 
   @override
   String get updateFailedSetup =>
