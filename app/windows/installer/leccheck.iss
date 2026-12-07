@@ -81,7 +81,7 @@ Name: "he"; MessagesFile: "compiler:Languages\Hebrew.isl"
 
 [CustomMessages]
 en.CloseLecCheck=LecCheck is open. Close it, then choose OK to continue.
-he.CloseLecCheck=LecCheck פתוחה. סגרו אותה ובחרו "אישור" כדי להמשיך.
+he.CloseLecCheck=LecCheck פתוח. סגרו אותו ובחרו "אישור" כדי להמשיך.
 en.DeleteData=Also delete your LecCheck data on this computer?%n%nThis removes your semesters, courses, attendance, settings and backups saved here. If you sync with an account, your data stays in the account. It can't be undone.%n%nChoose No to keep it for a later install.
 he.DeleteData=למחוק גם את הנתונים של LecCheck במחשב הזה?%n%nפעולה זו מוחקת את הסמסטרים, הקורסים, הנוכחות, ההגדרות והגיבויים השמורים כאן. אם אתם מסנכרנים עם חשבון, הנתונים נשארים בחשבון. אי אפשר לבטל את המחיקה.%n%nבחרו "לא" כדי לשמור אותם להתקנה הבאה.
 

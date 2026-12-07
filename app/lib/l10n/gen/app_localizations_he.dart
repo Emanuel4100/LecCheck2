@@ -229,7 +229,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get builderCodeBody =>
-      'לפיו LecCheck מוצאת את ההקלטות של הקורס ב־Panopto. לא יודעים? דלגו: אפשר להוסיף אותו אחר כך.';
+      'לפיו LecCheck מוצא את ההקלטות של הקורס ב־Panopto. לא יודעים? דלגו: אפשר להוסיף אותו אחר כך.';
 
   @override
   String get builderLecturesTitle => 'מתי ההרצאות?';
@@ -517,7 +517,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoIntroBody =>
-      'האוניברסיטה שלכם מקליטה שיעורים ב־Panopto? LecCheck יכולה להוסיף לכל שיעור את קישור ההקלטה בעצמה, זמן קצר אחרי השיעור.';
+      'האוניברסיטה שלכם מקליטה שיעורים ב־Panopto? LecCheck יכול להוסיף לכל שיעור את קישור ההקלטה בעצמו, זמן קצר אחרי השיעור.';
 
   @override
   String get panoptoIntroHow =>
@@ -1402,7 +1402,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get signInNotInvited =>
-      'הסנכרון בענן נמצא בבטא סגורה, והחשבון הזה עדיין לא ברשימה. LecCheck ממשיכה לעבוד במכשיר הזה גם בלעדיו.';
+      'הסנכרון בענן נמצא בבטא סגורה, והחשבון הזה עדיין לא ברשימה. LecCheck ממשיך לעבוד במכשיר הזה גם בלעדיו.';
 
   @override
   String get syncSignedOutTitle => 'התנתקת מהחשבון';
@@ -1657,7 +1657,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get startTab => 'פתיחה במסך';
 
   @override
-  String get startTabSubtitle => 'המסך שבו LecCheck נפתחת במכשיר הזה';
+  String get startTabSubtitle => 'המסך שבו LecCheck נפתח במכשיר הזה';
 
   @override
   String get shortcutHelp => 'הצגת הרשימה הזו';
@@ -1689,7 +1689,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get remindersWhileOpen =>
-      'במחשב הזה התזכורות מופיעות כש-LecCheck פתוחה.';
+      'במחשב הזה התזכורות מופיעות כש-LecCheck פתוח.';
 
   @override
   String get remindersNotHere =>
@@ -1719,7 +1719,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get backgroundRestrictedSubtitle =>
-      'התזכורות לא יופיעו כל עוד LecCheck מוגבלת. יש להגדיר את השימוש בסוללה כ„ללא הגבלה”.';
+      'התזכורות לא יופיעו כל עוד LecCheck מוגבל. יש להגדיר את השימוש בסוללה כ„ללא הגבלה”.';
 
   @override
   String get batteryOptimized => 'אופטימיזציית הסוללה פועלת';
@@ -1750,7 +1750,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateLinuxHint =>
-      'LecCheck ל-Linux מגיעה עכשיו כ-Flatpak: בדף הגרסה מוסבר איך להתקין אותה.';
+      'LecCheck ל-Linux מגיע עכשיו כ-Flatpak: בדף הגרסה מוסבר איך להתקין אותו.';
 
   @override
   String get updateDownload => 'הורדה';
@@ -1838,7 +1838,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateFlatpakHint =>
-      'העדכונים מגיעים דרך Flatpak. בפעם הראשונה ייתכן שתופיע שאלה אם לאפשר ל-LecCheck לעדכן את עצמה.';
+      'העדכונים מגיעים דרך Flatpak. בפעם הראשונה ייתכן שתופיע שאלה אם לאפשר ל-LecCheck לעדכן את עצמו.';
 
   @override
   String get updateChecking => 'מתבצעת בדיקת הקובץ…';
@@ -1882,7 +1882,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateRestartFailed =>
-      'לא ניתן היה להפעיל מחדש את LecCheck. יש לסגור ולפתוח אותה שוב כדי להשתמש בגרסה החדשה.';
+      'לא ניתן היה להפעיל מחדש את LecCheck. יש לסגור ולפתוח אותו שוב כדי להשתמש בגרסה החדשה.';
 
   @override
   String get updateSetupReady =>
@@ -1894,13 +1894,13 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateWindowsHint =>
-      'העותק הזה של LecCheck לא הותקן בתוכנית ההתקנה שלה, ולכן הוא לא יכול להתעדכן בעצמו: אפשר להוריד את ההתקנה מהאתר.';
+      'העותק הזה של LecCheck לא הותקן בתוכנית ההתקנה שלו, ולכן הוא לא יכול להתעדכן בעצמו: אפשר להוריד את ההתקנה מהאתר.';
 
   @override
   String get updateClosingTitle => 'מעדכנים את LecCheck…';
 
   @override
-  String get updateClosingBody => 'היא תיפתח שוב תוך כמה שניות.';
+  String get updateClosingBody => 'הוא ייפתח שוב תוך כמה שניות.';
 
   @override
   String updatedTo(String version) {
@@ -1923,22 +1923,22 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get updateMoveHint =>
-      'LecCheck ל-Linux מגיעה עכשיו כ-Flatpak: כדי לקבל את הגרסה הזו צריך לעבור אליה.';
+      'LecCheck ל-Linux מגיע עכשיו כ-Flatpak: כדי לקבל את הגרסה הזו צריך לעבור אליה.';
 
   @override
-  String get moveTitle => 'LecCheck עוברת ל-Flatpak';
+  String get moveTitle => 'LecCheck עובר ל-Flatpak';
 
   @override
   String get moveIntro =>
-      'ב-Linux הגרסאות החדשות מגיעות כ-Flatpak, ולכן הגרסה הזו לא תתעדכן יותר. המעבר לוקח כמה דקות, ואחריו LecCheck מתעדכנת דרך Flatpak (וגם דרך מרכז התוכנה).';
+      'ב-Linux הגרסאות החדשות מגיעות כ-Flatpak, ולכן הגרסה הזו לא תתעדכן יותר. המעבר לוקח כמה דקות, ואחריו LecCheck מתעדכן דרך Flatpak (וגם דרך מרכז התוכנה).';
 
   @override
   String get moveSignedInNote =>
-      'החשבון שלך מחובר, ולכן הנתונים עוברים דרכו: יש להתחבר שוב ב-LecCheck החדשה.';
+      'החשבון שלך מחובר, ולכן הנתונים עוברים דרכו: יש להתחבר שוב ב-LecCheck החדש.';
 
   @override
   String get moveGuestNote =>
-      'הנתונים עוברים בגיבוי: יש לשמור אותו, ואז ב־LecCheck החדשה לבחור „המשך ללא חשבון” ואחר כך „ייבוא גיבוי”.';
+      'הנתונים עוברים בגיבוי: יש לשמור אותו, ואז ב־LecCheck החדש לבחור „המשך ללא חשבון” ואחר כך „ייבוא גיבוי”.';
 
   @override
   String get moveStepSync => 'סנכרון הנתונים';
@@ -1975,7 +1975,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get moveInstalling =>
-      'מתבצעת הורדה של LecCheck ושל סביבת ההרצה שהיא חולקת עם אפליקציות Flatpak אחרות…';
+      'מתבצעת הורדה של LecCheck ושל סביבת ההרצה שהוא חולק עם אפליקציות Flatpak אחרות…';
 
   @override
   String get moveInstalled => 'הותקן';
@@ -1998,7 +1998,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get moveReadyEmpty =>
-      'המעבר הסתיים. יש לפתוח את LecCheck כדי להגדיר אותה.';
+      'המעבר הסתיים. יש לפתוח את LecCheck כדי להגדיר אותו.';
 
   @override
   String get moveStart => 'מעבר';
@@ -2035,7 +2035,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get checkNow => 'לבדוק עכשיו';
 
   @override
-  String get upToDate => 'LecCheck מעודכנת';
+  String get upToDate => 'LecCheck מעודכן';
 
   @override
   String get upgradeRequired => 'יש לעדכן את LecCheck כדי להמשיך לסנכרן';
@@ -2363,14 +2363,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timetableWizPictureCodes =>
-      'מספרי קורסים בתמונה עוזרים: לפיהם LecCheck מוצאת את ההקלטות ב־Panopto.';
+      'מספרי קורסים בתמונה עוזרים: לפיהם LecCheck מוצא את ההקלטות ב־Panopto.';
 
   @override
   String get timetableWizChatTitle => 'שלחו אותה לצ׳אטבוט';
 
   @override
   String get timetableWizChatBody =>
-      'בחרו צ׳אטבוט: LecCheck מעתיקה בשבילו את ההוראות ופותחת אותו. בצ׳אט הדביקו אותן, צרפו את התמונה ושלחו.';
+      'בחרו צ׳אטבוט: LecCheck מעתיק בשבילו את ההוראות ופותח אותו. בצ׳אט הדביקו אותן, צרפו את התמונה ושלחו.';
 
   @override
   String get timetableWizChatOther =>
@@ -2462,7 +2462,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timetableCodesBody =>
-      'LecCheck מוצאת את ההקלטות של כל קורס ב־Panopto לפי המספר שלו. אפשר להוסיף אותם גם אחר כך.';
+      'LecCheck מוצא את ההקלטות של כל קורס ב־Panopto לפי המספר שלו. אפשר להוסיף אותם גם אחר כך.';
 
   @override
   String get timetableFillIn => 'השלימו את מה שחסר כדי להוסיף את הסמסטר.';
@@ -2501,11 +2501,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoIntro =>
-      'LecCheck יכולה למצוא את ההקלטה של כל שיעור ב־Panopto של האוניברסיטה ולמלא את הקישור אליה, כך ששיעורים שפספסתם יופיעו בהשלמת הקלטות מעצמם.';
+      'LecCheck יכול למצוא את ההקלטה של כל שיעור ב־Panopto של האוניברסיטה ולמלא את הקישור אליה, כך ששיעורים שפספסתם יופיעו בהשלמת הקלטות מעצמם.';
 
   @override
   String get panoptoWarning =>
-      'בדוק את הקישורים שנמצאו. LecCheck רק קוראת מ־Panopto, לא נוגעת בקישורים שהדבקתם או מחקתם, ואפשר להסיר בלחיצה אחת את כל הקישורים שהיא מצאה.';
+      'בדוק את הקישורים שנמצאו. LecCheck רק קורא מ־Panopto, לא נוגע בקישורים שהדבקתם או מחקתם, ואפשר להסיר בלחיצה אחת את כל הקישורים שהוא מצא.';
 
   @override
   String get panoptoSetUp => 'הגדרה';
@@ -2586,7 +2586,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoStepConnectBody =>
-      'Panopto תבקש מכם להתחבר עוד פעם בדפדפן. אחר כך LecCheck תתחיל לחפש את ההקלטות שלכם.';
+      'Panopto תבקש מכם להתחבר עוד פעם בדפדפן. אחר כך LecCheck יתחיל לחפש את ההקלטות שלכם.';
 
   @override
   String get panoptoConnect => 'התחברות';
@@ -2600,7 +2600,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoWarnBody =>
-      'LecCheck תקרא את התיקיות של הקורסים שלכם ב־Panopto בעזרת ה־API client שיצרתם, ותמלא קישורים להקלטות בשיעורים שאין להם קישור.\n\n• קישורים שהיא מוצאת מסומנים „נמצא ב־Panopto”. היא לא משנה קישורים שהדבקתם או מחקתם.\n• בדקו אותם: קישור שגוי אפשר למחוק או להחליף כמו כל קישור.\n• כשאתם מחוברים ל־LecCheck, הגדרת Panopto וההתחברות מוצפנות במכשירים שלכם: השרת של LecCheck שומר אותן בשביל המכשירים האחרים אבל לא יכול לקרוא אותן. ניתוק מוחק אותן, ויכול גם להסיר את כל הקישורים שנמצאו.';
+      'LecCheck יקרא את התיקיות של הקורסים שלכם ב־Panopto בעזרת ה־API client שיצרתם, וימלא קישורים להקלטות בשיעורים שאין להם קישור.\n\n• קישורים שהוא מוצא מסומנים „נמצא ב־Panopto”. הוא לא משנה קישורים שהדבקתם או מחקתם.\n• בדקו אותם: קישור שגוי אפשר למחוק או להחליף כמו כל קישור.\n• כשאתם מחוברים ל־LecCheck, הגדרת Panopto וההתחברות מוצפנות במכשירים שלכם: השרת של LecCheck שומר אותן בשביל המכשירים האחרים אבל לא יכול לקרוא אותן. ניתוק מוחק אותן, ויכול גם להסיר את כל הקישורים שנמצאו.';
 
   @override
   String get panoptoWarnContinue => 'המשך';
@@ -2892,7 +2892,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoAskFindBody =>
-      'מחקתם את הקישור. LecCheck יכולה למלא את ההקלטה של השיעור הזה מ־Panopto, או להשאיר אותו ריק.';
+      'מחקתם את הקישור. LecCheck יכול למלא את ההקלטה של השיעור הזה מ־Panopto, או להשאיר אותו ריק.';
 
   @override
   String get panoptoFindHere => 'חפש ב־Panopto';
@@ -3006,7 +3006,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoAskFoundBody =>
-      'מחקתם קישור ש־Panopto מצאה. אם הוא היה שגוי, LecCheck לא תמלא את השיעור הזה שוב; עדיין אפשר להדביק קישור.';
+      'מחקתם קישור ש־Panopto מצאה. אם הוא היה שגוי, LecCheck לא ימלא את השיעור הזה שוב; עדיין אפשר להדביק קישור.';
 
   @override
   String get panoptoRemoveIt => 'כן, למחוק';
