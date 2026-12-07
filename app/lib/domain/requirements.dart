@@ -26,6 +26,7 @@ class RequirementProgress {
     required this.attended,
     required this.absences,
     required this.remaining,
+    this.recordingAbsences = 0,
   });
 
   final AttendanceRequirement requirement;
@@ -41,6 +42,10 @@ class RequirementProgress {
   /// Sessions not decided yet (future or unmarked).
   final int remaining;
 
+  /// Watched recordings and read summaries counted in [absences], because
+  /// the requirement doesn't let recordings count.
+  final int recordingAbsences;
+
   @override
   bool operator ==(Object other) =>
       other is RequirementProgress &&
@@ -49,11 +54,19 @@ class RequirementProgress {
       other.required == required &&
       other.attended == attended &&
       other.absences == absences &&
-      other.remaining == remaining;
+      other.remaining == remaining &&
+      other.recordingAbsences == recordingAbsences;
 
   @override
-  int get hashCode =>
-      Object.hash(requirement, total, required, attended, absences, remaining);
+  int get hashCode => Object.hash(
+    requirement,
+    total,
+    required,
+    attended,
+    absences,
+    remaining,
+    recordingAbsences,
+  );
 
   int get maxAbsences => total - required;
 
@@ -83,6 +96,7 @@ RequirementProgress evaluateRequirement(
   var attended = 0;
   var absences = 0;
   var remaining = 0;
+  var recordingAbsences = 0;
   for (final o in courseSessions) {
     if (o.courseId != requirement.courseId) continue;
     if (requirement.type != null && o.type != requirement.type) continue;
@@ -98,6 +112,7 @@ RequirementProgress evaluateRequirement(
           attended++;
         } else {
           absences++;
+          recordingAbsences++;
         }
       case AttendanceStatus.missed:
       case AttendanceStatus.skipped:
@@ -117,5 +132,6 @@ RequirementProgress evaluateRequirement(
     attended: attended,
     absences: absences,
     remaining: remaining,
+    recordingAbsences: recordingAbsences,
   );
 }

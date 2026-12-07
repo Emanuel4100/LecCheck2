@@ -1045,34 +1045,48 @@ class AppLocalizationsHe extends AppLocalizations {
   String get attendance => 'נוכחות';
 
   @override
-  String get attendanceSubtitle =>
-      'נוכחות, צפייה או קריאת סיכום, מתוך המפגשים שנכחתם, השלמתם או החסרתם.';
-
-  @override
   String get attendanceHow => 'איך זה מחושב';
 
   @override
   String get attendanceExplained =>
-      'מפגשים שנכחתם בהם, צפיתם בהקלטה שלהם או קראתם את הסיכום שלהם, מתוך אלה ומהמפגשים שהחסרתם. מפגשים שדילגתם עליהם, שבוטלו או שעוד לא סימנתם לא נספרים.';
+      '„נכחתם” סופר רק מפגשים שהייתם בהם. „כולל הקלטות” סופר גם מפגשים שצפיתם בהקלטה שלהם או קראתם את הסיכום שלהם. שניהם מתוך המפגשים שנכחתם בהם, השלמתם או החסרתם: מפגשים שדילגתם עליהם, שבוטלו או שעוד לא סימנתם לא נספרים. דרישת הנוכחות של כל קורס קובעת בעצמה אם הקלטות נספרות.';
 
   @override
-  String get streak => 'רצף';
+  String get statsThisSemester => 'הסמסטר הזה';
 
   @override
-  String streakValue(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count מפגשים',
-      two: 'שני מפגשים',
-      one: 'מפגש אחד',
-    );
-    return '$_temp0';
+  String attendedOfTotal(int count, int total) {
+    return 'נכחתם ב-$count מתוך $total';
   }
 
   @override
-  String bestStreak(int count) {
-    return 'שיא: $count';
+  String withRecordingsOfTotal(int count, int total, int percent) {
+    return 'כולל הקלטות $count מתוך $total · $percent%';
+  }
+
+  @override
+  String get statsNotMarked => 'טרם סומן';
+
+  @override
+  String get statsToCome => 'עוד לא התקיימו';
+
+  @override
+  String get recordingsDontCount => 'הקלטות לא נספרות בדרישה הזו';
+
+  @override
+  String courseAttendedLine(int percent, int attended, int decided) {
+    return '$percent% נוכחות · $attended מתוך $decided';
+  }
+
+  @override
+  String caughtUpCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count השלמות',
+      one: 'השלמה אחת',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1082,25 +1096,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get byCourse => 'לפי קורס';
 
   @override
-  String get byType => 'לפי סוג';
-
-  @override
-  String get weeklyTrend => 'נוכחות שבועית';
-
-  @override
   String get statusMix => 'מפגשים שעברו';
 
   @override
   String get catchUp => 'השלמת הקלטות';
 
   @override
-  String get catchUpEmpty => 'אין מפגשים שהוחסרו ויש להם הקלטה.';
-
-  @override
   String get noDataYet => 'סמנו כמה מפגשים כדי לראות כאן נתונים.';
-
-  @override
-  String get requirementsOverview => 'דרישות נוכחות';
 
   @override
   String get account => 'חשבון';
@@ -2316,9 +2318,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get syncPausedSubtitle =>
       'שרת הסנכרון עמוס. השינויים שלך שמורים במכשיר הזה ויסונכרנו אז.';
-
-  @override
-  String get moreDetails => 'פרטים נוספים';
 
   @override
   String get accountSummary => 'התחברות וסנכרון';

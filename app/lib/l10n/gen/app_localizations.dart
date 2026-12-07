@@ -1844,12 +1844,6 @@ abstract class AppLocalizations {
   /// **'Attendance'**
   String get attendance;
 
-  /// No description provided for @attendanceSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Attended, watched or read the summary, out of sessions you attended, caught up on or missed.'**
-  String get attendanceSubtitle;
-
   /// No description provided for @attendanceHow.
   ///
   /// In en, this message translates to:
@@ -1859,26 +1853,56 @@ abstract class AppLocalizations {
   /// No description provided for @attendanceExplained.
   ///
   /// In en, this message translates to:
-  /// **'Sessions you attended, watched as a recording or read the summary of, out of those and the ones you missed. Skipped and canceled sessions, and ones you haven\'t marked yet, don\'t count.'**
+  /// **'Attended counts only the sessions you were in. With recordings also counts the ones you watched as a recording or read the summary of. Both are out of the sessions you attended, caught up on or missed: skipped and canceled sessions, and ones you haven\'t marked yet, don\'t count. Each course\'s attendance requirement decides for itself whether recordings count.'**
   String get attendanceExplained;
 
-  /// No description provided for @streak.
+  /// No description provided for @statsThisSemester.
   ///
   /// In en, this message translates to:
-  /// **'Streak'**
-  String get streak;
+  /// **'This semester'**
+  String get statsThisSemester;
 
-  /// No description provided for @streakValue.
+  /// No description provided for @attendedOfTotal.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
-  String streakValue(int count);
+  /// **'Attended {count} of {total}'**
+  String attendedOfTotal(int count, int total);
 
-  /// No description provided for @bestStreak.
+  /// No description provided for @withRecordingsOfTotal.
   ///
   /// In en, this message translates to:
-  /// **'Best: {count}'**
-  String bestStreak(int count);
+  /// **'With recordings {count} of {total} · {percent}%'**
+  String withRecordingsOfTotal(int count, int total, int percent);
+
+  /// No description provided for @statsNotMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not marked'**
+  String get statsNotMarked;
+
+  /// No description provided for @statsToCome.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to come'**
+  String get statsToCome;
+
+  /// No description provided for @recordingsDontCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Recordings don\'t count toward this requirement'**
+  String get recordingsDontCount;
+
+  /// No description provided for @courseAttendedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% attended · {attended} of {decided}'**
+  String courseAttendedLine(int percent, int attended, int decided);
+
+  /// No description provided for @caughtUpCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 caught up} other{{count} caught up}}'**
+  String caughtUpCount(int count);
 
   /// No description provided for @toMark.
   ///
@@ -1892,18 +1916,6 @@ abstract class AppLocalizations {
   /// **'By course'**
   String get byCourse;
 
-  /// No description provided for @byType.
-  ///
-  /// In en, this message translates to:
-  /// **'By type'**
-  String get byType;
-
-  /// No description provided for @weeklyTrend.
-  ///
-  /// In en, this message translates to:
-  /// **'Weekly attendance'**
-  String get weeklyTrend;
-
   /// No description provided for @statusMix.
   ///
   /// In en, this message translates to:
@@ -1916,23 +1928,11 @@ abstract class AppLocalizations {
   /// **'Catch up on recordings'**
   String get catchUp;
 
-  /// No description provided for @catchUpEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No missed sessions with a recording.'**
-  String get catchUpEmpty;
-
   /// No description provided for @noDataYet.
   ///
   /// In en, this message translates to:
   /// **'Mark a few sessions to see stats here.'**
   String get noDataYet;
-
-  /// No description provided for @requirementsOverview.
-  ///
-  /// In en, this message translates to:
-  /// **'Attendance requirements'**
-  String get requirementsOverview;
 
   /// No description provided for @account.
   ///
@@ -3883,12 +3883,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The sync server is busy. Your changes are saved on this device and sync then.'**
   String get syncPausedSubtitle;
-
-  /// No description provided for @moreDetails.
-  ///
-  /// In en, this message translates to:
-  /// **'More details'**
-  String get moreDetails;
 
   /// No description provided for @accountSummary.
   ///

@@ -429,20 +429,53 @@
   "removeOneTime": "הסרת המפגש החד-פעמי",
   "statsTitle": "סטטיסטיקה",
   "attendance": "נוכחות",
-  "attendanceSubtitle": "נוכחות, צפייה או קריאת סיכום, מתוך המפגשים שנכחתם, השלמתם או החסרתם.",
   "attendanceHow": "איך זה מחושב",
-  "attendanceExplained": "מפגשים שנכחתם בהם, צפיתם בהקלטה שלהם או קראתם את הסיכום שלהם, מתוך אלה ומהמפגשים שהחסרתם. מפגשים שדילגתם עליהם, שבוטלו או שעוד לא סימנתם לא נספרים.",
-  "streak": "רצף",
-  "streakValue": "{count, plural, =1{מפגש אחד} =2{שני מפגשים} other{{count} מפגשים}}",
-  "@streakValue": {
+  "attendanceExplained": "„נכחתם” סופר רק מפגשים שהייתם בהם. „כולל הקלטות” סופר גם מפגשים שצפיתם בהקלטה שלהם או קראתם את הסיכום שלהם. שניהם מתוך המפגשים שנכחתם בהם, השלמתם או החסרתם: מפגשים שדילגתם עליהם, שבוטלו או שעוד לא סימנתם לא נספרים. דרישת הנוכחות של כל קורס קובעת בעצמה אם הקלטות נספרות.",
+  "statsThisSemester": "הסמסטר הזה",
+  "attendedOfTotal": "נכחתם ב-{count} מתוך {total}",
+  "@attendedOfTotal": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }
   },
-  "bestStreak": "שיא: {count}",
-  "@bestStreak": {
+  "withRecordingsOfTotal": "כולל הקלטות {count} מתוך {total} · {percent}%",
+  "@withRecordingsOfTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsNotMarked": "טרם סומן",
+  "statsToCome": "עוד לא התקיימו",
+  "recordingsDontCount": "הקלטות לא נספרות בדרישה הזו",
+  "courseAttendedLine": "{percent}% נוכחות · {attended} מתוך {decided}",
+  "@courseAttendedLine": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "attended": {
+        "type": "int"
+      },
+      "decided": {
+        "type": "int"
+      }
+    }
+  },
+  "caughtUpCount": "{count, plural, =1{השלמה אחת} other{{count} השלמות}}",
+  "@caughtUpCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -451,13 +484,9 @@
   },
   "toMark": "לסימון",
   "byCourse": "לפי קורס",
-  "byType": "לפי סוג",
-  "weeklyTrend": "נוכחות שבועית",
   "statusMix": "מפגשים שעברו",
   "catchUp": "השלמת הקלטות",
-  "catchUpEmpty": "אין מפגשים שהוחסרו ויש להם הקלטה.",
   "noDataYet": "סמנו כמה מפגשים כדי לראות כאן נתונים.",
-  "requirementsOverview": "דרישות נוכחות",
   "account": "חשבון",
   "guestMode": "לא מחובר",
   "guestModeSubtitle": "הנתונים נשמרים רק במכשיר הזה.",
@@ -838,7 +867,6 @@
   "retry": "ניסיון חוזר",
   "syncPaused": "הסנכרון מושהה עד {time}",
   "syncPausedSubtitle": "שרת הסנכרון עמוס. השינויים שלך שמורים במכשיר הזה ויסונכרנו אז.",
-  "moreDetails": "פרטים נוספים",
   "accountSummary": "התחברות וסנכרון",
   "appearanceSummary": "ערכת נושא, שפה, שעה ושבוע",
   "notificationsSummary": "תזכורות לפני השיעור ואחריו",

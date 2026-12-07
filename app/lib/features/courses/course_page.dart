@@ -186,7 +186,12 @@ class CourseDetailView extends ConsumerWidget {
                           if (byType[type] case final counts?
                               when counts.decided > 0)
                             Text(
-                              '${type.label(l)}: ${counts.present}/${counts.decided}',
+                              [
+                                '${type.label(l)}: '
+                                    '${counts.attended}/${counts.decided}',
+                                if (counts.caughtUp > 0)
+                                  l.caughtUpCount(counts.caughtUp),
+                              ].join(' · '),
                               style: theme.textTheme.bodyMedium?.copyWith(
                                 color: tone.onContainer,
                               ),

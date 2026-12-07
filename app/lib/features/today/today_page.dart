@@ -167,13 +167,7 @@ class _WeekProgress extends ConsumerWidget {
     final fmt = Fmt.of(context);
     final theme = Theme.of(context);
     final today = ref.watch(todayProvider);
-    final week = calendar.weekNumberOf(today);
-    final total = calendar.weekCount;
-    final label = week < 1
-        ? l.beforeSemester(fmt.dayMonth(calendar.semester.start))
-        : week > total
-        ? l.afterSemester
-        : l.weekOfTotal(week, total);
+    final label = semesterWeekLabel(calendar, today, l, fmt);
     final progress = calendar.progressAt(today);
     final motion = AppMotion.of(context);
 

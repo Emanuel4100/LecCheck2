@@ -105,18 +105,20 @@ Every session has a status:
 | Status | Meaning | Counts in attendance % |
 |---|---|---|
 | Pending | Not marked yet | — |
-| Attended | You were there | yes (present) |
-| Watched recording | You caught up from the recording | yes (present) |
+| Attended | You were there | yes |
+| Watched recording | You caught up from the recording | in "with recordings" |
+| Read the summary | You caught up from the summary | in "with recordings" |
 | Missed | You weren't there | yes (absent) |
 | Skipped | Not relevant / skipped on purpose | not in %; counts as an absence for requirements |
 | Canceled | The class didn't happen | no |
 
-**Attendance %** = (attended + watched) ÷ (attended + watched + missed), over sessions
-that have started.
+**Attendance %** = attended ÷ (attended + watched + read the summary + missed), over
+sessions that have started. **With recordings** counts watched and read the summary as
+well. Each course's attendance requirement decides for itself whether recordings count.
 
 **Sessions that don't count**: when a course doesn't take attendance in a session (say,
 the first lecture), open it and turn off **Counts toward attendance** (or right-click it).
-It keeps its status, but is left out of the percentage, the streak and the requirement:
+It keeps its status, but is left out of the percentages and the requirement:
 a requirement of 80% of 10 lectures becomes 80% of 9. Lists show it with a small ✓̸ icon.
 
 Ways to mark:
@@ -274,11 +276,16 @@ to your other devices like any no-class day.
 
 ## Stats
 
-Attendance ring and semester progress, current and best **streak** (consecutive attended
-or watched sessions — missed or skipped break it), sessions waiting to be marked,
-requirement status per course, attendance per course and per type, a weekly trend chart,
-the mix of past statuses, and **catch up on recordings** (missed sessions that have a
-recording link).
+- **This semester**: the week, the attendance ring (classes you attended), **with
+  recordings** as a second number, and one bar of every class of the semester: attended,
+  watched, read the summary, missed, skipped, not marked yet and still to come. Tap
+  **Not marked** to go mark them on Home.
+- **By course**: one row per type (lecture, practice, lab), one square per class in date
+  order, colored by what happened; empty squares are classes still to come, faint ones
+  don't count toward attendance. Tap a square to open that class (hover or long-press
+  for its date and status). Under the rows: the requirement ("Can miss 1 more"), a note
+  when recordings don't count toward it, and the course's numbers.
+- **Catch up on recordings**: missed sessions that have a recording link.
 
 ## Reminders
 

@@ -271,12 +271,15 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Next: 2.3.0-beta (build 39; planned 2026-12-05 as 2.2.0, no database change)
 
-- **Missed becomes "Watch later"** everywhere (status buttons, swipe, the past-classes review,
-  the widget, filters), stored as `missed` as before so older versions keep working. The
-  after-class notification has two buttons, Attended and Watch later, and a **To watch** list
-  holds those classes until they're marked Watched (an absence until then, as now).
+- **Stats, the honest record** (owner, 2026-12-07): attending and catching up are never
+  mixed. The main % counts only Attended, "With recordings" is a second number, and the
+  course rings on Courses and the course page use the attended-only % too. One bar of
+  every class of the semester (attended, watched, summary, missed, skipped, not marked,
+  still to come), and per course one row of squares per type, a square per class, tap to
+  open it. Removed: the streak, the weekly chart (and `fl_chart`), By type, Past sessions,
+  More details. Built on branch `2.3.0`.
 - **Classes that already happened** asked after any new semester made on the device, not only
-  the first run, with "Mark all Watch later" among the choices.
+  the first run.
 - **Add course opens the step-by-step builder** (the full editor is for editing); both warn
   before saving a course with no meetings.
 - **Show in Week** from a session: Week moves to its week and hour and the tile pulses.
@@ -436,7 +439,10 @@ From [PANOPTO.md](PANOPTO.md) "Limits" and "Ideas" (ask the owner which first):
   the app couldn't read after an update (they're kept and skipped since 2.0.0-beta.7),
   server-side value validation, HLC stored in SQLite, and a multi-device convergence
   fuzz test.
-- **Stats v2**: per-week heatmap, requirement projections.
+- **Stats v2**: requirement projections ("at this pace you'll finish at 85%").
+- **Statuses**: whether Missed stays, or a class not marked yet means "to watch" (the
+  owner dropped "Missed becomes Watch later" and a To watch list from 2.3.0-beta on
+  2026-12-07 and kept today's statuses).
 - **Polish**: accessibility pass (semantics, large fonts), more animations, tablet
   two-pane layouts.
 

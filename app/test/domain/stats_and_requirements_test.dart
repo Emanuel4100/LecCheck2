@@ -3,7 +3,6 @@ import 'package:leccheck/domain/attendance_stats.dart';
 import 'package:leccheck/domain/occurrence.dart';
 import 'package:leccheck/domain/requirements.dart';
 import 'package:leccheck/domain/schedule_types.dart';
-import 'package:leccheck/domain/semester_calendar.dart';
 
 import 'helpers.dart';
 
@@ -44,6 +43,20 @@ void main() {
       expect(AttendanceStatus.fromKey('summary'), _r);
     });
 
+    test('the attended number leaves recordings and summaries out', () {
+      final counts = StatusCounts.of([
+        occ(date: '2026-10-18', status: _a),
+        occ(date: '2026-10-19', status: _w),
+        occ(date: '2026-10-20', status: _r),
+        occ(date: '2026-10-21', status: _m),
+        occ(date: '2026-10-22', status: _s),
+      ]);
+      expect((counts.attended, counts.caughtUp, counts.decided), (1, 2, 4));
+      expect(counts.attendedProgress, 0.25);
+      expect(counts.progress, 0.75);
+      expect(StatusCounts().attendedProgress, isNull);
+    });
+
     test('sessions that don\'t count are left out, whatever their status', () {
       final counts = StatusCounts.of([
         occ(date: '2026-10-18', status: _a),
@@ -70,36 +83,6 @@ void main() {
     },
   );
 
-  test(
-    'streak counts consecutive present sessions; pending/canceled are ignored',
-    () {
-      final sessions = [
-        occ(date: '2026-10-18', status: _a),
-        occ(date: '2026-10-19', status: _a),
-        occ(date: '2026-10-20', status: _a),
-        occ(date: '2026-10-21', status: _m),
-        occ(date: '2026-10-22', status: _w),
-        occ(date: '2026-10-23', status: _c),
-        occ(date: '2026-10-25'),
-        occ(date: '2026-10-26', status: _a),
-        occ(date: '2026-12-01', status: _m), // future: not counted
-      ];
-      final streak = AttendanceStats.streak(sessions, now);
-      expect(streak.current, 2);
-      expect(streak.best, 3);
-    },
-  );
-
-  test('a missed session that doesn\'t count keeps the streak', () {
-    final sessions = [
-      occ(date: '2026-10-18', status: _a),
-      occ(date: '2026-10-19', status: _m, excluded: true),
-      occ(date: '2026-10-20', status: _a),
-    ];
-    final streak = AttendanceStats.streak(sessions, now);
-    expect((streak.current, streak.best), (2, 2));
-  });
-
   test('catch-up lists missed sessions with a recording', () {
     final sessions = [
       occ(date: '2026-10-18', status: _m, recordingUrl: 'https://rec/1'),
@@ -109,18 +92,49 @@ void main() {
     expect(AttendanceStats.catchUp(sessions), hasLength(1));
   });
 
-  test('groups by week, course and type', () {
+  test('groups started sessions by type', () {
     final sessions = [
       occ(date: '2026-10-18', status: _a),
-      occ(date: '2026-10-25', status: _m, courseId: 'c2'),
       occ(date: '2026-10-26', status: _a, type: SessionType.lab),
+      occ(date: '2026-12-01', type: SessionType.lab), // future
     ];
-    final cal = SemesterCalendar(semester());
-    final weeks = AttendanceStats.byWeek(sessions, cal, now);
-    expect(weeks[1]!.present, 1);
-    expect(weeks[2]!.decided, 2);
-    expect(AttendanceStats.byCourse(sessions, now)['c2']![_m], 1);
-    expect(AttendanceStats.byType(sessions, now)[SessionType.lab]!.present, 1);
+    final byType = AttendanceStats.byType(sessions, now);
+    expect(byType[SessionType.lab]!.total, 1);
+    expect(byType[SessionType.lecture]!.present, 1);
+  });
+
+  test('the semester bar splits pending into not marked and to come', () {
+    final bar = AttendanceStats.semesterBar([
+      occ(date: '2026-10-18', status: _a),
+      occ(date: '2026-10-19', status: _w),
+      occ(date: '2026-10-20'), // not marked
+      occ(date: '2026-11-03'), // in progress: not marked
+      occ(date: '2026-11-04'), // to come
+      occ(date: '2026-11-05', status: _s), // skipped ahead
+      occ(date: '2026-10-21', status: _c), // canceled: not in the bar
+      occ(date: '2026-10-22', status: _m, excluded: true), // doesn't count
+    ], now);
+    expect((bar.marked[_a], bar.marked[_w], bar.marked[_s]), (1, 1, 1));
+    expect((bar.notMarked, bar.toCome, bar.total), (2, 1, 6));
+    expect(bar.marked[_c] + bar.marked[_m], 0);
+    expect(bar.canceled, 1);
+  });
+
+  test('a course record has every class by type, in date order', () {
+    final record = AttendanceStats.record([
+      occ(date: '2026-10-18', status: _a, type: SessionType.lab),
+      occ(date: '2026-10-19', status: _c),
+      occ(date: '2026-10-20', excluded: true),
+      occ(date: '2026-10-21', type: SessionType.lab),
+      occ(date: '2026-12-01'), // future
+    ]);
+    expect(record.keys, [SessionType.lecture, SessionType.lab]);
+    expect(record[SessionType.lecture]!.map((o) => o.date.toIso()), [
+      '2026-10-19',
+      '2026-10-20',
+      '2026-12-01',
+    ]);
+    expect(record[SessionType.lab], hasLength(2));
   });
 
   group('requirements', () {
@@ -182,8 +196,10 @@ void main() {
         final sessions = sessionsWith([_w, _w, _c, _a, _p]);
         final strict = evaluateRequirement(req(pct: 50), sessions);
         expect((strict.total, strict.absences, strict.attended), (4, 2, 1));
+        expect(strict.recordingAbsences, 2);
         final lenient = evaluateRequirement(req(pct: 50, rec: true), sessions);
         expect((lenient.absences, lenient.attended), (0, 3));
+        expect(lenient.recordingAbsences, 0);
       },
     );
 

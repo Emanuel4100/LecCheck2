@@ -97,7 +97,8 @@ same row and the sync merge combines their fields.
 Expansion is O(n) and takes well under a millisecond for a semester; the result is
 memoized by Riverpod and recomputed only when the data changes.
 
-Other domain logic: `attendance_stats.dart` (progress, streak, needs-marking, groupings),
+Other domain logic: `attendance_stats.dart` (attended and with-recordings %, the semester
+bar, each course's record, needs-marking),
 `requirements.dart` (required = ⌈total × min%⌉; absences = missed + skipped, + watched
 unless recordings count; slack = total − required − absences), `reminder_plan.dart`
 (soonest-first plan of before/after reminders, stable FNV-1a ids, capped at 60 for iOS).

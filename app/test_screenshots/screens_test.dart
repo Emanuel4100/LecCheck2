@@ -653,14 +653,14 @@ void main() {
     await _shot(tester, 'en_light_course');
     await _go(tester, c, '/stats');
     await _shot(tester, 'en_light_stats');
+    // Further down: every course's record.
     await tester.scrollUntilVisible(
-      find.text('More details'),
+      find.text('Linear Algebra'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(find.text('More details'));
     await _settle(tester);
-    await _shot(tester, 'en_light_stats_details');
+    await _shot(tester, 'en_light_stats_courses');
     await _go(tester, c, '/settings');
     await _shot(tester, 'en_light_settings');
     await tester.tap(find.text('Appearance'));

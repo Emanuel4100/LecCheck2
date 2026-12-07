@@ -1,8 +1,7 @@
 import 'occurrence.dart';
 import 'schedule_types.dart';
-import 'semester_calendar.dart';
 
-/// Per-status counts with the derived progress percentage.
+/// Per-status counts with the derived progress percentages.
 class StatusCounts {
   StatusCounts([Map<AttendanceStatus, int>? counts]) : _counts = counts ?? {};
 
@@ -20,6 +19,14 @@ class StatusCounts {
 
   int operator [](AttendanceStatus status) => _counts[status] ?? 0;
 
+  /// Sessions you were in: the main number, never mixed with recordings.
+  int get attended => this[AttendanceStatus.attended];
+
+  /// Watched recordings and read summaries.
+  int get caughtUp =>
+      this[AttendanceStatus.watched] + this[AttendanceStatus.summary];
+
+  /// Attended or caught up: the "with recordings" number.
   int get present =>
       this[AttendanceStatus.attended] +
       this[AttendanceStatus.watched] +
@@ -31,14 +38,38 @@ class StatusCounts {
 
   int get total => _counts.values.fold(0, (a, b) => a + b);
 
+  /// Attended out of [decided], 0..1, or `null` before anything was decided.
+  double? get attendedProgress => decided == 0 ? null : attended / decided;
+
+  /// [present] out of [decided] (attended, watched or read the summary),
   /// 0..1, or `null` before anything was decided.
   double? get progress => decided == 0 ? null : present / decided;
 }
 
-class Streak {
-  const Streak(this.current, this.best);
-  final int current;
-  final int best;
+/// Every counted class of a semester split by what happened: the Stats bar.
+/// Excluded and canceled sessions aren't in it.
+class SemesterBar {
+  SemesterBar({
+    required this.marked,
+    required this.notMarked,
+    required this.toCome,
+    this.canceled = 0,
+  });
+
+  /// Sessions with a status other than pending (future ones marked ahead
+  /// included).
+  final StatusCounts marked;
+
+  /// Started and still pending.
+  final int notMarked;
+
+  /// Not started yet and pending.
+  final int toCome;
+
+  /// Canceled sessions (holidays included), shown apart: not in [total].
+  final int canceled;
+
+  int get total => marked.total + notMarked + toCome;
 }
 
 abstract final class AttendanceStats {
@@ -60,25 +91,6 @@ abstract final class AttendanceStats {
       .reversed
       .toList();
 
-  /// Consecutive attended/watched/summary sessions ending at the most recent decided
-  /// one; missed and skipped break the run, pending, canceled and excluded
-  /// sessions are ignored.
-  static Streak streak(Iterable<Occurrence> chronological, DateTime now) {
-    var run = 0;
-    var best = 0;
-    for (final o in started(chronological, now)) {
-      if (o.excluded) continue;
-      if (o.status.isPresent) {
-        run++;
-        if (run > best) best = run;
-      } else if (o.status == AttendanceStatus.missed ||
-          o.status == AttendanceStatus.skipped) {
-        run = 0;
-      }
-    }
-    return Streak(run, best);
-  }
-
   /// Missed sessions that have a recording to catch up on.
   static List<Occurrence> catchUp(Iterable<Occurrence> chronological) => [
     for (final o in chronological)
@@ -87,25 +99,51 @@ abstract final class AttendanceStats {
         o,
   ];
 
-  static Map<String, StatusCounts> byCourse(
-    Iterable<Occurrence> sessions,
-    DateTime now,
-  ) => _groupCounts(started(sessions, now), (o) => o.courseId);
-
   static Map<SessionType, StatusCounts> byType(
     Iterable<Occurrence> sessions,
     DateTime now,
   ) => _groupCounts(started(sessions, now), (o) => o.type);
 
-  /// Started sessions grouped by semester week number.
-  static Map<int, StatusCounts> byWeek(
-    Iterable<Occurrence> sessions,
-    SemesterCalendar calendar,
-    DateTime now,
-  ) => _groupCounts(
-    started(sessions, now),
-    (o) => calendar.weekNumberOf(o.date),
-  );
+  /// The Stats bar over [sessions] (the whole semester).
+  static SemesterBar semesterBar(Iterable<Occurrence> sessions, DateTime now) {
+    final marked = <AttendanceStatus, int>{};
+    var notMarked = 0;
+    var toCome = 0;
+    var canceled = 0;
+    for (final o in sessions) {
+      if (o.excluded) continue;
+      if (o.isCanceled) {
+        canceled++;
+        continue;
+      }
+      if (o.status != AttendanceStatus.pending) {
+        marked.update(o.status, (n) => n + 1, ifAbsent: () => 1);
+      } else if (o.hasStarted(now)) {
+        notMarked++;
+      } else {
+        toCome++;
+      }
+    }
+    return SemesterBar(
+      marked: StatusCounts(marked),
+      notMarked: notMarked,
+      toCome: toCome,
+      canceled: canceled,
+    );
+  }
+
+  /// A course's sessions by type, each in date order, for its record of
+  /// squares: the whole semester, with canceled and excluded sessions
+  /// (they're drawn too). Types follow [SessionType.values].
+  static Map<SessionType, List<Occurrence>> record(
+    Iterable<Occurrence> chronological,
+  ) {
+    final byType = <SessionType, List<Occurrence>>{};
+    for (final o in chronological) {
+      (byType[o.type] ??= []).add(o);
+    }
+    return {for (final t in SessionType.values) t: ?byType[t]};
+  }
 
   static Map<K, StatusCounts> _groupCounts<K>(
     Iterable<Occurrence> sessions,

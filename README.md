@@ -38,8 +38,9 @@ fields in the background — so it is instant, works offline, and never loses ed
   fit their tiles, with optional short names for long ones.
 - **Courses** — attendance ring per course and **attendance requirements**
   ("you can miss 2 more").
-- **Stats** — attendance, streaks, per-course and per-type breakdowns, weekly trend,
-  and a catch-up list of missed sessions that have a recording.
+- **Stats** — the semester's record: how many classes you attended, with recordings and
+  summaries counted apart, and one square per class for each course, colored by what
+  happened. Plus a catch-up list of missed sessions that have a recording.
 - **Reminders** — before class (room + link), and after class "How was class?" with
   Attended / Missed / Watched buttons that work **without opening the app**.
 - **Android home-screen widget** — today's classes with ✓ / ✗ buttons.

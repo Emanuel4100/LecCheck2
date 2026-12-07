@@ -1,61 +1,78 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/adaptive.dart';
+import '../../app/format.dart';
 import '../../app/labels.dart';
 import '../../app/providers.dart';
 import '../../app/theme/colors.dart';
-import '../../app/theme/motion.dart';
 import '../../app/widgets/common.dart';
 import '../../app/widgets/progress_ring.dart';
 import '../../app/widgets/tab_app_bar.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../domain/attendance_stats.dart';
 import '../../domain/occurrence.dart';
-import '../../domain/requirements.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../courses/course_actions.dart';
 import '../courses/requirement_chip.dart';
-import '../session/session_tile.dart';
 import '../onboarding/tips.dart';
+import '../session/session_sheet.dart';
+import '../session/session_tile.dart';
 
+/// Stats is the semester's record: what happened in every class, with
+/// attending and catching up (recordings, summaries) never mixed.
 class _Stats {
   _Stats({
+    required this.now,
     required this.overall,
-    required this.streak,
-    required this.toMark,
-    required this.byCourse,
-    required this.byType,
-    required this.byWeek,
+    required this.bar,
+    required this.courses,
     required this.catchUp,
   });
 
+  final DateTime now;
+
+  /// Started sessions: the percentages.
   final StatusCounts overall;
-  final Streak streak;
-  final int toMark;
-  final Map<String, StatusCounts> byCourse;
-  final Map<SessionType, StatusCounts> byType;
-  final Map<int, StatusCounts> byWeek;
+
+  /// The whole semester: the bar and its legend.
+  final SemesterBar bar;
+
+  /// In the Courses tab's order.
+  final List<_CourseStats> courses;
   final List<Occurrence> catchUp;
+}
+
+class _CourseStats {
+  _CourseStats(this.courseId, this.counts, this.record);
+
+  final String courseId;
+
+  /// Started sessions.
+  final StatusCounts counts;
+  final Map<SessionType, List<Occurrence>> record;
 }
 
 final _statsProvider = Provider<_Stats>((ref) {
   final index = ref.watch(occurrenceIndexProvider);
-  final calendar = ref.watch(calendarProvider);
+  final courses = ref.watch(coursesProvider).items;
   final now = ref.watch(minuteClockProvider).value ?? DateTime.now();
   final started = AttendanceStats.started(index.all, now).toList();
   return _Stats(
+    now: now,
     overall: StatusCounts.of(started),
-    streak: AttendanceStats.streak(index.all, now),
-    toMark: ref.watch(needsMarkingProvider).items.length,
-    byCourse: AttendanceStats.byCourse(index.all, now),
-    byType: AttendanceStats.byType(index.all, now),
-    byWeek: calendar == null
-        ? const {}
-        : AttendanceStats.byWeek(index.all, calendar, now),
+    bar: AttendanceStats.semesterBar(index.all, now),
+    courses: [
+      for (final c in courses)
+        if (index.forCourse(c.id) case final sessions when sessions.isNotEmpty)
+          _CourseStats(
+            c.id,
+            StatusCounts.of(AttendanceStats.started(sessions, now)),
+            AttendanceStats.record(sessions),
+          ),
+    ],
     catchUp: AttendanceStats.catchUp(started),
   );
 });
@@ -68,14 +85,8 @@ class StatsPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final stats = ref.watch(_statsProvider);
     final hasData = stats.overall.total > 0;
-    final details = [
-      _ByType(stats: stats),
-      _WeeklyTrend(stats: stats),
-      _StatusMix(counts: stats.overall),
-    ];
-    final overview = [
-      SliverToBoxAdapter(child: _Hero(stats: stats)),
-      SliverToBoxAdapter(child: _ByCourse(stats: stats)),
+    final semester = [
+      SliverToBoxAdapter(child: _SemesterCard(stats: stats)),
       // Only when there's something to catch up on.
       if (stats.catchUp.isNotEmpty) ...[
         SliverToBoxAdapter(child: SectionHeader(title: l.catchUp)),
@@ -90,6 +101,15 @@ class StatsPage extends ConsumerWidget {
         ),
       ],
     ];
+    final coursesHeader = SliverToBoxAdapter(
+      child: SectionHeader(title: l.byCourse),
+    );
+    final courses = SliverList.separated(
+      itemCount: stats.courses.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 8),
+      itemBuilder: (context, i) =>
+          _CourseRecord(course: stats.courses[i], now: stats.now),
+    );
     const bottom = SliverToBoxAdapter(child: SizedBox(height: 40));
 
     return Scaffold(
@@ -113,24 +133,19 @@ class StatsPage extends ConsumerWidget {
               child: EmptyState(icon: LecIcons.stats, title: l.noDataYet),
             )
           else if (WindowSize.of(context).isWide)
-            // Dashboard: overview and courses | the details, with room for
-            // them open.
+            // The semester and what to catch up on | every course's record.
             SliverCentered(
               maxWidth: 1400,
               sliver: SliverCrossAxisGroup(
                 slivers: [
                   SliverCrossAxisExpanded(
-                    flex: 1,
-                    sliver: SliverMainAxisGroup(slivers: [...overview, bottom]),
+                    flex: 2,
+                    sliver: SliverMainAxisGroup(slivers: [...semester, bottom]),
                   ),
                   SliverCrossAxisExpanded(
-                    flex: 1,
-                    sliver: SliverMainAxisGroup(
-                      slivers: [
-                        for (final d in details) SliverToBoxAdapter(child: d),
-                        bottom,
-                      ],
-                    ),
+                    flex: 3,
+                    // Level with the semester card: no header.
+                    sliver: SliverMainAxisGroup(slivers: [courses, bottom]),
                   ),
                 ],
               ),
@@ -139,23 +154,7 @@ class StatsPage extends ConsumerWidget {
             SliverCentered(
               maxWidth: 720,
               sliver: SliverMainAxisGroup(
-                slivers: [
-                  ...overview,
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: ExpansionTile(
-                        title: Text(l.moreDetails),
-                        shape: const Border(),
-                        collapsedShape: const Border(),
-                        childrenPadding: const EdgeInsets.only(bottom: 8),
-                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                        children: details,
-                      ),
-                    ),
-                  ),
-                  bottom,
-                ],
+                slivers: [...semester, coursesHeader, courses, bottom],
               ),
             ),
         ],
@@ -164,89 +163,199 @@ class StatsPage extends ConsumerWidget {
   }
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.stats});
+/// How a session looks in the bar, the legend and a course's squares.
+enum _Mark {
+  attended,
+  watched,
+  summary,
+  missed,
+  skipped,
+  canceled,
+  notMarked,
+  toCome;
+
+  static _Mark of(Occurrence o, DateTime now) {
+    if (o.isCanceled) return canceled;
+    return switch (o.status) {
+      AttendanceStatus.attended => attended,
+      AttendanceStatus.watched => watched,
+      AttendanceStatus.summary => summary,
+      AttendanceStatus.missed => missed,
+      AttendanceStatus.skipped => skipped,
+      AttendanceStatus.canceled => canceled,
+      AttendanceStatus.pending => o.hasStarted(now) ? notMarked : toCome,
+    };
+  }
+
+  /// In the bar (canceled sessions aren't counted there).
+  static const counted = [
+    attended,
+    watched,
+    summary,
+    missed,
+    skipped,
+    notMarked,
+    toCome,
+  ];
+
+  /// In the legend, which also explains the canceled squares.
+  static const legend = [...counted, canceled];
+
+  int countIn(SemesterBar bar) => switch (this) {
+    attended => bar.marked[AttendanceStatus.attended],
+    watched => bar.marked[AttendanceStatus.watched],
+    summary => bar.marked[AttendanceStatus.summary],
+    missed => bar.marked[AttendanceStatus.missed],
+    skipped => bar.marked[AttendanceStatus.skipped],
+    canceled => bar.canceled,
+    notMarked => bar.notMarked,
+    toCome => bar.toCome,
+  };
+
+  String label(AppLocalizations l) => switch (this) {
+    attended => l.statusAttended,
+    watched => l.statusWatched,
+    summary => l.statusSummary,
+    missed => l.statusMissed,
+    skipped => l.statusSkipped,
+    canceled => l.statusCanceled,
+    notMarked => l.statsNotMarked,
+    toCome => l.statsToCome,
+  };
+
+  /// A filled box, or an outlined one for sessions waiting to be marked.
+  BoxDecoration decoration(BuildContext context, {double radius = 3}) {
+    final colors = StatusColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final shape = BorderRadius.circular(radius);
+    return switch (this) {
+      notMarked => BoxDecoration(
+        borderRadius: shape,
+        border: Border.all(color: scheme.outline, width: 1.5),
+      ),
+      toCome => BoxDecoration(
+        borderRadius: shape,
+        color: scheme.surfaceContainerHighest,
+      ),
+      // Faint, so it reads as "didn't happen" next to to-come squares in
+      // both themes (the container tone is too close to them in dark).
+      canceled => BoxDecoration(
+        borderRadius: shape,
+        color: colors[AttendanceStatus.canceled].accent.withValues(alpha: 0.4),
+      ),
+      _ => BoxDecoration(
+        borderRadius: shape,
+        color: colors[AttendanceStatus.values.byName(name)].accent,
+      ),
+    };
+  }
+}
+
+class _SemesterCard extends ConsumerWidget {
+  const _SemesterCard({required this.stats});
 
   final _Stats stats;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final progress = stats.overall.progress;
-    final color = theme.colorScheme.onPrimaryContainer;
-    final detail = theme.textTheme.bodyMedium?.copyWith(color: color);
+    final calendar = ref.watch(calendarProvider);
+    final week = calendar == null
+        ? null
+        : semesterWeekLabel(
+            calendar,
+            ref.watch(todayProvider),
+            l,
+            Fmt.of(context),
+          );
+    final overall = stats.overall;
+    final attended = overall.attendedProgress;
+    final withRecordings = overall.progress;
+    final green = StatusColors.of(context)[AttendanceStatus.attended];
+    final muted = theme.textTheme.bodyMedium?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Card(
-        color: theme.colorScheme.primaryContainer,
+        margin: EdgeInsets.zero,
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ProgressRing(
-                value: progress,
-                size: 96,
-                stroke: 10,
-                trackColor: color.withValues(alpha: 0.12),
-                child: Text(
-                  progress == null ? '–' : '${(progress * 100).round()}%',
-                  style: theme.textTheme.headlineSmall?.copyWith(color: color),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      [l.statsThisSemester, ?week].join(' · '),
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: l.attendanceHow,
+                    icon: const Icon(LecIcons.info, size: 20),
+                    onPressed: () => showChoiceDialog<void>(
+                      context,
+                      title: l.attendanceHow,
+                      body: l.attendanceExplained,
+                      choices: [DialogChoice(l.done, null, primary: true)],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            l.attendance,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              color: color,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: l.attendanceHow,
-                          visualDensity: VisualDensity.compact,
-                          color: color,
-                          icon: const Icon(LecIcons.info, size: 20),
-                          onPressed: () => showChoiceDialog<void>(
-                            context,
-                            title: l.attendanceHow,
-                            body: l.attendanceExplained,
-                            choices: [
-                              DialogChoice(l.done, null, primary: true),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      '${l.streak}: ${l.streakValue(stats.streak.current)} · '
-                      '${l.bestStreak(stats.streak.best)}',
-                      style: detail,
-                    ),
-                    if (stats.toMark > 0)
-                      InkWell(
-                        onTap: () => context.go('/today'),
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(
-                            '${l.toMark}: ${stats.toMark}',
-                            style: detail?.copyWith(
-                              decoration: TextDecoration.underline,
-                              decorationColor: color,
-                            ),
-                          ),
-                        ),
+                    ProgressRing(
+                      value: attended,
+                      size: 88,
+                      stroke: 10,
+                      color: green.accent,
+                      child: Text(
+                        attended == null ? '–' : '${(attended * 100).round()}%',
+                        style: theme.textTheme.headlineSmall,
                       ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.attendedOfTotal(
+                              overall.attended,
+                              overall.decided,
+                            ),
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          if (withRecordings != null &&
+                              overall.caughtUp > 0) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              l.withRecordingsOfTotal(
+                                overall.present,
+                                overall.decided,
+                                (withRecordings * 100).round(),
+                              ),
+                              style: muted,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(end: 8),
+                child: _Bar(bar: stats.bar),
+              ),
+              const SizedBox(height: 10),
+              _Legend(bar: stats.bar),
             ],
           ),
         ),
@@ -255,95 +364,26 @@ class _Hero extends StatelessWidget {
   }
 }
 
-/// Horizontal bar: present share in [color], missed share in the missed tone.
-class _AttendanceBar extends StatelessWidget {
-  const _AttendanceBar({
-    required this.label,
-    required this.counts,
-    required this.color,
-    this.onTap,
-    this.requirements = const [],
-  });
+/// Every counted class of the semester, in the legend's order.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.bar});
 
-  final String label;
-  final StatusCounts counts;
-  final Color color;
-  final VoidCallback? onTap;
-
-  /// The course's requirements, under its bar.
-  final List<RequirementProgress> requirements;
+  final SemesterBar bar;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final missed = StatusColors.of(context)[AttendanceStatus.missed];
-    final motion = AppMotion.of(context);
-    final decided = counts.decided;
-    final present = decided == 0 ? 0.0 : counts.present / decided;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: SizedBox(
+        height: 12,
+        child: Row(
           children: [
-            Row(
-              children: [
+            for (final m in _Mark.counted)
+              if (m.countIn(bar) case final n when n > 0)
                 Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyLarge,
-                  ),
+                  flex: n,
+                  child: Container(decoration: m.decoration(context)),
                 ),
-                Text(
-                  decided == 0
-                      ? '–'
-                      : '${(present * 100).round()}% · ${counts.present}/$decided',
-                  style: theme.textTheme.labelLarge,
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: SizedBox(
-                height: 10,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: present),
-                  duration: motion.slow,
-                  curve: motion.spatial,
-                  builder: (context, v, _) => Row(
-                    children: [
-                      Expanded(
-                        flex: (v * 1000).round(),
-                        child: Container(color: color),
-                      ),
-                      Expanded(
-                        flex: decided == 0 ? 1000 : ((1 - v) * 1000).round(),
-                        child: Container(
-                          color: decided == 0
-                              ? theme.colorScheme.surfaceContainerHighest
-                              : missed.container,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            if (requirements.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final r in requirements)
-                    RequirementChip(progress: r, showType: true),
-                ],
-              ),
-            ],
           ],
         ),
       ),
@@ -351,249 +391,307 @@ class _AttendanceBar extends StatelessWidget {
   }
 }
 
-class _ByCourse extends ConsumerWidget {
-  const _ByCourse({required this.stats});
+class _Legend extends StatelessWidget {
+  const _Legend({required this.bar});
 
-  final _Stats stats;
+  final SemesterBar bar;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final style = Theme.of(context).textTheme.bodySmall;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 2,
+      children: [
+        for (final m in _Mark.legend)
+          if (m.countIn(bar) case final n when n > 0)
+            _LegendItem(
+              mark: m,
+              text: '${m.label(l)} $n',
+              style: style,
+              // Not marked: Home's list to mark them.
+              onTap: m == _Mark.notMarked ? () => context.go('/today') : null,
+            ),
+      ],
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({
+    required this.mark,
+    required this.text,
+    required this.style,
+    this.onTap,
+  });
+
+  final _Mark mark;
+  final String text;
+  final TextStyle? style;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 12,
+            height: 12,
+            decoration: mark.decoration(context),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: onTap == null
+                ? style
+                : style?.copyWith(decoration: TextDecoration.underline),
+          ),
+        ],
+      ),
+    );
+    return onTap == null ? item : InkWell(onTap: onTap, child: item);
+  }
+}
+
+/// One course: a row of squares per type, its requirements and its numbers.
+class _CourseRecord extends ConsumerWidget {
+  const _CourseRecord({required this.course, required this.now});
+
+  final _CourseStats course;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = ref.watch(courseProvider(course.courseId));
+    if (c == null) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final tone = CourseColors.of(context).tone(c.colorKey);
+    final requirements = ref
+        .watch(courseSummaryProvider(c.id))
+        .requirements
+        .items;
+    final counts = course.counts;
+    final attended = counts.attendedProgress;
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Card(
+        margin: EdgeInsets.zero,
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            InkWell(
+              onTap: () => openCourse(context, ref, c.id),
+              child: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: tone.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        c.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                    ),
+                    Icon(
+                      LecIcons.chevronEnd,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final MapEntry(key: type, value: sessions)
+                      in course.record.entries)
+                    _RecordRow(type: type, sessions: sessions, now: now),
+                  if (requirements.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final r in requirements)
+                          RequirementChip(progress: r, showType: true),
+                      ],
+                    ),
+                    if (requirements.any((r) => r.recordingAbsences > 0))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: Text(l.recordingsDontCount, style: muted),
+                      ),
+                  ],
+                  if (attended != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        [
+                          l.courseAttendedLine(
+                            (attended * 100).round(),
+                            counts.attended,
+                            counts.decided,
+                          ),
+                          if (counts.caughtUp > 0)
+                            l.caughtUpCount(counts.caughtUp),
+                        ].join(' · '),
+                        style: muted,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Lecture ■■■▒■□····": one square per class, in date order.
+class _RecordRow extends ConsumerWidget {
+  const _RecordRow({
+    required this.type,
+    required this.sessions,
+    required this.now,
+  });
+
+  final SessionType type;
+  final List<Occurrence> sessions;
+  final DateTime now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final courses = ref.watch(coursesProvider).items;
-    final colors = CourseColors.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l.byCourse),
-        for (final c in courses)
-          _AttendanceBar(
-            label: c.name,
-            counts: stats.byCourse[c.id] ?? StatusCounts(),
-            color: colors.tone(c.colorKey).accent,
-            onTap: () => openCourse(context, ref, c.id),
-            requirements: ref
-                .watch(courseSummaryProvider(c.id))
-                .requirements
-                .items,
-          ),
-      ],
-    );
-  }
-}
-
-class _ByType extends StatelessWidget {
-  const _ByType({required this.stats});
-
-  final _Stats stats;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final primary = Theme.of(context).colorScheme.primary;
-    final types = [
-      for (final t in SessionType.values)
-        if ((stats.byType[t]?.total ?? 0) > 0) t,
-    ];
-    if (types.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l.byType),
-        for (final t in types)
-          _AttendanceBar(
-            label: t.label(l),
-            counts: stats.byType[t]!,
-            color: primary,
-          ),
-      ],
-    );
-  }
-}
-
-class _WeeklyTrend extends StatelessWidget {
-  const _WeeklyTrend({required this.stats});
-
-  final _Stats stats;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
+    final fmt = Fmt.of(context);
     final theme = Theme.of(context);
-    final weeks = stats.byWeek.keys.where((w) => w >= 1).toList()..sort();
-    if (weeks.length < 2) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l.weeklyTrend),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 20, 0),
-          child: SizedBox(
-            height: 180,
-            child: BarChart(
-              BarChartData(
-                // Room above a full bar for its number.
-                maxY: 115,
-                minY: 0,
-                borderData: FlBorderData(show: false),
-                gridData: FlGridData(
-                  drawVerticalLine: false,
-                  horizontalInterval: 50,
-                  checkToShowHorizontalLine: (v) => v % 50 == 0,
-                  getDrawingHorizontalLine: (_) => FlLine(
-                    color: theme.colorScheme.outlineVariant,
-                    strokeWidth: 1,
-                    dashArray: const [4, 4],
-                  ),
-                ),
-                titlesData: FlTitlesData(
-                  // 0%, 50% and 100%: what the dashed lines mean.
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      interval: 50,
-                      reservedSize: 40,
-                      getTitlesWidget: (value, meta) => value % 50 == 0
-                          ? SideTitleWidget(
-                              meta: meta,
-                              child: Text(
-                                '${value.toInt()}%',
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ),
-                  rightTitles: const AxisTitles(),
-                  topTitles: const AxisTitles(),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 24,
-                      getTitlesWidget: (value, meta) => SideTitleWidget(
-                        meta: meta,
-                        child: Text(
-                          '${value.toInt()}',
-                          style: theme.textTheme.labelSmall,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                // Each bar's percentage, always shown above it.
-                barTouchData: BarTouchData(
-                  enabled: false,
-                  touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => Colors.transparent,
-                    tooltipPadding: EdgeInsets.zero,
-                    tooltipMargin: 2,
-                    getTooltipItem: (group, _, rod, _) => BarTooltipItem(
-                      '${rod.toY.round()}',
-                      theme.textTheme.labelSmall!.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ),
-                barGroups: [
-                  for (final w in weeks)
-                    BarChartGroupData(
-                      x: w,
-                      showingTooltipIndicators: const [0],
-                      barRods: [
-                        BarChartRodData(
-                          toY: (stats.byWeek[w]!.progress ?? 0) * 100,
-                          width: 14,
-                          color: theme.colorScheme.primary,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(6),
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-              duration: AppMotion.of(context)
-                  .duration(const Duration(milliseconds: 450)),
-              curve: Curves.easeOutCubic,
-            ),
-          ),
-        ),
-      ],
+    final numbers = ref.watch(
+      userPrefsProvider.select((p) => p.value?.meetingNumbers ?? true),
     );
-  }
-}
-
-class _StatusMix extends StatelessWidget {
-  const _StatusMix({required this.counts});
-
-  final StatusCounts counts;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = StatusColors.of(context);
-    final statuses = [
-      for (final s in AttendanceStatus.values)
-        if (counts[s] > 0) s,
-    ];
-    final total = counts.total;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionHeader(title: l.statusMix),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: SizedBox(
-              height: 16,
-              child: Row(
-                children: [
-                  for (final s in statuses)
-                    Expanded(
-                      flex: counts[s],
-                      child: Container(
-                        color: s == AttendanceStatus.pending
-                            ? theme.colorScheme.outlineVariant
-                            : colors[s].accent,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-          child: Wrap(
-            spacing: 16,
-            runSpacing: 8,
+    final marks = [for (final o in sessions) _Mark.of(o, now)];
+    // One sentence for screen readers instead of a stop per square.
+    final counts = <_Mark, int>{};
+    for (final m in marks) {
+      counts.update(m, (n) => n + 1, ifAbsent: () => 1);
+    }
+    final summary = [
+      for (final m in _Mark.values)
+        if (counts[m] case final n?) '${m.label(l)} $n',
+    ].join(', ');
+    return Semantics(
+      container: true,
+      label: '${type.label(l)}: $summary',
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final s in statuses)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
+              SizedBox(
+                width: 76,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: Text(
+                    type.label(l),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Wrap(
                   children: [
-                    Icon(
-                      s.icon,
-                      size: 16,
-                      color: s == AttendanceStatus.pending
-                          ? theme.colorScheme.outline
-                          : colors[s].accent,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '${s.label(l)} ${counts[s]} (${(counts[s] * 100 / total).round()}%)',
-                      style: theme.textTheme.bodyMedium,
-                    ),
+                    for (final (i, o) in sessions.indexed)
+                      _RecordSquare(
+                        mark: marks[i],
+                        excluded: o.excluded,
+                        tooltip: [
+                          sessionTitle(o, l, numbers: numbers),
+                          fmt.weekdayDayMonth(o.date),
+                          switch (marks[i]) {
+                            _Mark.notMarked ||
+                            _Mark.toCome => marks[i].label(l),
+                            _ => statusLabel(o, l),
+                          },
+                          if (o.excluded) l.notCountedLabel,
+                        ].join(' · '),
+                        onTap: () => showSessionSheet(context, o.id),
+                      ),
                   ],
                 ),
+              ),
             ],
           ),
         ),
-      ],
+      ),
+    );
+  }
+}
+
+class _RecordSquare extends StatelessWidget {
+  const _RecordSquare({
+    required this.mark,
+    required this.excluded,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  /// Drawn size; the tap target adds 2 px on every side.
+  static const size = 14.0;
+
+  final _Mark mark;
+
+  /// Doesn't count toward attendance: drawn faint.
+  final bool excluded;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: Opacity(
+              opacity: excluded ? 0.35 : 1,
+              child: Container(
+                width: size,
+                height: size,
+                decoration: mark.decoration(context),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

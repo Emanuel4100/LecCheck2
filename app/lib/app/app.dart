@@ -70,8 +70,9 @@ class LecCheckApp extends ConsumerWidget {
                 Localizations.localeOf(context).toLanguageTag(),
                 use24h: use24h ?? MediaQuery.alwaysUse24HourFormatOf(context),
               ),
-              // fl_chart still uses package:flutter/material; the bridge lets
-              // its widgets resolve our material_ui theme until it migrates.
+              // Some framework widgets still use package:flutter/material; the
+              // bridge lets them resolve our material_ui theme (without it,
+              // small details change on many screens, e.g. desktop Week).
               // ignore: deprecated_member_use
               child: MaterialUiCompatibilityBridge(
                 child: WindowSizeScope(

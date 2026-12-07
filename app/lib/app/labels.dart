@@ -1,9 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/icons/lec_icons.dart';
+import '../domain/local_date.dart';
 import '../domain/occurrence.dart';
 import '../domain/schedule_types.dart';
+import '../domain/semester_calendar.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'format.dart';
 
 extension SessionTypeLabels on SessionType {
   String label(AppLocalizations l) => switch (this) {
@@ -80,3 +83,19 @@ String sessionTitle(Occurrence o, AppLocalizations l, {required bool numbers}) {
 /// Status label that distinguishes holiday cancellations.
 String statusLabel(Occurrence o, AppLocalizations l) =>
     o.canceledByNoClassDay ? l.statusCanceledHoliday : o.status.label(l);
+
+/// "Week 9 of 14", or "Semester starts 18 Oct" / "Semester ended" outside it.
+String semesterWeekLabel(
+  SemesterCalendar calendar,
+  LocalDate today,
+  AppLocalizations l,
+  Fmt fmt,
+) {
+  final week = calendar.weekNumberOf(today);
+  final total = calendar.weekCount;
+  return week < 1
+      ? l.beforeSemester(fmt.dayMonth(calendar.semester.start))
+      : week > total
+      ? l.afterSemester
+      : l.weekOfTotal(week, total);
+}

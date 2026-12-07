@@ -341,28 +341,41 @@ void main() {
     await _settle(tester);
     await tester.tap(find.byTooltip("How it's counted"));
     await _settle(tester);
-    expect(
-      find.textContaining('Skipped and canceled sessions'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('With recordings also counts'), findsOneWidget);
     await tester.tap(find.text('Done'));
     await _settle(tester);
-    expect(find.textContaining('Skipped and canceled sessions'), findsNothing);
+    expect(find.textContaining('With recordings also counts'), findsNothing);
   });
 
-  testWidgets('Stats folds the details on phones', (tester) async {
-    final (container, _) = await _start(tester);
+  testWidgets('Stats shows a square for every class and opens it', (
+    tester,
+  ) async {
+    final (container, db) = await _start(tester);
+    await tester.runAsync(
+      () => ScheduleRepository(db).setStatusFor(
+        meetingId: 'm1',
+        originalDate: LocalDate.parse('2026-10-20'),
+        status: AttendanceStatus.watched,
+      ),
+    );
     container.read(routerProvider).go('/stats');
     await _settle(tester);
-    expect(find.text('By type'), findsNothing);
-    await tester.scrollUntilVisible(
-      find.text('More details'),
-      300,
-      scrollable: find.byType(Scrollable).first,
+    // A watched recording isn't attendance; it gets its own line.
+    expect(find.text('Attended 0 of 1'), findsOneWidget);
+    expect(find.text('With recordings 1 of 1 · 100%'), findsOneWidget);
+    // Tuesdays from 20 Oct to 19 Jan: 14 lectures, one per square.
+    final lectures = find.bySemanticsLabel(
+      'Lecture: Watched recording 1, Still to come 13',
     );
-    await tester.tap(find.text('More details'));
+    expect(lectures, findsOneWidget);
+    final first = find.byTooltip(
+      'Lecture #1 · Tue, Oct 20 · Watched recording',
+    );
+    expect(first, findsOneWidget);
+    await tester.tap(first);
     await _settle(tester);
-    expect(find.text('By type'), findsOneWidget);
+    // That class's sheet.
+    expect(find.byType(SessionSheet), findsOneWidget);
   });
 
   testWidgets('a day\'s classes can all be canceled and restored', (

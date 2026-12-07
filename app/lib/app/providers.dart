@@ -437,18 +437,22 @@ final nowNextProvider = Provider<String?>((ref) {
 @immutable
 class CourseSummary {
   const CourseSummary({
-    required this.present,
+    required this.attended,
     required this.decided,
     required this.nextSessionId,
     required this.requirements,
   });
 
-  final int present;
+  /// Started sessions marked Attended (recordings and summaries aren't).
+  final int attended;
+
+  /// Attended, watched, read the summary or missed ([StatusCounts.decided]).
   final int decided;
   final String? nextSessionId;
   final EqList<RequirementProgress> requirements;
 
-  double? get progress => decided == 0 ? null : present / decided;
+  /// Attended out of [decided]: the course's ring.
+  double? get progress => decided == 0 ? null : attended / decided;
 
   /// The requirement closest to failing, if any.
   RequirementProgress? get worstRequirement => requirements.items.isEmpty
@@ -458,14 +462,14 @@ class CourseSummary {
   @override
   bool operator ==(Object other) =>
       other is CourseSummary &&
-      other.present == present &&
+      other.attended == attended &&
       other.decided == decided &&
       other.nextSessionId == nextSessionId &&
       other.requirements == requirements;
 
   @override
   int get hashCode =>
-      Object.hash(present, decided, nextSessionId, requirements);
+      Object.hash(attended, decided, nextSessionId, requirements);
 }
 
 final courseSummaryProvider = Provider.family<CourseSummary, String>((
@@ -485,7 +489,7 @@ final courseSummaryProvider = Provider.family<CourseSummary, String>((
     (o) => !o.hasStarted(now) && !o.isCanceled,
   );
   return CourseSummary(
-    present: counts.present,
+    attended: counts.attended,
     decided: counts.decided,
     nextSessionId: next?.id,
     requirements: EqList([

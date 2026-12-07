@@ -1049,33 +1049,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attendance => 'Attendance';
 
   @override
-  String get attendanceSubtitle =>
-      'Attended, watched or read the summary, out of sessions you attended, caught up on or missed.';
-
-  @override
   String get attendanceHow => 'How it\'s counted';
 
   @override
   String get attendanceExplained =>
-      'Sessions you attended, watched as a recording or read the summary of, out of those and the ones you missed. Skipped and canceled sessions, and ones you haven\'t marked yet, don\'t count.';
+      'Attended counts only the sessions you were in. With recordings also counts the ones you watched as a recording or read the summary of. Both are out of the sessions you attended, caught up on or missed: skipped and canceled sessions, and ones you haven\'t marked yet, don\'t count. Each course\'s attendance requirement decides for itself whether recordings count.';
 
   @override
-  String get streak => 'Streak';
+  String get statsThisSemester => 'This semester';
 
   @override
-  String streakValue(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sessions',
-      one: '1 session',
-    );
-    return '$_temp0';
+  String attendedOfTotal(int count, int total) {
+    return 'Attended $count of $total';
   }
 
   @override
-  String bestStreak(int count) {
-    return 'Best: $count';
+  String withRecordingsOfTotal(int count, int total, int percent) {
+    return 'With recordings $count of $total · $percent%';
+  }
+
+  @override
+  String get statsNotMarked => 'Not marked';
+
+  @override
+  String get statsToCome => 'Still to come';
+
+  @override
+  String get recordingsDontCount =>
+      'Recordings don\'t count toward this requirement';
+
+  @override
+  String courseAttendedLine(int percent, int attended, int decided) {
+    return '$percent% attended · $attended of $decided';
+  }
+
+  @override
+  String caughtUpCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count caught up',
+      one: '1 caught up',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1085,25 +1101,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get byCourse => 'By course';
 
   @override
-  String get byType => 'By type';
-
-  @override
-  String get weeklyTrend => 'Weekly attendance';
-
-  @override
   String get statusMix => 'Past sessions';
 
   @override
   String get catchUp => 'Catch up on recordings';
 
   @override
-  String get catchUpEmpty => 'No missed sessions with a recording.';
-
-  @override
   String get noDataYet => 'Mark a few sessions to see stats here.';
-
-  @override
-  String get requirementsOverview => 'Attendance requirements';
 
   @override
   String get account => 'Account';
@@ -2322,9 +2326,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncPausedSubtitle =>
       'The sync server is busy. Your changes are saved on this device and sync then.';
-
-  @override
-  String get moreDetails => 'More details';
 
   @override
   String get accountSummary => 'Sign-in and sync';

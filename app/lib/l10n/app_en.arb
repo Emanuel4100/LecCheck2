@@ -523,20 +523,53 @@
   "removeOneTime": "Remove this one-time session",
   "statsTitle": "Stats",
   "attendance": "Attendance",
-  "attendanceSubtitle": "Attended, watched or read the summary, out of sessions you attended, caught up on or missed.",
   "attendanceHow": "How it's counted",
-  "attendanceExplained": "Sessions you attended, watched as a recording or read the summary of, out of those and the ones you missed. Skipped and canceled sessions, and ones you haven't marked yet, don't count.",
-  "streak": "Streak",
-  "streakValue": "{count, plural, =1{1 session} other{{count} sessions}}",
-  "@streakValue": {
+  "attendanceExplained": "Attended counts only the sessions you were in. With recordings also counts the ones you watched as a recording or read the summary of. Both are out of the sessions you attended, caught up on or missed: skipped and canceled sessions, and ones you haven't marked yet, don't count. Each course's attendance requirement decides for itself whether recordings count.",
+  "statsThisSemester": "This semester",
+  "attendedOfTotal": "Attended {count} of {total}",
+  "@attendedOfTotal": {
     "placeholders": {
       "count": {
+        "type": "int"
+      },
+      "total": {
         "type": "int"
       }
     }
   },
-  "bestStreak": "Best: {count}",
-  "@bestStreak": {
+  "withRecordingsOfTotal": "With recordings {count} of {total} · {percent}%",
+  "@withRecordingsOfTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "statsNotMarked": "Not marked",
+  "statsToCome": "Still to come",
+  "recordingsDontCount": "Recordings don't count toward this requirement",
+  "courseAttendedLine": "{percent}% attended · {attended} of {decided}",
+  "@courseAttendedLine": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "attended": {
+        "type": "int"
+      },
+      "decided": {
+        "type": "int"
+      }
+    }
+  },
+  "caughtUpCount": "{count, plural, =1{1 caught up} other{{count} caught up}}",
+  "@caughtUpCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -545,13 +578,9 @@
   },
   "toMark": "To mark",
   "byCourse": "By course",
-  "byType": "By type",
-  "weeklyTrend": "Weekly attendance",
   "statusMix": "Past sessions",
   "catchUp": "Catch up on recordings",
-  "catchUpEmpty": "No missed sessions with a recording.",
   "noDataYet": "Mark a few sessions to see stats here.",
-  "requirementsOverview": "Attendance requirements",
   "account": "Account",
   "guestMode": "Not signed in",
   "guestModeSubtitle": "Your data is stored only on this device.",
@@ -1140,7 +1169,6 @@
     }
   },
   "syncPausedSubtitle": "The sync server is busy. Your changes are saved on this device and sync then.",
-  "moreDetails": "More details",
   "accountSummary": "Sign-in and sync",
   "appearanceSummary": "Theme, language, time and week",
   "notificationsSummary": "Reminders before and after class",
