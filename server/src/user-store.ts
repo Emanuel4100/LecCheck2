@@ -200,6 +200,17 @@ export class UserStore extends DurableObject<Env> {
     return true;
   }
 
+  /** Gives back what [takeReportQuota] counted today for a report that
+   * didn't become an issue (GitHub failed), so it doesn't use up the
+   * sender's limit when the app sends it again. */
+  async refundReportQuota(sender: string): Promise<void> {
+    const day = Math.floor(Date.now() / DAY_MS);
+    for (const key of [`reports:${day}`, `reports:${day}:${sender}`]) {
+      const count = Number(this.meta(key) ?? 0);
+      if (count > 0) this.setMeta(key, String(count - 1));
+    }
+  }
+
   // -------------------------------------------------------- directory --
 
   /** The user directory and beta whitelist (only the reserved

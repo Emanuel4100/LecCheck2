@@ -89,6 +89,21 @@ function github(token: string, path: string, init: RequestInit = {}): Promise<Re
   });
 }
 
+/** What the app's report page asks on opening, remembered for an hour (per
+ * isolate) so it costs at most one GitHub call an hour. Keyed by the token,
+ * so a new token is checked at once. */
+export const STATUS_CACHE_MS = 60 * 60 * 1000;
+let statusCache: { token: string; available: boolean; until: number } | null = null;
+
+function rememberStatus(token: string, available: boolean) {
+  statusCache = { token, available, until: Date.now() + STATUS_CACHE_MS };
+}
+
+/** For tests. */
+export function forgetReportsStatus() {
+  statusCache = null;
+}
+
 /** For the deep health check: whether reports can be filed. Not fatal. */
 export async function reportsHealth(env: Env): Promise<"ok" | "not configured" | "token rejected"> {
   const token = env.REPORTS_GITHUB_TOKEN;
@@ -134,6 +149,24 @@ async function readText(request: Request, maxBytes: number): Promise<string | nu
 
 export const reports = new Hono<{ Bindings: Env }>();
 
+/** Whether reports can be sent now, so the app can say so before the user
+ * writes one. Checks the token with GitHub, then remembers the answer. */
+reports.get("/", async (c) => {
+  const token = c.env.REPORTS_GITHUB_TOKEN;
+  if (!token) return c.json({ available: false });
+  if (statusCache?.token === token && statusCache.until > Date.now()) {
+    return c.json({ available: statusCache.available });
+  }
+  const res = await github(token, `/repos/${c.env.REPORTS_REPO ?? DEFAULT_REPORTS_REPO}`).catch(
+    () => null,
+  );
+  // GitHub down: a report would be kept and sent later, so don't warn, and
+  // ask again next time.
+  if (!res || res.status >= 500) return c.json({ available: true });
+  rememberStatus(token, res.ok);
+  return c.json({ available: res.ok });
+});
+
 reports.post("/", async (c) => {
   const token = c.env.REPORTS_GITHUB_TOKEN;
   if (!token) return c.json({ error: "reports_unavailable" }, 503);
@@ -165,8 +198,13 @@ reports.post("/", async (c) => {
   }).catch(() => null);
   if (!res?.ok) {
     console.error("report not filed", res?.status, await res?.text().catch(() => ""));
+    // Not filed, so not counted: sending it again mustn't hit the limit.
+    await quota.refundReportQuota(sender);
+    // A token GitHub refuses: the report page says reports are off.
+    if (res?.status === 401 || res?.status === 403) rememberStatus(token, false);
     // The app keeps the report and sends it again later.
     return c.json({ error: "unavailable", retryAt: Date.now() + 60 * 60 * 1000 }, 503);
   }
+  rememberStatus(token, true);
   return c.json({ ok: true }, 201);
 });

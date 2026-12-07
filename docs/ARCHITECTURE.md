@@ -268,7 +268,12 @@ semester?". The semester list is re-read from the database there, not from the
 - Bug reports (`core/report/report_sender.dart`) go to `POST /v1/reports` without
   sign-in; the Worker rate-limits them (per hashed sender and per day, counted in a
   reserved Durable Object) and files a GitHub issue in a private repository
-  (`server/src/reports.ts`). Unsent reports wait in `pending_reports.json`. DevLog marks
+  (`server/src/reports.ts`). A filing GitHub refuses is given back to the quota.
+  `GET /v1/reports` answers whether reports work (the token checked with GitHub,
+  remembered for an hour), and the page says so on opening; after Send it says what
+  happened: sent, saved for later (offline or GitHub down: `pending_reports.json`),
+  switched off, too many today, or not accepted. `fitReport` shortens log lines and
+  drops the oldest so a report fits the server's 64 KB. DevLog marks
   uncaught errors (`last_error.txt`), and the next start offers to report them.
 - Action buttons call `onNotificationActionInBackground` in a background isolate: it opens
   the shared database, sets the status, tries an HTTP sync, then tops up reminders.

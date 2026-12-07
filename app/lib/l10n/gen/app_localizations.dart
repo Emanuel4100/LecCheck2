@@ -3509,8 +3509,20 @@ abstract class AppLocalizations {
   /// No description provided for @reportRefused.
   ///
   /// In en, this message translates to:
-  /// **'The report wasn\'t accepted (too many today?). Please try again tomorrow.'**
+  /// **'The report wasn\'t accepted.'**
   String get reportRefused;
+
+  /// No description provided for @reportOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports are switched off right now, so this can\'t be sent.'**
+  String get reportOff;
+
+  /// No description provided for @reportTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s the most reports for today. Please try again tomorrow.'**
+  String get reportTooMany;
 
   /// No description provided for @reportUnavailable.
   ///

@@ -27,6 +27,8 @@ import 'package:leccheck/core/db/app_database.dart';
 import 'package:leccheck/core/backup/snapshot_service.dart';
 import 'package:leccheck/core/backup/timetable_import.dart';
 import 'package:leccheck/core/db/schedule_repository.dart';
+import 'package:leccheck/core/report/report_sender.dart';
+import 'package:leccheck/features/settings/report_page.dart';
 import 'package:leccheck/features/onboarding/first_run.dart';
 import 'package:leccheck/features/onboarding/tips.dart';
 import 'package:leccheck/features/session/session_sheet.dart';
@@ -1215,6 +1217,79 @@ void main() {
       tops.add(rect.top);
     }
     expect(tops.length, greaterThan(1));
+  });
+
+  testWidgets('Report a problem says why a report was not sent', (
+    tester,
+  ) async {
+    var status = '{"available":false}';
+    var answer = http.Response('{"error":"reports_unavailable"}', 503);
+    final dir = Directory.systemTemp.createTempSync('reports');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final sender = ReportSender(
+      endpoint: Uri.parse('https://sync.test/v1/reports'),
+      directory: () async => dir,
+      client: () => MockClient(
+        (request) async =>
+            request.method == 'GET' ? http.Response(status, 200) : answer,
+      ),
+    );
+    final (container, _) = await _start(
+      tester,
+      overrides: [reportSenderProvider.overrideWithValue(sender)],
+    );
+    container.read(routerProvider).push('/report');
+    await _settle(tester);
+    // Said before anything is written.
+    expect(find.byKey(const ValueKey('report-off')), findsOneWidget);
+    const off = "Reports are switched off right now, so this can't be sent.";
+    expect(find.text(off), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'Week is empty');
+    await _settle(tester);
+    Future<void> send() async {
+      await tester.tap(find.text('Send'));
+      await _settle(tester);
+    }
+
+    await send();
+    expect(find.text(off), findsNWidgets(2)); // The line and the message.
+    expect(find.text('Week is empty'), findsOneWidget); // Still there.
+
+    answer = http.Response('{"error":"rate_limited"}', 429);
+    await send();
+    expect(
+      find.text(
+        "That's the most reports for today. Please try again tomorrow.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Week is empty'), findsOneWidget);
+
+    answer = http.Response('{"ok":true}', 201);
+    await send();
+    expect(find.text('Thanks! Your report was sent.'), findsOneWidget);
+    expect(find.text('Week is empty'), findsNothing); // The page closed.
+  });
+
+  testWidgets('Report a problem warns of nothing while reports are on', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('reports');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final sender = ReportSender(
+      endpoint: Uri.parse('https://sync.test/v1/reports'),
+      directory: () async => dir,
+      client: () =>
+          MockClient((_) async => http.Response('{"available":true}', 200)),
+    );
+    final (container, _) = await _start(
+      tester,
+      overrides: [reportSenderProvider.overrideWithValue(sender)],
+    );
+    container.read(routerProvider).push('/report');
+    await _settle(tester);
+    expect(find.byKey(const ValueKey('report-off')), findsNothing);
   });
 
   testWidgets('deleting a semester names it and its courses', (tester) async {

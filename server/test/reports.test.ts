@@ -1,11 +1,13 @@
 import { env, SELF } from "cloudflare:test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  forgetReportsStatus,
   issueFor,
   MAX_REPORT_BYTES,
   parseReport,
   REPORTS_PER_SENDER,
   reports,
+  STATUS_CACHE_MS,
 } from "../src/reports";
 
 const report = {
@@ -44,7 +46,18 @@ function github(status = 201) {
   return calls;
 }
 
-afterEach(() => vi.restoreAllMocks());
+/** The status the report page asks for on opening. */
+async function status(token: string | undefined = "test-reports-token") {
+  const res = await reports.request("/", {}, { ...env, REPORTS_GITHUB_TOKEN: token });
+  expect(res.status).toBe(200);
+  return ((await res.json()) as { available: boolean }).available;
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  forgetReportsStatus();
+});
 
 describe("bug reports", () => {
   it("are off until a GitHub token is set", async () => {
@@ -102,6 +115,72 @@ describe("bug reports", () => {
     const body = (await res.json()) as { error: string; retryAt: number };
     expect(body.error).toBe("unavailable");
     expect(body.retryAt).toBeGreaterThan(Date.now());
+  });
+
+  it("don't count against the limit when GitHub fails", async () => {
+    github(502);
+    for (let i = 0; i < REPORTS_PER_SENDER + 2; i++) {
+      expect((await send(report, "192.0.2.10")).status).toBe(503);
+    }
+    vi.restoreAllMocks();
+    github();
+    // GitHub is back: the tries that failed didn't use up the sender's five.
+    for (let i = 0; i < REPORTS_PER_SENDER; i++) {
+      expect((await send(report, "192.0.2.10")).status).toBe(201);
+    }
+    expect((await send(report, "192.0.2.10")).status).toBe(429);
+  });
+});
+
+describe("report status", () => {
+  it("is off without a token, through the real router", async () => {
+    const res = await SELF.fetch("https://sync.test/v1/reports");
+    expect(await res.json()).toEqual({ available: false });
+  });
+
+  it("asks GitHub whether the token still works", async () => {
+    const calls = github(200);
+    expect(await status()).toBe(true);
+    expect(calls[0].url).toBe("https://api.github.com/repos/Emanuel4100/LecCheck-reports");
+    vi.restoreAllMocks();
+    forgetReportsStatus();
+    github(401);
+    expect(await status()).toBe(false);
+  });
+
+  it("remembers the answer for an hour", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const calls = github(200);
+    expect(await status()).toBe(true);
+    expect(await status()).toBe(true);
+    expect(calls).toHaveLength(1);
+    vi.setSystemTime(Date.now() + STATUS_CACHE_MS + 1);
+    expect(await status()).toBe(true);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("checks a new token at once", async () => {
+    const calls = github(200);
+    await status("old-token");
+    await status("new-token");
+    expect(calls).toHaveLength(2);
+  });
+
+  it("doesn't warn or remember while GitHub is down", async () => {
+    const calls = github(503);
+    expect(await status()).toBe(true);
+    expect(await status()).toBe(true);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("turns off when filing finds the token refused", async () => {
+    github(401);
+    expect((await send(report, "192.0.2.11")).status).toBe(503);
+    vi.restoreAllMocks();
+    const calls = github(200);
+    // Remembered from the failed filing: no new GitHub call.
+    expect(await status()).toBe(false);
+    expect(calls).toHaveLength(0);
   });
 });
 

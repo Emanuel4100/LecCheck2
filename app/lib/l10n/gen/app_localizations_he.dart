@@ -2063,8 +2063,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reportSaved => 'נשמר: יישלח כשיהיה חיבור לאינטרנט.';
 
   @override
-  String get reportRefused =>
-      'הדיווח לא התקבל (יותר מדי דיווחים היום?). אפשר לנסות שוב מחר.';
+  String get reportRefused => 'הדיווח לא התקבל.';
+
+  @override
+  String get reportOff =>
+      'שליחת דיווחים כבויה כרגע, ולכן אי אפשר לשלוח את הדיווח.';
+
+  @override
+  String get reportTooMany =>
+      'הגעת למספר הדיווחים המרבי להיום. אפשר לנסות שוב מחר.';
 
   @override
   String get reportUnavailable => 'דיווחים לא זמינים בגרסה הזו.';

@@ -15,8 +15,59 @@ enum ReportResult {
   /// Kept on the device; sent again at the next start or return to the app.
   queued,
 
-  /// Not accepted (too many today, or reports are off on the server).
+  /// Reports are switched off on the server (no GitHub token).
+  off,
+
+  /// This device sent the most reports allowed today.
+  tooMany,
+
+  /// Not a report the server takes (or this build has no server).
   refused,
+}
+
+/// The longest log line a report keeps, and the most diagnostics and
+/// description: together well under the server's 64 KB.
+const maxReportLine = 400;
+const maxReportDiagnostics = 40000;
+const maxReportDescription = 5000;
+
+/// [report] cut to fit the server's limits: long lines shortened, and the
+/// oldest log lines left out first (the device details above the log stay).
+Map<String, Object?> fitReport(Map<String, Object?> report) {
+  String cut(String text, int max) =>
+      text.length <= max ? text : '${text.substring(0, max - 1)}…';
+  final description = report['description'];
+  final diagnostics = report['diagnostics'];
+  return {
+    ...report,
+    if (description is String)
+      'description': cut(description, maxReportDescription),
+    if (diagnostics is String) 'diagnostics': _fitDiagnostics(diagnostics),
+  };
+}
+
+String _fitDiagnostics(String text) {
+  final lines = [
+    for (final line in text.split('\n'))
+      line.length <= maxReportLine
+          ? line
+          : '${line.substring(0, maxReportLine - 1)}…',
+  ];
+  var length = lines.fold(0, (sum, line) => sum + line.length + 1) - 1;
+  if (length <= maxReportDiagnostics) return lines.join('\n');
+  // The log is last, oldest line first: drop from just after its heading.
+  final heading = lines.indexWhere((line) => line.startsWith('Log ('));
+  final from = heading + 1;
+  var drop = 0;
+  while (length > maxReportDiagnostics && from + drop < lines.length) {
+    length -= lines[from + drop].length + 1;
+    drop++;
+  }
+  lines.removeRange(from, from + drop);
+  final fitted = lines.join('\n');
+  return fitted.length <= maxReportDiagnostics
+      ? fitted
+      : fitted.substring(0, maxReportDiagnostics);
 }
 
 /// Sends bug reports to the sync server (`POST /v1/reports`, no sign-in),
@@ -41,6 +92,30 @@ class ReportSender {
   /// Whether this build can send reports at all.
   static bool get available => SyncConfig.enabled;
 
+  /// Whether this sender has a server to send to.
+  bool get canSend => _endpoint != null;
+
+  /// Whether the server takes reports now (`GET /v1/reports`): null when
+  /// it can't tell (offline, or a server from before the question).
+  Future<bool?> status() async {
+    final endpoint = _endpoint;
+    if (endpoint == null) return null;
+    final client = _client();
+    try {
+      final response = await client
+          .get(endpoint)
+          .timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return null;
+      final available = (jsonDecode(response.body) as Map)['available'];
+      return available is bool ? available : null;
+    } on Object catch (e) {
+      debugPrint('Report status unknown: $e');
+      return null;
+    } finally {
+      client.close();
+    }
+  }
+
   Future<ReportResult> send(Map<String, Object?> report) async {
     final result = await _post(report);
     if (result == ReportResult.queued) {
@@ -62,7 +137,7 @@ class ReportSender {
           sent++;
         case ReportResult.queued:
           left.add(report);
-        case ReportResult.refused:
+        case ReportResult.off || ReportResult.tooMany || ReportResult.refused:
           break; // Dropped: sending it again wouldn't help.
       }
     }
@@ -79,16 +154,17 @@ class ReportSender {
           .post(
             endpoint,
             headers: {'content-type': 'application/json'},
-            body: jsonEncode(report),
+            body: jsonEncode(fitReport(report)),
           )
           .timeout(const Duration(seconds: 20));
       return switch (response.statusCode) {
         201 => ReportResult.sent,
-        // Too many today, or not a report: sending it again won't help.
-        429 || 400 || 413 => ReportResult.refused,
+        // Sending it again won't help: too many today, or not a report.
+        429 => ReportResult.tooMany,
+        400 || 413 => ReportResult.refused,
         // Reports are off on this server.
         503 when response.body.contains('reports_unavailable') =>
-          ReportResult.refused,
+          ReportResult.off,
         // GitHub or the server is down: later.
         _ => ReportResult.queued,
       };

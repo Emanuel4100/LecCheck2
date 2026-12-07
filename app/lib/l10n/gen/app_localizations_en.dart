@@ -2072,8 +2072,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportSaved => 'Saved: it will be sent when you\'re online.';
 
   @override
-  String get reportRefused =>
-      'The report wasn\'t accepted (too many today?). Please try again tomorrow.';
+  String get reportRefused => 'The report wasn\'t accepted.';
+
+  @override
+  String get reportOff =>
+      'Reports are switched off right now, so this can\'t be sent.';
+
+  @override
+  String get reportTooMany =>
+      'That\'s the most reports for today. Please try again tomorrow.';
 
   @override
   String get reportUnavailable => 'Reports aren\'t available in this build.';

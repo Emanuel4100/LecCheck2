@@ -99,12 +99,17 @@ rm health-token
 **Bug reports** (optional): create a **private** repository `LecCheck-reports`, then a
 fine-grained token (GitHub → Settings → Developer settings → Fine-grained tokens) with
 access to that repository only and **Issues: Read and write**. Set it on the Worker:
-`npx wrangler secret put REPORTS_GITHUB_TOKEN`. Without it, the app's **Report a problem**
-says reports aren't available; with it, each report is an issue there. The issues are
+`npx wrangler secret put REPORTS_GITHUB_TOKEN` (in your own terminal: never paste it into
+a chat or a log). It works at once for every installed version, no release needed.
+Without it, or when GitHub rejects it, **Report a problem** says on opening that reports
+are switched off (2.2.0-beta and later; older versions only say so after Send); with it,
+each report is an issue there. The issues are
 filed with your own token, so GitHub counts them as your own activity and doesn't email
 you unless you turn on **Settings → Notifications → Include your own updates**. A
 different repository: set `REPORTS_REPO` (e.g. `you/reports`) the same way.
-Fine-grained tokens expire: the server health check warns when it's rejected.
+Fine-grained tokens expire: the scheduled server health check shows a yellow warning
+("Bug reports: token rejected" or "not configured") but doesn't fail, so note the expiry
+date somewhere (a calendar reminder) and renew the token before it.
 
 Then **Settings → Environments → New environment** `production-approval`, with yourself
 as a **required reviewer**. Deploys that change `server/wrangler.jsonc` (bindings,

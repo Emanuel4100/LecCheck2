@@ -31,3 +31,8 @@ jobs:
             echo "::error::The sync server is unhealthy: $body"
             exit 1
           }
+          # Bug reports matter less than sync: a warning, not a failed run.
+          reports="$(echo "$body" | jq -r '.warnings.reports // "unknown"')"
+          if [ "$reports" != "ok" ]; then
+            echo "::warning::Bug reports: $reports (docs/SETUP.md, \"Bug reports\")"
+          fi

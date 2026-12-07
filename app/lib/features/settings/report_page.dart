@@ -69,6 +69,18 @@ class _ReportPageState extends ConsumerState<ReportPage> {
   /// What doesn't change while the page is open: app, device, diagnostics.
   Future<(Map<String, Object?>, String)>? _fixed;
 
+  /// Whether the server takes reports now; null until it answers, or when
+  /// it can't tell.
+  bool? _serverOn;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(reportSenderProvider).status().then((on) {
+      if (mounted) setState(() => _serverOn = on);
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -130,23 +142,29 @@ class _ReportPageState extends ConsumerState<ReportPage> {
         .send(_report(await _fixed!));
     if (!mounted) return;
     setState(() => _sending = false);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(switch (result) {
-          ReportResult.sent => l.reportSent,
-          ReportResult.queued => l.reportSaved,
-          ReportResult.refused => l.reportRefused,
-        }),
-      ),
-    );
-    if (result != ReportResult.refused) context.pop();
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(switch (result) {
+            ReportResult.sent => l.reportSent,
+            ReportResult.queued => l.reportSaved,
+            ReportResult.off => l.reportOff,
+            ReportResult.tooMany => l.reportTooMany,
+            ReportResult.refused => l.reportRefused,
+          }),
+        ),
+      );
+    // Otherwise the page stays, with what was written.
+    if (result == ReportResult.off) setState(() => _serverOn = false);
+    if (result case ReportResult.sent || ReportResult.queued) context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final available = ReportSender.available;
+    final available = ref.watch(reportSenderProvider).canSend;
     return Scaffold(
       appBar: AppBar(title: Text(l.reportProblem)),
       body: Center(
@@ -155,11 +173,12 @@ class _ReportPageState extends ConsumerState<ReportPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
             children: [
-              if (!available)
+              if (!available || _serverOn == false)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Text(
-                    l.reportUnavailable,
+                    available ? l.reportOff : l.reportUnavailable,
+                    key: const ValueKey('report-off'),
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
                 ),
@@ -202,7 +221,7 @@ class _ReportPageState extends ConsumerState<ReportPage> {
                     future: _fixed,
                     builder: (context, snapshot) => SelectableText(
                       snapshot.hasData
-                          ? reportPreview(_report(snapshot.data!))
+                          ? reportPreview(fitReport(_report(snapshot.data!)))
                           : '…',
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontFamily: 'monospace',
