@@ -5,6 +5,7 @@ import 'package:leccheck/app/app.dart';
 import 'package:leccheck/app/providers.dart';
 import 'package:leccheck/app/router.dart';
 import 'package:leccheck/app/theme/colors.dart';
+import 'package:leccheck/app/week_direction.dart';
 import 'package:leccheck/core/db/app_database.dart';
 import 'package:leccheck/core/db/schedule_repository.dart';
 import 'package:leccheck/domain/local_date.dart';
@@ -91,6 +92,34 @@ Color _primary(WidgetTester tester) =>
     Theme.of(tester.element(find.byType(Scaffold).last)).colorScheme.primary;
 
 void main() {
+  testWidgets('Week direction is a menu, kept on this device', (tester) async {
+    final container = await _appearance(tester);
+    final menu = find.byKey(const ValueKey('week-direction'));
+    await tester.scrollUntilVisible(
+      menu,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Week direction'), findsOneWidget);
+    expect(find.text('Automatic (follows the language)'), findsOneWidget);
+    await tester.tap(menu);
+    await _settle(tester);
+    expect(find.text('Left to right'), findsWidgets);
+    await tester.tap(find.text('Right to left').last);
+    await _settle(tester);
+    expect(container.read(weekDirectionProvider), WeekDirection.rtl);
+    final prefs = container.read(sharedPrefsProvider);
+    expect(prefs.getString('week.direction'), 'rtl');
+
+    // Automatic leaves nothing behind.
+    await tester.tap(menu);
+    await _settle(tester);
+    await tester.tap(find.text('Automatic (follows the language)').last);
+    await _settle(tester);
+    expect(container.read(weekDirectionProvider), WeekDirection.auto);
+    expect(prefs.getString('week.direction'), isNull);
+  });
+
   testWidgets('the new presets are offered', (tester) async {
     await _appearance(tester);
     for (final name in ['Teal', 'Amber', 'Indigo']) {

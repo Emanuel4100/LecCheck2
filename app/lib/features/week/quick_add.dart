@@ -58,6 +58,8 @@ Future<void> showQuickAdd(
   }
   final motion = AppMotion.of(context);
   final radius = AppIdiom.radius(20);
+  // After the slot the way Week's days run (the caller is inside the grid).
+  final direction = Directionality.of(context);
   return showGeneralDialog<void>(
     context: context,
     barrierDismissible: true,
@@ -65,7 +67,7 @@ Future<void> showQuickAdd(
     barrierColor: Colors.transparent,
     transitionDuration: motion.fast,
     pageBuilder: (context, _, _) => CustomSingleChildLayout(
-      delegate: _BesideSlot(anchor, Directionality.of(context)),
+      delegate: _BesideSlot(anchor, direction),
       child: Material(
         elevation: 6,
         color: Theme.of(context).colorScheme.surfaceContainerHigh,
@@ -92,9 +94,9 @@ Future<void> showQuickAdd(
   );
 }
 
-/// Places the card beside the slot: after it in reading order when there's
-/// room, before it otherwise, and over it on narrow windows; level with its
-/// top, inside the window.
+/// Places the card beside the slot: after it in the order Week's days run
+/// when there's room, before it otherwise, and over it on narrow windows;
+/// level with its top, inside the window.
 class _BesideSlot extends SingleChildLayoutDelegate {
   _BesideSlot(this.anchor, this.direction);
 

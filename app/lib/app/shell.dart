@@ -14,6 +14,7 @@ import 'adaptive.dart';
 import 'shortcuts.dart';
 import 'sync_providers.dart';
 import 'theme/motion.dart';
+import 'week_direction.dart';
 import 'widgets/common.dart';
 import 'widgets/lec_logo.dart';
 
@@ -35,7 +36,10 @@ class AppShell extends ConsumerWidget {
     WidgetRef ref,
   ) {
     final week = ref.read(weekCommandsProvider);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // Asked at the key press: the setting can change while the app runs.
+    bool rtl() =>
+        weekTextDirection(ref.read(weekDirectionProvider), context) ==
+        TextDirection.rtl;
     void onWeek(void Function() action) {
       if (shell.currentIndex == 1 && !isTyping) action();
     }
@@ -71,11 +75,12 @@ class AppShell extends ConsumerWidget {
       const SingleActivator(LogicalKeyboardKey.f5): sync,
       const SingleActivator(LogicalKeyboardKey.f1): help,
       primaryKey(LogicalKeyboardKey.slash): help,
-      // Week view. Arrows follow the screen: in Hebrew, left is "next".
+      // Week view. Arrows follow the screen: in a right-to-left week (Hebrew,
+      // or the setting), left is "next".
       const UnlessTyping(SingleActivator(LogicalKeyboardKey.arrowLeft)): () =>
-          onWeek(() => week.step(rtl ? 1 : -1)),
+          onWeek(() => week.step(rtl() ? 1 : -1)),
       const UnlessTyping(SingleActivator(LogicalKeyboardKey.arrowRight)): () =>
-          onWeek(() => week.step(rtl ? -1 : 1)),
+          onWeek(() => week.step(rtl() ? -1 : 1)),
       const UnlessTyping(SingleActivator(LogicalKeyboardKey.pageUp)): () =>
           onWeek(() => week.step(-1)),
       const UnlessTyping(SingleActivator(LogicalKeyboardKey.pageDown)): () =>

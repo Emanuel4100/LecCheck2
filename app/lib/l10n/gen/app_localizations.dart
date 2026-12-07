@@ -2090,6 +2090,30 @@ abstract class AppLocalizations {
   /// **'24-hour time'**
   String get time24h;
 
+  /// No description provided for @weekDirection.
+  ///
+  /// In en, this message translates to:
+  /// **'Week direction'**
+  String get weekDirection;
+
+  /// No description provided for @weekDirectionAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (follows the language)'**
+  String get weekDirectionAuto;
+
+  /// No description provided for @weekDirectionLtr.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to right'**
+  String get weekDirectionLtr;
+
+  /// No description provided for @weekDirectionRtl.
+  ///
+  /// In en, this message translates to:
+  /// **'Right to left'**
+  String get weekDirectionRtl;
+
   /// No description provided for @time24hSubtitle.
   ///
   /// In en, this message translates to:
@@ -3851,7 +3875,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceSummary.
   ///
   /// In en, this message translates to:
-  /// **'Theme, language and time format'**
+  /// **'Theme, language, time and week'**
   String get appearanceSummary;
 
   /// No description provided for @notificationsSummary.

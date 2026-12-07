@@ -270,6 +270,7 @@ Future<ProviderContainer> _pumpApp(
   Size size = const Size(412, 915),
   double pixelRatio = 2.6,
   bool longNames = false,
+  String? weekDirection,
   List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size * pixelRatio;
@@ -284,6 +285,9 @@ Future<ProviderContainer> _pumpApp(
   await prefs.setString('appearance.locale', locale);
   await prefs.setString('appearance.mode', mode.name);
   await prefs.setString('appearance.preset', preset.name);
+  if (weekDirection != null) {
+    await prefs.setString('week.direction', weekDirection);
+  }
 
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
@@ -744,6 +748,46 @@ void main() {
     await tester.tap(find.text('Data Structures').first);
     await _settle(tester);
     await _shot(tester, 'desktop_dark_week');
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  // Settings → Appearance → Week direction, against the language: the days
+  // and hours flip, the classes read as the language does.
+  testWidgets('Week · right to left · English', (tester) async {
+    final c = await _pumpApp(
+      tester,
+      locale: 'en',
+      mode: ThemeMode.light,
+      weekDirection: 'rtl',
+    );
+    await _go(tester, c, '/week');
+    await _shot(tester, 'en_light_week_rtl');
+  });
+
+  testWidgets('Week · left to right · Hebrew', (tester) async {
+    final c = await _pumpApp(
+      tester,
+      locale: 'he',
+      mode: ThemeMode.dark,
+      preset: ThemePreset.grape,
+      weekDirection: 'ltr',
+    );
+    await _go(tester, c, '/week');
+    await _shot(tester, 'he_dark_week_ltr');
+  });
+
+  testWidgets('Desktop · Week · right to left', (tester) async {
+    final c = await _pumpApp(
+      tester,
+      locale: 'en',
+      mode: ThemeMode.light,
+      size: const Size(1440, 900),
+      pixelRatio: 1,
+      weekDirection: 'rtl',
+    );
+    await _go(tester, c, '/week');
+    await tester.tap(find.text('Data Structures').first);
+    await _settle(tester);
+    await _shot(tester, 'desktop_week_rtl');
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
 
   testWidgets('Desktop · English · light', (tester) async {

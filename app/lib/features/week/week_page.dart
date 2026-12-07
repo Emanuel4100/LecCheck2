@@ -23,6 +23,7 @@ import '../../app/labels.dart';
 import '../../app/providers.dart';
 import '../../app/theme/colors.dart';
 import '../../app/theme/motion.dart';
+import '../../app/week_direction.dart';
 import '../../app/widgets/common.dart';
 import '../../core/db/schedule_repository.dart';
 import '../../core/icons/lec_icons.dart';
@@ -334,18 +335,22 @@ class _WeekPageState extends ConsumerState<WeekPage> {
           onPointerPanZoomEnd: (_) => _persistZoom(),
           child: _PanelScope(
             enabled: panel,
-            child: PageView.builder(
-              controller: _controller,
-              itemCount: weekCount,
-              onPageChanged: (i) {
-                _shown.value = _page = i;
-                _announce(i);
-              },
-              itemBuilder: (context, i) => _WeekGrid(
-                weekStart: calendar.weekStartOf(i + 1),
-                hourHeight: hourHeight,
-                onZoom: _zoomBy,
-                onStep: _wheelStep,
+            // The days run the way the setting says; so do the hours' side,
+            // the swipe to the next week and everything placed by direction.
+            child: WeekDirectionality(
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: weekCount,
+                onPageChanged: (i) {
+                  _shown.value = _page = i;
+                  _announce(i);
+                },
+                itemBuilder: (context, i) => _WeekGrid(
+                  weekStart: calendar.weekStartOf(i + 1),
+                  hourHeight: hourHeight,
+                  onZoom: _zoomBy,
+                  onStep: _wheelStep,
+                ),
               ),
             ),
           ),
@@ -419,24 +424,28 @@ class _WeekPageState extends ConsumerState<WeekPage> {
                     ),
                   ),
           ),
-          if (arrows) ...[
-            ValueListenableBuilder(
-              valueListenable: _shown,
-              builder: (context, page, _) => IconButton(
-                tooltip: l.previousWeek,
-                icon: const Icon(LecIcons.chevronStart),
-                onPressed: page > 0 ? () => _step(-1) : null,
+          // Placed and pointing the way the days run.
+          if (arrows)
+            WeekDirectionality(
+              child: ValueListenableBuilder(
+                valueListenable: _shown,
+                builder: (context, page, _) => Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: l.previousWeek,
+                      icon: const Icon(LecIcons.chevronStart),
+                      onPressed: page > 0 ? () => _step(-1) : null,
+                    ),
+                    IconButton(
+                      tooltip: l.nextWeek,
+                      icon: const Icon(LecIcons.chevronEnd),
+                      onPressed: page + 1 < weekCount ? () => _step(1) : null,
+                    ),
+                  ],
+                ),
               ),
             ),
-            ValueListenableBuilder(
-              valueListenable: _shown,
-              builder: (context, page, _) => IconButton(
-                tooltip: l.nextWeek,
-                icon: const Icon(LecIcons.chevronEnd),
-                onPressed: page + 1 < weekCount ? () => _step(1) : null,
-              ),
-            ),
-          ],
           IconButton(
             tooltip: l.jumpToDate,
             icon: const Icon(LecIcons.date),
@@ -695,7 +704,8 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
     final local = box.globalToLocal(global);
     final width = box.size.width / _dates.length;
     var column = (local.dx / width).floor().clamp(0, _dates.length - 1);
-    // The columns are a Row: in Hebrew the first day is on the right.
+    // The columns are a Row: in a right-to-left week (Hebrew, or the
+    // setting) the first day is on the right.
     if (Directionality.of(context) == TextDirection.rtl) {
       column = _dates.length - 1 - column;
     }
@@ -779,7 +789,8 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
     if (event is! PointerScrollEvent) return;
     if (!keys.isControlPressed && !keys.isMetaPressed) {
       // Shift+wheel or a sideways scroll changes the week. Sideways follows
-      // the screen, like the arrow keys: in Hebrew, left is "next".
+      // the screen, like the arrow keys: in a right-to-left week, left is
+      // "next".
       final delta = event.scrollDelta;
       final rtl = Directionality.of(context) == TextDirection.rtl;
       if (delta.dx != 0) {
@@ -835,7 +846,9 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                 const SizedBox(width: _timeColumnWidth),
                 for (final date in dates)
                   Expanded(
-                    child: _DayHeader(date: date, isToday: date == today),
+                    child: InLanguageDirection(
+                      child: _DayHeader(date: date, isToday: date == today),
+                    ),
                   ),
               ],
             ),
@@ -869,7 +882,13 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                                 end: 6,
                                 child: Text(
                                   fmt.hourLabel(h),
-                                  textAlign: TextAlign.end,
+                                  // Read in the language, beside the grid.
+                                  textDirection: languageDirectionOf(context),
+                                  textAlign:
+                                      Directionality.of(context) ==
+                                          TextDirection.rtl
+                                      ? TextAlign.left
+                                      : TextAlign.right,
                                   maxLines: 1,
                                   style: theme.textTheme.labelSmall?.copyWith(
                                     color: theme.colorScheme.onSurfaceVariant,
@@ -1267,7 +1286,7 @@ class _DayColumnState extends ConsumerState<_DayColumn> {
                       height: receptionHeight(m),
                       start: 2,
                       end: 2,
-                      child: _ReceptionBox(m),
+                      child: InLanguageDirection(child: _ReceptionBox(m)),
                     ),
                 for (final p in placed)
                   PositionedDirectional(
@@ -1281,12 +1300,15 @@ class _DayColumnState extends ConsumerState<_DayColumn> {
                     ),
                     start: 2 + p.lane * usable(p) / p.lanes,
                     width: usable(p) / p.lanes - 2,
-                    child: desktop
-                        ? _Movable(
-                            session: p.session,
-                            child: _GridTile(sessionId: p.session.id),
-                          )
-                        : _GridTile(sessionId: p.session.id),
+                    // Placed the way the week runs, read as the language.
+                    child: InLanguageDirection(
+                      child: desktop
+                          ? _Movable(
+                              session: p.session,
+                              child: _GridTile(sessionId: p.session.id),
+                            )
+                          : _GridTile(sessionId: p.session.id),
+                    ),
                   ),
                 for (final m in reception)
                   if (besideClass.contains(m.id))
@@ -1296,7 +1318,9 @@ class _DayColumnState extends ConsumerState<_DayColumn> {
                       height: receptionHeight(m),
                       end: 2,
                       width: _receptionStrip,
-                      child: _ReceptionBox(m, strip: true),
+                      child: InLanguageDirection(
+                        child: _ReceptionBox(m, strip: true),
+                      ),
                     ),
                 if (date == today)
                   _NowLine(
@@ -1315,7 +1339,9 @@ class _DayColumnState extends ConsumerState<_DayColumn> {
                           ),
                           start: 2,
                           end: 2,
-                          child: IgnorePointer(child: _GhostBox(ghost)),
+                          child: IgnorePointer(
+                            child: InLanguageDirection(child: _GhostBox(ghost)),
+                          ),
                         ),
                 ),
               ],

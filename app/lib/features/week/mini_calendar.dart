@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/format.dart';
 import '../../app/providers.dart';
+import '../../app/week_direction.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../domain/local_date.dart';
 import '../../domain/semester_calendar.dart';
@@ -155,39 +156,49 @@ class _MiniCalendarState extends ConsumerState<MiniCalendar> {
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  iconSize: 20,
-                  tooltip: l.previousMonth,
-                  onPressed: () => _step(-1),
-                  icon: const Icon(LecIcons.chevronStart),
-                ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  iconSize: 20,
-                  tooltip: l.nextMonth,
-                  onPressed: () => _step(1),
-                  icon: const Icon(LecIcons.chevronEnd),
+                // Placed and pointing the way Week's days run.
+                WeekDirectionality(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        iconSize: 20,
+                        tooltip: l.previousMonth,
+                        onPressed: () => _step(-1),
+                        icon: const Icon(LecIcons.chevronStart),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        iconSize: 20,
+                        tooltip: l.nextMonth,
+                        onPressed: () => _step(1),
+                        icon: const Icon(LecIcons.chevronEnd),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
           SizedBox(
             height: 24,
-            child: Row(
-              children: [
-                for (var i = 0; i < 7; i++)
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        fmt.isoWeekdayNarrow(first.addDays(i).weekday),
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
+            child: WeekDirectionality(
+              child: Row(
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Expanded(
+                      child: Center(
+                        child: Text(
+                          fmt.isoWeekdayNarrow(first.addDays(i).weekday),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           for (var week = 0; week < 6; week++)
@@ -205,11 +216,19 @@ class _MiniCalendarState extends ConsumerState<MiniCalendar> {
                           ),
                         )
                       : null,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < 7; i++)
-                        Expanded(child: Center(child: day(start.addDays(i)))),
-                    ],
+                  child: WeekDirectionality(
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < 7; i++)
+                          Expanded(
+                            child: Center(
+                              child: InLanguageDirection(
+                                child: day(start.addDays(i)),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 );
               },

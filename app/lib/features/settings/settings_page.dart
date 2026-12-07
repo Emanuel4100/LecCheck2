@@ -13,6 +13,7 @@ import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../app/shell.dart';
 import '../../app/update_controller.dart';
+import '../../app/week_direction.dart';
 import '../../app/shortcuts.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/theme/colors.dart';
@@ -821,6 +822,31 @@ class _ModeAndLanguage extends ConsumerWidget {
           subtitle: Text(l.time24hSubtitle),
           value: use24h,
           onChanged: (v) => ref.read(repositoryProvider).setUse24h(v),
+        ),
+        // Which way Week's days run, on this device.
+        ListTile(
+          leading: const Icon(LecIcons.weekDirection),
+          title: Text(l.weekDirection),
+          subtitle: DropdownButton<WeekDirection>(
+            key: const ValueKey('week-direction'),
+            value: ref.watch(weekDirectionProvider),
+            isExpanded: true,
+            underline: const SizedBox.shrink(),
+            style: Theme.of(context).textTheme.bodyLarge,
+            items: [
+              for (final (direction, label) in [
+                (WeekDirection.auto, l.weekDirectionAuto),
+                (WeekDirection.ltr, l.weekDirectionLtr),
+                (WeekDirection.rtl, l.weekDirectionRtl),
+              ])
+                DropdownMenuItem(value: direction, child: Text(label)),
+            ],
+            onChanged: (direction) {
+              if (direction != null) {
+                ref.read(weekDirectionProvider.notifier).set(direction);
+              }
+            },
+          ),
         ),
       ],
     );

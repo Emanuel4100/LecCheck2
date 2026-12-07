@@ -342,6 +342,13 @@ semester?". The semester list is re-read from the database there, not from the
   bundled as static weights (Flutter doesn't map `FontWeight` onto variable fonts).
 - **Icons**: `LecIcons` maps meanings to glyphs; identity icons come from a custom font
   built from `design/icons/*.svg` ([design/README.md](../design/README.md)).
+- **Week direction** (`app/week_direction.dart`, Settings → Appearance, pref
+  `week.direction` on this device): Automatic follows the language, or the days run left
+  to right / right to left whatever it is. `WeekDirectionality` wraps Week's grid (so the
+  hours, the swipe, `cellAt` and the today tint follow), its arrows, the sidebar's month
+  and `WeekdayRow`; `InLanguageDirection` puts class tiles, day headers and reception
+  boxes back in the language's direction. The ←/→ keys read the setting at the key
+  press. `MiniWeek` previews (import, course builder) stay with the language.
 - **RTL & formatting**: directional paddings everywhere; time ranges wrapped in Unicode
   isolates with word joiners so they never break or reorder inside Hebrew text; `Fmt`
   caches `DateFormat`s per locale and 24-hour setting.

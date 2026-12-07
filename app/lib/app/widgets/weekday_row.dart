@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../format.dart';
+import '../week_direction.dart';
 
 /// The days of a week as one row of round buttons, filled when selected:
 /// the days a semester shows, a meeting's days, the course builder's. Each
@@ -28,30 +29,33 @@ class WeekdayRow extends StatelessWidget {
     final fmt = Fmt.of(context);
     final colors = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme.labelLarge;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final room = constraints.maxWidth.isFinite
-            ? (constraints.maxWidth - _gap * (days.length - 1)) / days.length
-            : 44.0;
-        final size = room.clamp(30.0, 44.0);
-        return Row(
-          children: [
-            for (final (i, day) in days.indexed) ...[
-              if (i > 0) const SizedBox(width: _gap),
-              _Day(
-                key: ValueKey('weekday-$day'),
-                size: size,
-                letter: fmt.isoWeekdayNarrow(day),
-                name: fmt.isoWeekdayName(day),
-                on: selected.contains(day),
-                colors: colors,
-                style: text,
-                onTap: () => onToggle(day, !selected.contains(day)),
-              ),
+    // In the order Week's days run (Settings → Appearance).
+    return WeekDirectionality(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final room = constraints.maxWidth.isFinite
+              ? (constraints.maxWidth - _gap * (days.length - 1)) / days.length
+              : 44.0;
+          final size = room.clamp(30.0, 44.0);
+          return Row(
+            children: [
+              for (final (i, day) in days.indexed) ...[
+                if (i > 0) const SizedBox(width: _gap),
+                _Day(
+                  key: ValueKey('weekday-$day'),
+                  size: size,
+                  letter: fmt.isoWeekdayNarrow(day),
+                  name: fmt.isoWeekdayName(day),
+                  on: selected.contains(day),
+                  colors: colors,
+                  style: text,
+                  onTap: () => onToggle(day, !selected.contains(day)),
+                ),
+              ],
             ],
-          ],
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

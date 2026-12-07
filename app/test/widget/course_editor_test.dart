@@ -3,12 +3,16 @@ import 'dart:math' as math;
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/app/app.dart';
 import 'package:leccheck/app/providers.dart';
 import 'package:leccheck/app/widgets/weekday_row.dart';
 import 'package:leccheck/app/router.dart';
+import 'package:leccheck/app/week_direction.dart';
+import 'package:leccheck/features/week/mini_calendar.dart';
 import 'package:leccheck/core/db/app_database.dart';
 import 'package:leccheck/core/db/mappers.dart';
 import 'package:leccheck/core/db/schedule_repository.dart';
@@ -31,6 +35,7 @@ Future<(ProviderContainer, AppDatabase)> _start(
   Size size = const Size(1080, 2340),
   double ratio = 2.6,
   String locale = 'en',
+  String? weekDirection,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = ratio;
@@ -42,6 +47,9 @@ Future<(ProviderContainer, AppDatabase)> _start(
     cacheOptions: const SharedPreferencesWithCacheOptions(),
   );
   await prefs.setString('appearance.locale', locale);
+  if (weekDirection != null) {
+    await prefs.setString('week.direction', weekDirection);
+  }
   final db = AppDatabase(NativeDatabase.memory());
   addTearDown(db.close);
   final repo = ScheduleRepository(db);
@@ -622,6 +630,113 @@ void main() {
       m1 = (await _meetings(tester, db)).single;
       expect((m1.weekday, m1.startMin), (2, 600));
     }, variant: _desktopPlatforms);
+  });
+
+  group('Week direction', () {
+    Future<(ProviderContainer, AppDatabase)> desktop(
+      WidgetTester t, {
+      String locale = 'en',
+      required String direction,
+    }) async {
+      final started = await _start(
+        t,
+        size: const Size(1440, 900),
+        ratio: 1,
+        locale: locale,
+        weekDirection: direction,
+      );
+      started.$1.read(routerProvider).go('/week');
+      await _settle(t);
+      return started;
+    }
+
+    Rect day(WidgetTester t, int i) => t.getRect(
+      find
+          .byWidgetPredicate((w) => w.runtimeType.toString() == '_DayColumn')
+          .at(i),
+    );
+
+    testWidgets('right to left in English: days, hours, arrows, keys, drag', (
+      tester,
+    ) async {
+      final (_, db) = await desktop(tester, direction: 'rtl');
+      // Sunday on the right, the hours beyond it.
+      expect(day(tester, 0).left, greaterThan(day(tester, 6).left));
+      // "10 AM", with a narrow space.
+      final hour = find.byWidgetPredicate(
+        (w) => w is Text && RegExp(r'^10\sAM$').hasMatch(w.data ?? ''),
+      );
+      expect(tester.getRect(hour).left, greaterThan(day(tester, 0).right));
+      // The class's name still reads left to right, its stripe at the left.
+      final name = find.text('Calculus').first;
+      expect(
+        tester.renderObject<RenderParagraph>(name).textDirection,
+        TextDirection.ltr,
+      );
+      final tuesday = day(tester, 2);
+      final text = tester.getRect(name);
+      expect(text.left - tuesday.left, greaterThan(tuesday.right - text.right));
+
+      // "Next week" is on the left and moves on; so does ←.
+      final next = tester.getCenter(find.byTooltip('Next week'));
+      final previous = tester.getCenter(find.byTooltip('Previous week'));
+      expect(next.dx, lessThan(previous.dx));
+      await tester.tap(find.byTooltip('Next week'));
+      await _settle(tester);
+      expect(find.text('Week 2'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await _settle(tester);
+      expect(find.text('Week 1'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await _settle(tester);
+      expect(find.text('Week 2'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await _settle(tester);
+
+      // The sidebar's month runs the same way.
+      final month = find.byType(MiniCalendar);
+      final first = tester.getCenter(
+        find.descendant(of: month, matching: find.text('18')),
+      );
+      final last = tester.getCenter(
+        find.descendant(of: month, matching: find.text('24')),
+      );
+      expect(first.dx, greaterThan(last.dx));
+
+      // Dragging the Tuesday lecture onto Wednesday (to its left) moves it
+      // there: the day under the pointer.
+      final wednesday = day(tester, 3);
+      final h = tuesday.height / 10;
+      final grab = Offset(tuesday.center.dx, tuesday.top + 2 * h + 10);
+      final drop = Offset(wednesday.center.dx, wednesday.top + 2 * h + 10);
+      await _mouseDrag(tester, grab, drop - grab);
+      await _settle(tester);
+      await _tap(tester, find.text('Every week'));
+      final m1 = (await _meetings(tester, db)).single;
+      expect((m1.weekday, m1.startMin), (3, 600));
+    }, variant: _desktopPlatforms);
+
+    testWidgets('left to right in Hebrew', (tester) async {
+      await desktop(tester, locale: 'he', direction: 'ltr');
+      expect(day(tester, 0).left, lessThan(day(tester, 6).left));
+      expect(
+        tester.getCenter(find.byTooltip('השבוע הבא')).dx,
+        greaterThan(tester.getCenter(find.byTooltip('השבוע הקודם')).dx),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await _settle(tester);
+      expect(find.text('שבוע 2'), findsOneWidget);
+    }, variant: _desktopPlatforms);
+
+    testWidgets('the round day buttons follow it', (tester) async {
+      final (c, _) = await _start(tester, weekDirection: 'rtl');
+      await _open(c, tester, '/course-editor?id=c1');
+      await _tap(tester, find.text('Lecture · Tuesday'));
+      final sunday = tester.getCenter(find.byKey(const ValueKey('weekday-7')));
+      final monday = tester.getCenter(find.byKey(const ValueKey('weekday-1')));
+      expect(sunday.dx, greaterThan(monday.dx));
+      expect(c.read(weekDirectionProvider), WeekDirection.rtl);
+    });
   });
 
   testWidgets('in Hebrew', (tester) async {

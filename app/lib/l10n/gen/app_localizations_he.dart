@@ -1181,6 +1181,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get time24h => 'תצוגת 24 שעות';
 
   @override
+  String get weekDirection => 'כיוון השבוע';
+
+  @override
+  String get weekDirectionAuto => 'אוטומטי (לפי השפה)';
+
+  @override
+  String get weekDirectionLtr => 'משמאל לימין';
+
+  @override
+  String get weekDirectionRtl => 'מימין לשמאל';
+
+  @override
   String get time24hSubtitle => 'הצגת 14:30 במקום 2:30 PM';
 
   @override
@@ -2299,7 +2311,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get accountSummary => 'התחברות וסנכרון';
 
   @override
-  String get appearanceSummary => 'ערכת נושא, שפה ותצוגת שעה';
+  String get appearanceSummary => 'ערכת נושא, שפה, שעה ושבוע';
 
   @override
   String get notificationsSummary => 'תזכורות לפני השיעור ואחריו';

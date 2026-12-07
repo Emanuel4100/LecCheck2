@@ -1184,6 +1184,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get time24h => '24-hour time';
 
   @override
+  String get weekDirection => 'Week direction';
+
+  @override
+  String get weekDirectionAuto => 'Automatic (follows the language)';
+
+  @override
+  String get weekDirectionLtr => 'Left to right';
+
+  @override
+  String get weekDirectionRtl => 'Right to left';
+
+  @override
   String get time24hSubtitle => 'Show 14:30 instead of 2:30 PM';
 
   @override
@@ -2304,7 +2316,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountSummary => 'Sign-in and sync';
 
   @override
-  String get appearanceSummary => 'Theme, language and time format';
+  String get appearanceSummary => 'Theme, language, time and week';
 
   @override
   String get notificationsSummary => 'Reminders before and after class';
