@@ -1,23 +1,23 @@
 {
   "beta": {
-    "version": "2.2.0-beta",
-    "build": 37,
-    "date": "2026-12-07",
-    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.2.0-beta",
-    "notes": "- **Choose which way Week runs.** Settings \u2192 Appearance \u2192 **Week direction**: Automatic\n  follows the language as before, or pick **Left to right** or **Right to left** whatever\n  the language is. The hours move to the side the week starts from, and the arrows, swipes\n  and \u2190/\u2192 keys go forward along the days. The month in the desktop sidebar and the round\n  day buttons in forms follow it too; class names still read as your language does.\n- **Report a problem works.** Reports now reach the developer. If they can't be sent\n  right now, the page says so when you open it, before you write anything, and after\n  **Send** it says what really happened: sent, saved to send later, switched off for now,\n  or too many today. A long log no longer makes a report too big to send.\n- **Course buttons that fit.** Under Needs marking, the buttons for each course go onto a\n  second line when they don't fit, instead of running off the screen (on a computer they\n  couldn't be reached at all). A long name ends with \"\u2026\", and the whole name shows when\n  you point at it or press and hold.",
-    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.0-beta/LecCheck-2.2.0-beta-android-arm64.apk",
-    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.0-beta/LecCheck-2.2.0-beta-android.apk",
-    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.0-beta/LecCheck-2.2.0-beta-windows-setup.exe",
+    "version": "2.2.1-beta",
+    "build": 38,
+    "date": "2026-12-08",
+    "notesUrl": "https://github.com/Emanuel4100/LecCheck2/releases/tag/v2.2.1-beta",
+    "notes": "- **Smooth on fast screens on Linux (experimental).** On a monitor faster than 60 Hz (100,\n  120, 144 Hz\u2026), LecCheck on Linux can now move at the monitor's rate, as it does on\n  Windows, instead of 60 frames a second, which on a 100 Hz screen looks jerky when\n  scrolling. Turn it on in Settings \u2192 Appearance \u2192 **Smooth on fast screens**; it applies\n  the next time LecCheck starts. It works on Wayland desktops (GNOME, KDE, Hyprland,\n  Sway\u2026). If LecCheck doesn't look right with it on and you can't reach Settings,\n  `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter com.leccheck.app` turns it\n  off before LecCheck opens.\n- Settings \u2192 Developer \u2192 Rendering shows whether frames follow the screen, and how many of\n  the frames LecCheck made really reached it.",
+    "androidArm64": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.1-beta/LecCheck-2.2.1-beta-android-arm64.apk",
+    "androidUniversal": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.1-beta/LecCheck-2.2.1-beta-android.apk",
+    "windows": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.1-beta/LecCheck-2.2.1-beta-windows-setup.exe",
     "flatpakref": "https://emanuel4100.github.io/LecCheck2/leccheck.flatpakref",
     "sha256": {
-      "androidArm64": "f4844420816c2e2ecaf7853f90fb875ca68490122bb71aa585fe65d75a92d22a",
-      "androidUniversal": "0fed63466348a7dc8f52bc79b21543f876f1abb408b1c60535f8407e765ef9b9",
-      "windows": "016792c157a0f4301e0352e9aeaa968c143dd010d808db64ce47c3f176844213"
+      "androidArm64": "dbbbe32eccdcb7448a80f583baf55586ce020dfcdf07b4875b9a546f02b1e7ce",
+      "androidUniversal": "980017a57fb600f4520e5d63354a4689d53c70b30f23ee0b6ae40c30c24fac9a",
+      "windows": "75e6f8c943403fe788baa6fe2d442ee0868e653b1722db7d6066bfb8bedf1391"
     },
     "size": {
-      "androidArm64": 29093923,
-      "androidUniversal": 81336814,
-      "windows": 14075140
+      "androidArm64": 29094091,
+      "androidUniversal": 81353366,
+      "windows": 14078122
     }
   }
 }

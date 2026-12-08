@@ -17,12 +17,12 @@
       "category": "education",
       "versions": [
         {
-          "version": "2.2.0",
-          "buildVersion": "37",
-          "date": "2026-12-07",
-          "localizedDescription": "LecCheck 2.2.0-beta",
-          "downloadURL": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.0-beta/LecCheck-2.2.0-beta-ios.ipa",
-          "size": 11880456,
+          "version": "2.2.1",
+          "buildVersion": "38",
+          "date": "2026-12-08",
+          "localizedDescription": "LecCheck 2.2.1-beta",
+          "downloadURL": "https://github.com/Emanuel4100/LecCheck2/releases/download/v2.2.1-beta/LecCheck-2.2.1-beta-ios.ipa",
+          "size": 11879100,
           "minOSVersion": "15.0"
         }
       ],
