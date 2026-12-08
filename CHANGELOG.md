@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.1-beta — 2026-12-08
 
 - **Smooth on fast screens on Linux (experimental).** On a monitor faster than 60 Hz (100,
   120, 144 Hz…), LecCheck on Linux can now move at the monitor's rate, as it does on

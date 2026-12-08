@@ -143,6 +143,16 @@
   failed filing doesn't count against the limit, `fitReport` keeps reports under 64 KB, and
   the health check warns when reports don't work. Needs marking's course chips wrap, long
   names cut with "…" and a tooltip.
+- **Linux at the display's refresh rate** (2.2.1-beta, experimental: off unless turned on
+  in Settings → Appearance → Smooth on fast screens, saved in `rendering.ini` and read at
+  start): on Wayland the runner gives Flutter's engine a vsync callback (its own is a
+  fixed 60 Hz timer) and sets GTK's `refresh_interval` to half the display's (GTK's GL
+  path paints at most 60/s), both through private layouts checked before use
+  (`frame_pacing.cc`; off on X11, with software rendering and with
+  `LECCHECK_FRAME_PACING=flutter`, which overrides the setting). Developer → Rendering
+  counts frames shown (`wp_presentation`) against frames made, and
+  `scripts/check_linux_frame_pacing.sh` checks it all in a headless sway. The owner's
+  100 Hz monitor: 99.5–99.7 of 100 frames a second on screen (60 before).
 - **Smoother, quieter Windows** (2.1.1-beta): the theme picker builds each preset's colors
   once instead of ~10 full themes per frame of the theme animation; screens rebuild when
   the window's size class changes, not on every pixel of a resize; one date formatter per
@@ -188,6 +198,8 @@ These are built and compile, but have only been exercised in tests so far:
 - Panopto recordings on a phone: the sign-in coming back through `leccheck://panopto`
   (Android, iPhone) and Android's daily background look. Tried on Linux only (a separate
   test copy, 2026-11-16).
+- Linux at the display's refresh rate (2.2.1-beta) on GNOME (Mutter) and KDE (KWin):
+  tried on Hyprland (the owner's 100 Hz monitor) and in a headless sway only.
 - Windows (experimental from beta.22): only CI's smoke test so far (install, start, a
   second start, close, uninstall on GitHub's runner). The owner tries it on a Windows PC
   ([DEVELOPMENT.md](DEVELOPMENT.md) "Testing on Windows"); the first in-app update is
@@ -195,6 +207,13 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Still open
 
+- **2.2.1-beta** (planned and built 2026-12-08; tried by the owner on the 100 Hz monitor
+  the same day, then made experimental at the owner's request): after the release, turn
+  on Settings → Appearance → Smooth on fast screens in the Flatpak and restart; Developer
+  → Rendering should say "Frame pacing: the display's, 100 Hz". The owner reviews the
+  Hebrew of the four `framePacing*` strings. On by default only once it has been tried on
+  GNOME and KDE. After the next Flutter upgrade, run `scripts/check_linux_frame_pacing.sh`
+  (DEVELOPMENT.md "Smoothness (Linux)").
 - **2.2.0-beta** (planned and built 2026-12-07): `REPORTS_GITHUB_TOKEN` is on the Worker
   since 2026-12-07 (the health check says `"reports":"ok"`); it expires 2027-03-07, with a
   reminder in the owner's calendar on 2027-02-28. Its Hebrew and 2.1.1's were reviewed the
@@ -248,18 +267,7 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Next: 2.2.1-beta (build 38, a Linux fix release)
-
-Planned and built 2026-12-08: the owner's 100 Hz monitor showed LecCheck on Linux at 60
-frames a second (Windows runs at 100). Owner's choices: real display-rate drawing (not
-50 fps, not only VRR), on by default with `LECCHECK_FRAME_PACING=flutter` as the off
-switch, in its own release. Built: `app/linux/runner/frame_pacing.cc` (DEVELOPMENT.md
-"Smoothness (Linux)"), Developer → Rendering's on-screen numbers, and
-`scripts/check_linux_frame_pacing.sh` (all cases pass headless at 60/100/144 Hz).
-Left: the owner tries it on the 100 Hz monitor, then "Prepare the v2.2.1-beta
-pre-release" (pubspec 2.2.1+38), asking before the tag. 2.3.0-beta below becomes build 39.
-
-## Next: 2.3.0-beta (planned 2026-12-05 as 2.2.0, no database change)
+## Next: 2.3.0-beta (build 39; planned 2026-12-05 as 2.2.0, no database change)
 
 - **Missed becomes "Watch later"** everywhere (status buttons, swipe, the past-classes review,
   the widget, filters), stored as `missed` as before so older versions keep working. The
@@ -364,6 +372,7 @@ goes once nobody is left on the tarball.
 - Done in 2.1.1-beta: the Appearance tab's lag on Windows, the publisher shown as Emanuel.
 - Done in 2.2.0-beta: the owner's note of 2026-12-06 (long course names under Mark all, a
   report section that works, a right-to-left Week in English).
+- Done in 2.2.1-beta: LecCheck on Linux at 60 frames a second on a 100 Hz monitor.
 
 ## Panopto recordings: after the experimental release
 
