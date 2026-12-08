@@ -1193,6 +1193,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get weekDirectionRtl => 'מימין לשמאל';
 
   @override
+  String get framePacing => 'תנועה חלקה במסכים מהירים';
+
+  @override
+  String get framePacingSubtitle =>
+      'התמונה מתעדכנת בקצב הרענון של המסך שלך (100 Hz, 144 Hz…) במקום 60 פעמים בשנייה.';
+
+  @override
+  String get framePacingRestart => 'ייכנס לתוקף בפעם הבאה ש־LecCheck ייפתח.';
+
+  @override
+  String get framePacingNoWayland => 'עובד רק בשולחן עבודה עם Wayland.';
+
+  @override
   String get time24hSubtitle => 'הצגת 14:30 במקום 2:30 PM';
 
   @override

@@ -19,6 +19,9 @@ void main() {
 Future<void> _measure() async {
   final seconds =
       int.tryParse(Platform.environment['LECCHECK_CHECK_SECONDS'] ?? '') ?? 6;
+  // As if Settings → Appearance's switch were turned on: applies next start.
+  final turnOn = Platform.environment['LECCHECK_CHECK_TURN_ON'] == '1';
+  final saved = turnOn ? await LinuxRendering.setEnabled(true) : null;
   // Past the first frames, which are slower.
   await Future<void>.delayed(const Duration(seconds: 1));
   await LinuxRendering.reset();
@@ -40,6 +43,8 @@ Future<void> _measure() async {
     ' made_fps=${made?.fps?.toStringAsFixed(1)}'
     ' runner_made_fps=${linux?.madeFps?.toStringAsFixed(1)}'
     ' lost=${linux?.lostShare?.toStringAsFixed(3)}'
+    ' enabled=${linux?.enabled} started_enabled=${linux?.startedEnabled}'
+    '${saved == null ? '' : ' saved=$saved'}'
     ' reason="${linux?.reason ?? ''}"',
   );
   await stdout.flush();

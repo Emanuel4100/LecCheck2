@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 /// How LecCheck draws on Linux, from the runner (linux/runner/frame_pacing.cc,
 /// channel `com.leccheck.app/rendering`): whether frames follow the display's
 /// refresh rate or Flutter's fixed 60 Hz, and what reached the screen.
+/// Following the display is experimental and off unless turned on in
+/// Settings → Appearance ([setEnabled]); the runner reads that choice when
+/// LecCheck starts.
 ///
 /// Flutter's own frame timings ([FrameStats]) count frames *made*; on Linux
 /// some are never shown. These numbers come from the compositor
@@ -20,6 +23,9 @@ class LinuxRendering {
     required this.discarded,
     this.madeFrames = 0,
     this.madeSeconds = 0,
+    this.enabled = false,
+    this.startedEnabled = false,
+    this.wayland = false,
   });
 
   factory LinuxRendering.fromMap(Map<Object?, Object?> map) => LinuxRendering(
@@ -32,17 +38,20 @@ class LinuxRendering {
     discarded: (map['discarded'] as num?)?.toInt() ?? 0,
     madeFrames: (map['made'] as num?)?.toInt() ?? 0,
     madeSeconds: (map['madeSeconds'] as num?)?.toDouble() ?? 0,
+    enabled: map['enabled'] == true,
+    startedEnabled: map['startedEnabled'] == true,
+    wayland: map['wayland'] == true,
   );
 
   static const channel = MethodChannel('com.leccheck.app/rendering');
 
   /// Only the Linux runner has the channel.
-  static bool get enabled =>
+  static bool get available =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.linux;
 
   /// Null elsewhere, and when the runner doesn't answer.
   static Future<LinuxRendering?> read() async {
-    if (!enabled) return null;
+    if (!available) return null;
     try {
       final map = await channel.invokeMapMethod<Object?, Object?>('status');
       return map == null ? null : LinuxRendering.fromMap(map);
@@ -52,9 +61,22 @@ class LinuxRendering {
     }
   }
 
+  /// Saves Settings → Appearance's choice for the next start; false when the
+  /// runner couldn't.
+  static Future<bool> setEnabled(bool enabled) async {
+    if (!available) return false;
+    try {
+      await channel.invokeMethod<void>('setEnabled', enabled);
+      return true;
+    } on Object catch (e) {
+      debugPrint('Linux frame pacing not saved: $e');
+      return false;
+    }
+  }
+
   /// Starts the screen counts again (with Developer → Reset).
   static Future<void> reset() async {
-    if (!enabled) return;
+    if (!available) return;
     try {
       await channel.invokeMethod<void>('reset');
     } on Object catch (e) {
@@ -64,6 +86,18 @@ class LinuxRendering {
 
   /// Frames follow the display's refresh rate (else Flutter's 60 Hz).
   final bool displayPacing;
+
+  /// Settings → Appearance's choice, as saved now.
+  final bool enabled;
+
+  /// The choice when LecCheck started, which this run follows.
+  final bool startedEnabled;
+
+  /// A Wayland desktop: the only place frames can follow the display.
+  final bool wayland;
+
+  /// The saved choice applies only once LecCheck starts again.
+  bool get restartNeeded => enabled != startedEnabled;
 
   /// Why frames don't follow the display, when they don't.
   final String? reason;

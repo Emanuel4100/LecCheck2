@@ -1196,6 +1196,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekDirectionRtl => 'Right to left';
 
   @override
+  String get framePacing => 'Smooth on fast screens';
+
+  @override
+  String get framePacingSubtitle =>
+      'Moves at your monitor\'s refresh rate (100 Hz, 144 Hz…) instead of 60 frames a second.';
+
+  @override
+  String get framePacingRestart =>
+      'Takes effect the next time LecCheck starts.';
+
+  @override
+  String get framePacingNoWayland => 'Works only on a Wayland desktop.';
+
+  @override
   String get time24hSubtitle => 'Show 14:30 instead of 2:30 PM';
 
   @override

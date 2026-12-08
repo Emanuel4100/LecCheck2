@@ -34,6 +34,7 @@ import '../session/session_actions.dart';
 import '../onboarding/tips.dart';
 import 'account_section.dart';
 import 'backup_import.dart';
+import 'frame_pacing_tile.dart';
 import 'holidays_sheet.dart';
 import 'move_dialog.dart';
 import 'update_card.dart';
@@ -848,6 +849,8 @@ class _ModeAndLanguage extends ConsumerWidget {
             },
           ),
         ),
+        // Linux only (experimental): frames at the monitor's refresh rate.
+        const FramePacingTile(),
       ],
     );
   }

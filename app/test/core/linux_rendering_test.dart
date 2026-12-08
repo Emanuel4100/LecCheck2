@@ -109,6 +109,45 @@ void main() {
     expect(calls, ['status', 'reset']);
   });
 
+  test('the Settings choice, and when it applies', () {
+    final fresh = LinuxRendering.fromMap({'pacing': 'flutter'});
+    expect(fresh.enabled, isFalse);
+    expect(fresh.startedEnabled, isFalse);
+    expect(fresh.wayland, isFalse);
+    expect(fresh.restartNeeded, isFalse);
+
+    final turnedOn = LinuxRendering.fromMap({
+      'pacing': 'flutter',
+      'reason': 'not turned on (Settings → Appearance)',
+      'enabled': true,
+      'startedEnabled': false,
+      'wayland': true,
+    });
+    expect(turnedOn.enabled, isTrue);
+    expect(turnedOn.wayland, isTrue);
+    expect(turnedOn.restartNeeded, isTrue);
+  });
+
+  test('saves the choice through the runner, on Linux only', () async {
+    final sent = <Object?>[];
+    messenger.setMockMethodCallHandler(LinuxRendering.channel, (call) async {
+      sent.add('${call.method} ${call.arguments}');
+      return null;
+    });
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect(await LinuxRendering.setEnabled(true), isFalse);
+    expect(sent, isEmpty);
+
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    expect(await LinuxRendering.setEnabled(true), isTrue);
+    expect(sent, ['setEnabled true']);
+
+    messenger.setMockMethodCallHandler(LinuxRendering.channel, (call) async {
+      throw PlatformException(code: 'not-saved');
+    });
+    expect(await LinuxRendering.setEnabled(false), isFalse);
+  });
+
   test('a runner without the channel, or one that fails, gives null', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     expect(await LinuxRendering.read(), isNull);

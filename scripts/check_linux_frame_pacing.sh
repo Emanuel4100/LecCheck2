@@ -42,13 +42,20 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 
 # Prints the test app's result line, run in a headless sway at $1 Hz with the
-# environment given after it.
+# environment given after it. --setting-on first: as if turned on in
+# Settings → Appearance (the runner's rendering.ini).
 run_sway() {
   local hz=$1
   shift
   local dir
   dir=$(mktemp -d "$scratch/run.XXXXXX")
   mkdir -p "$dir/config" "$dir/data" "$dir/cache" "$dir/state"
+  if [[ "${1:-}" == "--setting-on" ]]; then
+    shift
+    mkdir -p "$dir/config/com.leccheck.app"
+    printf '[rendering]\nframe_pacing=true\n' \
+      >"$dir/config/com.leccheck.app/rendering.ini"
+  fi
   printf 'output HEADLESS-1 mode 1280x800@%sHz\n' "$hz" >"$dir/sway.cfg"
   env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE \
     -u SWAYSOCK -u DBUS_SESSION_BUS_ADDRESS \
@@ -72,7 +79,7 @@ run_sway() {
     grep '^leccheck-frame-pacing-result' || true
 }
 
-# The same under Xvfb (X11).
+# The same under Xvfb (X11), with the environment given.
 run_x11() {
   local dir
   dir=$(mktemp -d "$scratch/run.XXXXXX")
@@ -80,7 +87,7 @@ run_x11() {
   env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS \
     XDG_RUNTIME_DIR="$dir" XDG_CONFIG_HOME="$dir/config" \
     XDG_DATA_HOME="$dir/data" XDG_CACHE_HOME="$dir/cache" \
-    XDG_STATE_HOME="$dir/state" GDK_BACKEND=x11 \
+    XDG_STATE_HOME="$dir/state" GDK_BACKEND=x11 "$@" \
     dbus-run-session -- xvfb-run -a timeout 40 "$bundle" 2>&1 |
     grep '^leccheck-frame-pacing-result' || true
 }
@@ -120,7 +127,8 @@ check_rate() {
   local hz=$1
   local real
   real=$(awk -v hz="$hz" 'BEGIN { printf "%.1f", 1000 / int(1000 / hz) }')
-  check "$hz Hz (headless: $real)" "$(run_sway "$hz")" display \
+  check "$hz Hz (headless: $real)" \
+    "$(run_sway "$hz" LECCHECK_FRAME_PACING=display)" display \
     "$(awk -v hz="$hz" 'BEGIN { print hz * 0.95 }')" \
     "$(awk -v r="$real" 'BEGIN { print r * 1.01 }')"
 }
@@ -128,12 +136,21 @@ check_rate() {
 check_rate 60
 check_rate 100
 check_rate 144
-check "100 Hz, LECCHECK_FRAME_PACING=flutter" \
-  "$(run_sway 100 LECCHECK_FRAME_PACING=flutter)" flutter 55 61 "turned off"
+# Experimental: off unless turned on in Settings (or by the environment).
+check "100 Hz, as installed (off)" "$(run_sway 100)" flutter - - \
+  "not turned on"
+check "100 Hz, turned on in Settings" "$(run_sway 100 --setting-on)" \
+  display 95 101
+check "100 Hz, turned on, LECCHECK_FRAME_PACING=flutter" \
+  "$(run_sway 100 --setting-on LECCHECK_FRAME_PACING=flutter)" flutter - - \
+  "turned off"
 check "100 Hz, LECCHECK_UI_THREAD=separate" \
-  "$(run_sway 100 LECCHECK_UI_THREAD=separate)" display 95 101
+  "$(run_sway 100 LECCHECK_FRAME_PACING=display LECCHECK_UI_THREAD=separate)" \
+  display 95 101
 check "100 Hz, FLUTTER_LINUX_RENDERER=software" \
-  "$(run_sway 100 FLUTTER_LINUX_RENDERER=software)" flutter - - "software"
-check "X11 (Xvfb)" "$(run_x11)" flutter - - "not on Wayland"
+  "$(run_sway 100 LECCHECK_FRAME_PACING=display FLUTTER_LINUX_RENDERER=software)" \
+  flutter - - "software"
+check "X11 (Xvfb)" "$(run_x11 LECCHECK_FRAME_PACING=display)" flutter - - \
+  "not on Wayland"
 
 exit $failed

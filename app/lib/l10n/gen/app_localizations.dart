@@ -2114,6 +2114,30 @@ abstract class AppLocalizations {
   /// **'Right to left'**
   String get weekDirectionRtl;
 
+  /// No description provided for @framePacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth on fast screens'**
+  String get framePacing;
+
+  /// No description provided for @framePacingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves at your monitor\'s refresh rate (100 Hz, 144 Hz…) instead of 60 frames a second.'**
+  String get framePacingSubtitle;
+
+  /// No description provided for @framePacingRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes effect the next time LecCheck starts.'**
+  String get framePacingRestart;
+
+  /// No description provided for @framePacingNoWayland.
+  ///
+  /// In en, this message translates to:
+  /// **'Works only on a Wayland desktop.'**
+  String get framePacingNoWayland;
+
   /// No description provided for @time24hSubtitle.
   ///
   /// In en, this message translates to:

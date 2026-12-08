@@ -72,7 +72,9 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
 - Linux above 60 Hz needs two fixes, not one: Flutter's engine has no vsync on Linux
   (fixed 60 Hz timer), and GTK 3's GL path on Wayland paints at most 60/s
   (`FRAME_INTERVAL`). `frame_pacing.cc` patches both through private layouts (FlEngine's
-  function table, `GdkFrameTimings`), each checked before use. Measure frames *shown*
+  function table, `GdkFrameTimings`), each checked before use. Experimental: off unless
+  Settings → Appearance turned it on (`rendering.ini`, read at start);
+  `LECCHECK_FRAME_PACING=display` turns it on for tests. Measure frames *shown*
   (`wp_presentation`), not Flutter's frame timings. After a Flutter upgrade run
   `scripts/check_linux_frame_pacing.sh` (headless sway; `--header` compares the copied
   `embedder.h`). Flutter gives Dart the vsync *target* as the frame time: it must never

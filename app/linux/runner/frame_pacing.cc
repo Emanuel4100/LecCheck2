@@ -32,7 +32,14 @@
 //
 // Both reach into private layouts (FlEngine, GdkFrameTimings), so each is
 // checked before use: when something doesn't match, LecCheck draws at 60 as
-// before. LECCHECK_FRAME_PACING=flutter turns it off.
+// before.
+//
+// Experimental, so off unless turned on: Settings → Appearance writes
+// $XDG_CONFIG_HOME/com.leccheck.app/rendering.ini through the channel below,
+// read here before the engine starts (a change applies at the next start).
+// LECCHECK_FRAME_PACING=display turns it on whatever the setting (for
+// scripts/check_linux_frame_pacing.sh); LECCHECK_FRAME_PACING=flutter turns it
+// off whatever the setting, in case LecCheck can't be used with it on.
 //
 // wp_presentation also measures what reached the screen (frames per second
 // while something moves) for Settings → Developer → Rendering. Flutter's own
@@ -77,6 +84,12 @@ static_assert(kEngineFunctions == 40,
 // For Settings → Developer → Rendering. Main thread.
 gboolean display_pacing = FALSE;
 const char* off_reason = "not started";
+
+// Settings → Appearance's choice as saved now, and as it was when LecCheck
+// started (what this run uses); whether the display is a Wayland one.
+gboolean saved_enabled = FALSE;
+gboolean started_enabled = FALSE;
+gboolean wayland_display = FALSE;
 
 // The engine's own functions, from its table.
 FlutterEngineInitializeFnPtr engine_initialize = nullptr;
@@ -228,6 +241,31 @@ FlutterEngineProcTable* find_engine_table(FlEngine* engine) {
     found = reinterpret_cast<FlutterEngineProcTable*>(bytes + offset);
   }
   return found;
+}
+
+// ------------------------------------------------------------ setting --
+
+gchar* settings_path() {
+  return g_build_filename(g_get_user_config_dir(), APPLICATION_ID,
+                          "rendering.ini", nullptr);
+}
+
+gboolean load_enabled() {
+  g_autofree gchar* path = settings_path();
+  g_autoptr(GKeyFile) file = g_key_file_new();
+  if (!g_key_file_load_from_file(file, path, G_KEY_FILE_NONE, nullptr)) {
+    return FALSE;
+  }
+  return g_key_file_get_boolean(file, "rendering", "frame_pacing", nullptr);
+}
+
+gboolean save_enabled(gboolean enabled, GError** error) {
+  g_autofree gchar* path = settings_path();
+  g_autofree gchar* dir = g_path_get_dirname(path);
+  g_mkdir_with_parents(dir, 0700);
+  g_autoptr(GKeyFile) file = g_key_file_new();
+  g_key_file_set_boolean(file, "rendering", "frame_pacing", enabled);
+  return g_key_file_save_to_file(file, path, error);
 }
 
 // ------------------------------------------------------- what's on screen --
@@ -503,7 +541,7 @@ gboolean log_stats(gpointer) {
 }
 
 // com.leccheck.app/rendering: status and reset, for Settings → Developer →
-// Rendering and diagnostics.
+// Rendering and diagnostics; setEnabled(bool), for Settings → Appearance.
 void on_rendering_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
   const gchar* method = fl_method_call_get_name(call);
   g_autoptr(FlMethodResponse) response = nullptr;
@@ -518,6 +556,12 @@ void on_rendering_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
     }
     fl_value_set_string_take(status, "refreshHz",
                              fl_value_new_float(refresh_hz()));
+    fl_value_set_string_take(status, "enabled",
+                             fl_value_new_bool(saved_enabled));
+    fl_value_set_string_take(status, "startedEnabled",
+                             fl_value_new_bool(started_enabled));
+    fl_value_set_string_take(status, "wayland",
+                             fl_value_new_bool(wayland_display));
 #ifdef GDK_WINDOWING_WAYLAND
     fl_value_set_string_take(status, "measured",
                              fl_value_new_bool(presentation != nullptr));
@@ -550,6 +594,19 @@ void on_rendering_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
     logged_made_frames = 0;
     logged_made_time_ns = 0;
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "setEnabled") == 0) {
+    FlValue* args = fl_method_call_get_args(call);
+    g_autoptr(GError) save_error = nullptr;
+    if (args == nullptr || fl_value_get_type(args) != FL_VALUE_TYPE_BOOL) {
+      response = FL_METHOD_RESPONSE(fl_method_error_response_new(
+          "bad-args", "setEnabled takes a bool", nullptr));
+    } else if (!save_enabled(fl_value_get_bool(args), &save_error)) {
+      response = FL_METHOD_RESPONSE(fl_method_error_response_new(
+          "not-saved", save_error->message, nullptr));
+    } else {
+      saved_enabled = fl_value_get_bool(args);
+      response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+    }
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
   }
@@ -562,12 +619,23 @@ void on_rendering_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
 }  // namespace
 
 void frame_pacing_prepare(FlView* view) {
-  if (g_strcmp0(g_getenv("LECCHECK_FRAME_PACING"), "flutter") == 0) {
+  const gchar* forced = g_getenv("LECCHECK_FRAME_PACING");
+  saved_enabled = load_enabled();
+  started_enabled = g_strcmp0(forced, "display") == 0 ||
+                    (g_strcmp0(forced, "flutter") != 0 && saved_enabled);
+#ifdef GDK_WINDOWING_WAYLAND
+  wayland_display = GDK_IS_WAYLAND_DISPLAY(gdk_display_get_default());
+#endif
+  if (g_strcmp0(forced, "flutter") == 0) {
     off_reason = "turned off (LECCHECK_FRAME_PACING=flutter)";
     return;
   }
+  if (!started_enabled) {
+    off_reason = "not turned on (Settings → Appearance)";
+    return;
+  }
 #ifdef GDK_WINDOWING_WAYLAND
-  if (!GDK_IS_WAYLAND_DISPLAY(gdk_display_get_default())) {
+  if (!wayland_display) {
     off_reason = "not on Wayland";
     return;
   }
@@ -607,6 +675,8 @@ void frame_pacing_start(GtkWindow* window, FlView* view) {
   if (g_strcmp0(g_getenv("LECCHECK_FRAME_PACING_LOG"), "1") == 0) {
     g_timeout_add_seconds(2, log_stats, nullptr);
   }
+  // Not turned on: nothing else, so LecCheck runs as before 2.2.1-beta.
+  if (!started_enabled) return;
 
 #ifdef GDK_WINDOWING_WAYLAND
   GdkDisplay* display = gtk_widget_get_display(GTK_WIDGET(window));
@@ -617,7 +687,8 @@ void frame_pacing_start(GtkWindow* window, FlView* view) {
     if (vsync_installed) off_reason = "the window has no frame clock";
     return;
   }
-  // Also without the vsync callback: it measures what reaches the screen.
+  // Also when the engine's check failed: it still measures what reaches the
+  // screen.
   g_signal_connect(clock, "before-paint", G_CALLBACK(on_before_paint),
                    window);
 }

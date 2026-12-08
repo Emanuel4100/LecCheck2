@@ -509,7 +509,13 @@ to go:
    16667 µs (`FRAME_INTERVAL` in `gdkframeclockidle.c`). Making more frames without
    fixing this only throws them away.
 
-The runner fixes both on Wayland (`app/linux/runner/frame_pacing.cc`, since 2.2.1-beta):
+The runner fixes both on Wayland (`app/linux/runner/frame_pacing.cc`, since 2.2.1-beta),
+**experimental and off by default**: Settings → Appearance → Smooth on fast screens
+(`FramePacingTile`, Linux only) saves the choice through `com.leccheck.app/rendering`'s
+`setEnabled` to `$XDG_CONFIG_HOME/com.leccheck.app/rendering.ini` (`[rendering]
+frame_pacing=true`), which the runner reads before the engine starts: a change applies at
+the next start. Turned off, the runner only answers that channel (no vsync, no
+`wp_presentation`), as before 2.2.1-beta. Turned on:
 
 - Before the engine starts, it finds the engine's function table inside `FlEngine` and
   wraps `Initialize` to add a vsync callback. The callback snaps to the display's refresh
@@ -521,10 +527,11 @@ The runner fixes both on Wayland (`app/linux/runner/frame_pacing.cc`, since 2.2.
   use: the table by its size and its pointers (all into Flutter's library, exactly one
   match), GTK's field by writing a value and reading it back with GTK's getter. When
   something doesn't match, nothing changes and LecCheck draws at 60 as before.
-- Off: X11, `FLUTTER_LINUX_RENDERER=software`, and `LECCHECK_FRAME_PACING=flutter` (the
-  off switch for users: `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter
-  com.leccheck.app`; `flatpak override --user --unset-env=LECCHECK_FRAME_PACING
-  com.leccheck.app` undoes it).
+- Off even when turned on: X11 and `FLUTTER_LINUX_RENDERER=software`.
+- `LECCHECK_FRAME_PACING=display` turns it on whatever the setting (for tests);
+  `LECCHECK_FRAME_PACING=flutter` turns it off whatever the setting, for a user who can't
+  reach Settings with it on: `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter
+  com.leccheck.app` (`--unset-env=LECCHECK_FRAME_PACING` undoes it).
 
 **Measure at the screen.** Flutter's frame timings (`FrameStats`, `addTimingsCallback`)
 count frames *made*; on Linux they can say 100 while 60 are shown. The runner asks the
@@ -546,11 +553,14 @@ Where to look:
   and Frames made while animating, build and raster times (p50/p90/max) and frames over
   budget. All of it is also in diagnostics and bug reports
   (`core/dev/linux_rendering.dart`, `core/dev/frame_stats.dart`).
-- `LECCHECK_FRAME_PACING_LOG=1 leccheck` prints the runner's numbers every 2 seconds.
+- `LECCHECK_FRAME_PACING=display LECCHECK_FRAME_PACING_LOG=1 leccheck` prints the
+  runner's numbers every 2 seconds (turned off, there are none).
 - `scripts/check_linux_frame_pacing.sh` builds a small test app with the runner
   (`app/test_frame_pacing/main.dart`, into the *profile* bundle) and runs it in a
-  headless sway at 60, 100 and 144 Hz, with the off switch, with a separate UI thread,
-  with software rendering and under Xvfb. Nothing opens on the desktop. Needs sway, Xvfb
+  headless sway at 60, 100 and 144 Hz, as installed (off), turned on in Settings (a
+  `rendering.ini`), with the off switch over the setting, with a separate UI thread, with
+  software rendering and under Xvfb. Nothing opens on the desktop. The test app's
+  `LECCHECK_CHECK_TURN_ON=1` flips the switch through the channel, as Settings does. Needs sway, Xvfb
   and dbus-run-session. Headless sway's frame timer counts whole milliseconds ("60 Hz" is
   every 16 ms, 62.5 Hz), and the script expects that.
 - **After every Flutter upgrade**: run the script. `--header` alone says whether

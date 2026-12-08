@@ -442,11 +442,14 @@ The layout follows the window size, and the controls follow the device:
   LecCheck window at a time (launching it again brings the window forward). Settings
   keeps the sidebar, so the tabs are one click away. On Linux the window opens at the size
   you left it (and maximized if it was).
-- **Fast screens on Linux**: on a monitor faster than 60 Hz (100, 120, 144 Hz…), LecCheck
-  moves at the monitor's rate on Wayland desktops (GNOME, KDE, Hyprland, Sway…), as it does
-  on Windows. If scrolling ever looks wrong, this brings back the old 60 frames a second:
-  `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter com.leccheck.app` (undo
-  with `--unset-env=LECCHECK_FRAME_PACING` in place of `--env=…`).
+- **Fast screens on Linux** (experimental): on a monitor faster than 60 Hz (100, 120,
+  144 Hz…), turn on Settings → Appearance → **Smooth on fast screens** and LecCheck moves
+  at the monitor's rate on Wayland desktops (GNOME, KDE, Hyprland, Sway…), as it does on
+  Windows, from the next time it starts. It's off by default, at 60 frames a second. If
+  LecCheck doesn't look right with it on and you can't reach Settings, this turns it off
+  before LecCheck opens: `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter
+  com.leccheck.app` (undo with `--unset-env=LECCHECK_FRAME_PACING` in place of
+  `--env=…`).
 
 ### Keyboard shortcuts
 
@@ -473,7 +476,8 @@ Ctrl on Linux and Windows (⌘ on a Mac). **F1** shows this list in the app.
 - **Color theme**: Wallpaper (Material You, Android 12+; on desktop "System accent"; not
   on iPhone), Ocean, Sunset, Forest, Grape, Rose, Mono. **Mode**: system / light / dark, plus **Pure black** for OLED screens.
 - **Language**: system, English or Hebrew. **24-hour time** and **session numbering**
-  (#1, #2… per course and type).
+  (#1, #2… per course and type). **Week direction** (on this device). On Linux,
+  **Smooth on fast screens** (experimental; see "Phones, tablets and desktop").
 - **Semesters**: switch between semesters (tap), edit, delete (undoable), add another.
 - **Holidays and no-class days**: add date ranges with a reason.
 - **Data**: export a JSON backup of all semesters, or import one — including backups from
