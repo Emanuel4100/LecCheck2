@@ -210,9 +210,9 @@ These are built and compile, but have only been exercised in tests so far:
 - **2.2.1-beta** (planned and built 2026-12-08; tried by the owner on the 100 Hz monitor
   the same day, then made experimental at the owner's request): after the release, turn
   on Settings → Appearance → Smooth on fast screens in the Flatpak and restart; Developer
-  → Rendering should say "Frame pacing: the display's, 100 Hz". The owner reviews the
-  Hebrew of the four `framePacing*` strings. On by default only once it has been tried on
-  GNOME and KDE. After the next Flutter upgrade, run `scripts/check_linux_frame_pacing.sh`
+  → Rendering should say "Frame pacing: the display's, 100 Hz". The Hebrew of its four
+  `framePacing*` strings was approved by the owner the same day. On by default only once
+  it has been tried on GNOME and KDE. After the next Flutter upgrade, run `scripts/check_linux_frame_pacing.sh`
   (DEVELOPMENT.md "Smoothness (Linux)").
 - **2.2.0-beta** (planned and built 2026-12-07): `REPORTS_GITHUB_TOKEN` is on the Worker
   since 2026-12-07 (the health check says `"reports":"ok"`); it expires 2027-03-07, with a
