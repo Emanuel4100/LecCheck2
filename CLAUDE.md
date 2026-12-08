@@ -15,7 +15,9 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
 - Ask about features and design choices before building (offer options, recommend one);
   plan bigger work first.
 - No data loss and free plans are top priorities.
-- Ask before pushing tags or publishing releases. Never print secrets (keystore,
+- Ask before pushing tags or publishing releases. With the OK, tag with
+  `scripts/tag_release.sh X.Y.Z-beta` in the foreground (timeout 600000): the owner
+  follows the Release run's progress bar it shows. Never print secrets (keystore,
   tokens); pipe them from files into commands.
 - Don't open windows on the owner's desktop; render screenshots offscreen (goldens) or
   run the Linux build headless (Xvfb with its own `XDG_*` dirs and `dbus-run-session`).

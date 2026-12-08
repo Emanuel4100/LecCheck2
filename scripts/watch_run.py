@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Shows a GitHub Actions run as a progress bar, redrawn until it finishes.
 
-    python3 scripts/watch_run.py            # the latest Release run
-    python3 scripts/watch_run.py 123456789  # a run by id
-    python3 scripts/watch_run.py --once     # print once and leave
+    python3 scripts/watch_run.py                     # the latest Release run
+    python3 scripts/watch_run.py 123456789           # a run by id
+    python3 scripts/watch_run.py --tag v2.2.1-beta   # the Release run of a tag just pushed
+    python3 scripts/watch_run.py --once              # print once and leave
+
+scripts/tag_release.sh pushes a release's tag, then runs this with --tag.
 
 Every job counts the same in the bar, and a job's share fills as its steps finish, so the
 percentage is a measure of steps and not of time. Exits 0 only if the run succeeded.
@@ -34,6 +37,27 @@ def latest_release_run():
     if not runs:
         sys.exit("No Release runs yet.")
     return str(runs[0]["databaseId"])
+
+
+def tag_release_run(tag, wait_seconds=120):
+    """The Release run a tag's push started. It shows up a few seconds after the push, so
+    this waits for it rather than take the latest run, which may be the last release's."""
+    deadline = time.monotonic() + wait_seconds
+    said = False
+    while True:
+        try:
+            runs = gh_json("run", "list", "--workflow", "release.yml", "--branch", tag,
+                           "--limit", "1", "--json", "databaseId")
+        except subprocess.CalledProcessError:
+            runs = []
+        if runs:
+            return str(runs[0]["databaseId"])
+        if time.monotonic() > deadline:
+            sys.exit(f"No Release run for {tag} after {wait_seconds} s: is the tag pushed?")
+        if not said:
+            print(f"Waiting for the Release run of {tag}…", flush=True)
+            said = True
+        time.sleep(5)
 
 
 def fetch(run_id):
@@ -95,10 +119,13 @@ def render(run):
 def main():
     parser = argparse.ArgumentParser(description="Progress bar for a GitHub Actions run")
     parser.add_argument("run_id", nargs="?", help="run id (default: the latest Release run)")
+    parser.add_argument("--tag", help="the Release run of this tag, waiting for it to start")
     parser.add_argument("--once", action="store_true", help="print once and leave")
     args = parser.parse_args()
 
-    run_id = args.run_id or latest_release_run()
+    if args.run_id and args.tag:
+        parser.error("give a run id or --tag, not both")
+    run_id = args.run_id or (tag_release_run(args.tag) if args.tag else latest_release_run())
     redraw = sys.stdout.isatty()
     drawn = 0
     last = None

@@ -238,10 +238,14 @@ Required secrets and variables are listed in [SETUP.md](SETUP.md).
    `flutter test test_screenshots` (only intended goldens change; don't commit
    `en_light_semester_form.png`, it depends on today's date), and the E2E sync tests when
    sync changed. Deploy the server first only if `server/` changed (pushing main does it).
-4. Push main, then an annotated tag: `git tag -a vX.Y.Z-beta -m "LecCheck X.Y.Z-beta"`.
+4. Push main, then `scripts/tag_release.sh X.Y.Z-beta`. It checks that main is clean and
+   the same as GitHub's, that the pubspec and the CHANGELOG heading have the version and
+   that the tag is new (`--dry-run`: only that), pushes the annotated tag
+   (`vX.Y.Z-beta`, "LecCheck X.Y.Z-beta"), then shows the tag's Release run as a progress
+   bar until it ends (`scripts/watch_run.py --tag`, which waits for the run to start).
    To try every build first (the Flatpak too) without publishing anything, run the
    Release workflow by hand on main: `gh workflow run release.yml --ref main`.
-   `python3 scripts/watch_run.py` follows the latest Release run with a progress bar.
+   `python3 scripts/watch_run.py` follows the latest Release run.
 5. After the Release workflow: the arm64 APK's versionCode is 2000 + N and it carries the
    release certificate (`aapt2 dump badging`, `apksigner verify --print-certs`);
    `update.json` on the `altstore` branch has the new version and build with sha256s and
