@@ -213,7 +213,9 @@ These are built and compile, but have only been exercised in tests so far:
   → Rendering should say "Frame pacing: the display's, 100 Hz". The Hebrew of its four
   `framePacing*` strings was approved by the owner the same day. On by default only once
   it has been tried on GNOME and KDE. After the next Flutter upgrade, run `scripts/check_linux_frame_pacing.sh`
-  (DEVELOPMENT.md "Smoothness (Linux)").
+  (DEVELOPMENT.md "Smoothness (Linux)"). Commit `01db051` (two fixes, ships in 2.3.0-beta)
+  was tried by the owner on 2026-12-08: the test app loses nothing, Week still loses
+  about 9%; no 2.2.2-beta, the rest is planned for 2.4.0-beta (LINUX_FRAME_PACING.md).
 - **2.2.0-beta** (planned and built 2026-12-07): `REPORTS_GITHUB_TOKEN` is on the Worker
   since 2026-12-07 (the health check says `"reports":"ok"`); it expires 2027-03-07, with a
   reminder in the owner's calendar on 2027-02-28. Its Hebrew and 2.1.1's were reviewed the
@@ -283,6 +285,12 @@ These are built and compile, but have only been exercised in tests so far:
   many marks differ per course. May move to 2.4.0-beta.
 
 ## Then: 2.4.0-beta, the database release (schema v7)
+
+- **Linux frame pacing, part 2** ([LINUX_FRAME_PACING.md](LINUX_FRAME_PACING.md), researched
+  2026-12-08): busy screens lose frames (Week: 8.8% on the owner's 100 Hz monitor) because
+  nothing waits for the compositor. Confirm with the diagnostics' discarded count, then
+  wait for Wayland's frame callback before each frame, stop GTK's extra wait, and count
+  lost frames from the compositor's own report.
 
 - **An older LecCheck opening a newer database** (above): first, before any column is added.
 - **A subject for each class**.

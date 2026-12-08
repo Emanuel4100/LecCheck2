@@ -4,8 +4,9 @@
 
 - **Smooth on fast screens (experimental, Linux)**: LecCheck no longer sometimes makes two
   frames for one refresh of the screen, which was wasted work that the compositor threw
-  away. Settings → Developer → Rendering no longer counts frames as lost while the mouse
-  moves: frames that didn't reach the screen are now only the ones really missing.
+  away. Settings → Developer → Rendering no longer counts the ticks Flutter asks for after
+  each mouse movement as frames made. Known: scrolling a busy page like Week still loses
+  about 1 frame in 11 on a 100 Hz monitor; the fix is planned for 2.4.0-beta.
 
 ## 2.2.1-beta — 2026-12-08
 

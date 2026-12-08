@@ -531,7 +531,8 @@ the next start. Turned off, the runner only answers that channel (no vsync, no
   Without such times the ticks keep a steady grid. Never two ticks within half a
   refresh (a phase that jumps: another monitor, a new mode, VRR).
 - Each GTK frame it sets the frame's `refresh_interval` to half the display's, so GTK
-  paints as soon as Flutter's frame is ready and Flutter's vsync sets the pace.
+  paints more often than the display refreshes and Flutter's vsync sets the pace (a ready
+  frame can still wait up to half a refresh for GTK's beat).
 - Both reach into private layouts (`FlEngine`, `GdkFrameTimings`) and are checked before
   use: the table by its size and its pointers (all into Flutter's library, exactly one
   match), GTK's field by writing a value and reading it back with GTK's getter. When
@@ -541,6 +542,12 @@ the next start. Turned off, the runner only answers that channel (no vsync, no
   `LECCHECK_FRAME_PACING=flutter` turns it off whatever the setting, for a user who can't
   reach Settings with it on: `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter
   com.leccheck.app` (`--unset-env=LECCHECK_FRAME_PACING` undoes it).
+
+**Known problem, planned for 2.4.0-beta:** busy screens (Week) lose about 1 frame in 11,
+because nothing makes LecCheck wait for the compositor to take a frame before starting the
+next. The research, measurements and plan are in
+[LINUX_FRAME_PACING.md](LINUX_FRAME_PACING.md), with
+`scripts/frame_pacing/scroll_test_copy.sh` (a test copy scrolled in a headless sway).
 
 **Measure at the screen.** Flutter's frame timings (`FrameStats`, `addTimingsCallback`)
 count frames *made*; on Linux they can say 100 while 60 are shown. The runner asks the
