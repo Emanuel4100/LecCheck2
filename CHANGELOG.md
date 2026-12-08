@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Smooth on fast screens (experimental, Linux)**: LecCheck no longer sometimes makes two
+  frames for one refresh of the screen, which was wasted work that the compositor threw
+  away. Settings → Developer → Rendering no longer counts frames as lost while the mouse
+  moves: frames that didn't reach the screen are now only the ones really missing.
+
 ## 2.2.1-beta — 2026-12-08
 
 - **Smooth on fast screens on Linux (experimental).** On a monitor faster than 60 Hz (100,

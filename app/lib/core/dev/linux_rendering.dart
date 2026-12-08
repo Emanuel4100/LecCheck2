@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 /// Flutter's own frame timings ([FrameStats]) count frames *made*; on Linux
 /// some are never shown. These numbers come from the compositor
 /// (wp_presentation), so they count frames *shown*, next to the frames the
-/// runner started, counted the same way.
+/// runner handed to GTK, counted the same way.
 class LinuxRendering {
   const LinuxRendering({
     required this.displayPacing,
@@ -118,8 +118,8 @@ class LinuxRendering {
   /// Hyprland also counts copies replaced within one refresh.
   final int discarded;
 
-  /// Frames the runner started while something moved, counted like [frames]
-  /// (a pause leaves the same gap in both). 0 without the runner's vsync.
+  /// Frames GTK painted while something moved, counted like [frames] (a pause
+  /// leaves the same gap in both). 0 without the runner's vsync.
   final int madeFrames;
 
   /// How long those frames took.

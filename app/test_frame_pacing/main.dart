@@ -3,6 +3,7 @@
 // reached the screen and quits. Build it with
 //   flutter build linux --profile -t test_frame_pacing/main.dart
 // (the profile bundle, so the release bundle stays the app).
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -66,8 +67,29 @@ class _MovingBarState extends State<_MovingBar>
     duration: const Duration(seconds: 1),
   )..repeat();
 
+  /// LECCHECK_CHECK_BURSTS=1: moves for 120 ms, then stands still for 30 ms,
+  /// like scrolling with a mouse wheel: pauses short enough to be counted.
+  Timer? _bursts;
+
+  @override
+  void initState() {
+    super.initState();
+    if (Platform.environment['LECCHECK_CHECK_BURSTS'] == '1') {
+      var tick = 0;
+      _bursts = Timer.periodic(const Duration(milliseconds: 30), (_) {
+        tick = (tick + 1) % 5;
+        if (tick == 0) {
+          _controller.stop();
+        } else if (!_controller.isAnimating) {
+          _controller.repeat();
+        }
+      });
+    }
+  }
+
   @override
   void dispose() {
+    _bursts?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -77,14 +99,27 @@ class _MovingBarState extends State<_MovingBar>
     color: const Color(0xFF101418),
     child: AnimatedBuilder(
       animation: _controller,
-      builder: (context, _) => Align(
-        alignment: Alignment(_controller.value * 2 - 1, 0),
-        child: const SizedBox(
-          width: 40,
-          height: 400,
-          child: ColoredBox(color: Color(0xFF7CC4FF)),
-        ),
-      ),
+      builder: (context, _) {
+        _busy();
+        return Align(
+          alignment: Alignment(_controller.value * 2 - 1, 0),
+          child: const SizedBox(
+            width: 40,
+            height: 400,
+            child: ColoredBox(color: Color(0xFF7CC4FF)),
+          ),
+        );
+      },
     ),
   );
+}
+
+/// LECCHECK_CHECK_BUILD_MS: Dart work each frame, like a heavier screen's build.
+final _buildMs =
+    int.tryParse(Platform.environment['LECCHECK_CHECK_BUILD_MS'] ?? '') ?? 0;
+
+void _busy() {
+  if (_buildMs <= 0) return;
+  final watch = Stopwatch()..start();
+  while (watch.elapsedMicroseconds < _buildMs * 1000) {}
 }

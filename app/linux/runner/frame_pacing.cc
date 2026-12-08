@@ -118,35 +118,25 @@ int64_t next_tick(int64_t now, int64_t phase, int64_t interval) {
 // target.
 std::atomic<int64_t> last_target_ns{0};
 
-// Frames Flutter began, counted like the frames shown (count_shown below):
-// a pause where nothing moved leaves the same gap in both, so the two differ
-// only by frames that never reached the screen. Written on Flutter's UI
-// thread, read and reset on the main thread.
-std::atomic<int64_t> made_frames{0};
-std::atomic<int64_t> made_time_ns{0};
+// The last tick handed to the engine. Flutter's UI thread.
 std::atomic<int64_t> last_start_ns{0};
-
-void count_made(int64_t start, int64_t interval) {
-  const int64_t last =
-      last_start_ns.exchange(start, std::memory_order_relaxed);
-  const int64_t gap = start - last;
-  if (last != 0 && gap > 0 && gap <= interval * 9 / 2) {
-    made_frames.fetch_add(1, std::memory_order_relaxed);
-    made_time_ns.fetch_add(gap, std::memory_order_relaxed);
-  }
-}
 
 void send_vsync(FLUTTER_API_SYMBOL(FlutterEngine) engine, intptr_t baton) {
   const int64_t interval = frame_interval_ns.load(std::memory_order_relaxed);
   const int64_t phase = frame_phase_ns.load(std::memory_order_relaxed);
   const int64_t now = static_cast<int64_t>(engine_current_time());
   // The engine begins the frame at start, not before.
-  const int64_t start = next_tick(now, phase, interval);
+  int64_t start = next_tick(now, phase, interval);
+  // Never two ticks within one refresh: when the phase jumps later (another
+  // monitor, a new mode, a variable refresh rate), the next tick could fall
+  // just after the last one, and the frame made twice would be thrown away.
+  const int64_t last_start = last_start_ns.load(std::memory_order_relaxed);
+  if (last_start != 0 && start - last_start < interval / 2) start += interval;
+  last_start_ns.store(start, std::memory_order_relaxed);
   int64_t target = start + interval;
   const int64_t last_target = last_target_ns.load(std::memory_order_relaxed);
   if (target < last_target) target = last_target;
   last_target_ns.store(target, std::memory_order_relaxed);
-  count_made(start, interval);
   engine_on_vsync(engine, baton, static_cast<uint64_t>(start),
                   static_cast<uint64_t>(target));
 }
@@ -287,6 +277,29 @@ ScreenStats logged_stats;
 gint64 logged_made_frames = 0;
 gint64 logged_made_time_ns = 0;
 
+// Frames made: GTK's paints while pacing, each one a frame Flutter handed
+// over, timed when painted and counted like the frames shown (count_shown
+// below), so a pause where nothing moved leaves the same gap in both and they
+// differ only by frames that never reached the screen. Not the ticks: Flutter
+// also asks for ticks that draw nothing, one after each pointer event
+// (engine.cc DoDispatchPacket → Animator::ScheduleMaybeClearTraceFlowIds);
+// counting those showed frames "lost" while the mouse moved (15% headless,
+// with none discarded). Main thread.
+gint64 made_frames = 0;
+gint64 made_time_ns = 0;
+int64_t last_paint_ns = 0;
+
+void count_made(int64_t interval) {
+  const int64_t now = g_get_monotonic_time() * 1000;
+  const int64_t gap = now - last_paint_ns;
+  if (last_paint_ns != 0 && interval > 0 && gap > 0 &&
+      gap <= interval * 9 / 2) {
+    made_frames++;
+    made_time_ns += gap;
+  }
+  last_paint_ns = now;
+}
+
 double per_second(gint64 frames, gint64 time_ns) {
   return time_ns > 0
              ? frames * static_cast<double>(kNanosecondsPerSecond) / time_ns
@@ -346,7 +359,7 @@ void on_presented(void*,
                   uint32_t refresh,
                   uint32_t,
                   uint32_t,
-                  uint32_t) {
+                  uint32_t flags) {
   wp_presentation_feedback_destroy(feedback);
   pending_feedback--;
   const int64_t seconds =
@@ -359,7 +372,15 @@ void on_presented(void*,
   }
   count_shown(shown_ns);
   // Frames start when one was just shown: the most time before the next.
-  if (display_pacing && presentation_clock == CLOCK_MONOTONIC) {
+  // Only from a display's refresh, as its hardware timed it: other times
+  // (headless and nested compositors report when they composed, with no
+  // flags) follow LecCheck's own frames and move the phase on every frame,
+  // which made ticks bunch up (two in one refresh, 130 frames a second at
+  // 100 Hz) or skip refreshes. Without one, ticks keep a steady grid.
+  constexpr uint32_t kRefreshTimed = WP_PRESENTATION_FEEDBACK_KIND_VSYNC |
+                                     WP_PRESENTATION_FEEDBACK_KIND_HW_CLOCK;
+  if (display_pacing && presentation_clock == CLOCK_MONOTONIC &&
+      (flags & kRefreshTimed) == kRefreshTimed) {
     frame_phase_ns.store(shown_ns, std::memory_order_relaxed);
   }
 }
@@ -483,6 +504,7 @@ void on_before_paint(GdkFrameClock* clock, gpointer user_data) {
   // The window may have moved to another monitor, or the mode changed.
   monitor_interval_ns = monitor_refresh_interval_ns(window);
   const int64_t display_interval = display_interval_ns();
+  if (vsync_installed) count_made(display_interval);
 
   if (vsync_installed && timings_layout != Layout::kDiffers) {
     GdkFrameTimings* timings = gdk_frame_clock_get_current_timings(clock);
@@ -524,19 +546,19 @@ double refresh_hz() {
 // scripts/check_linux_frame_pacing.sh.
 gboolean log_stats(gpointer) {
   const gint64 frames = screen_stats.frames - logged_stats.frames;
-  const gint64 made = made_frames.load() - logged_made_frames;
+  const gint64 made = made_frames - logged_made_frames;
   g_printerr(
       "leccheck-frame-pacing pacing=%s refresh_hz=%.2f frames=%" G_GINT64_FORMAT
       " on_screen_fps=%.1f made_fps=%.1f discarded=%" G_GINT64_FORMAT
       " reason=\"%s\"\n",
       display_pacing ? "display" : "flutter", refresh_hz(), frames,
       per_second(frames, screen_stats.time_ns - logged_stats.time_ns),
-      per_second(made, made_time_ns.load() - logged_made_time_ns),
+      per_second(made, made_time_ns - logged_made_time_ns),
       screen_stats.discarded - logged_stats.discarded,
       display_pacing ? "" : off_reason);
   logged_stats = screen_stats;
-  logged_made_frames = made_frames.load();
-  logged_made_time_ns = made_time_ns.load();
+  logged_made_frames = made_frames;
+  logged_made_time_ns = made_time_ns;
   return G_SOURCE_CONTINUE;
 }
 
@@ -579,18 +601,18 @@ void on_rendering_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
     // Only with the runner's vsync: Flutter's own 60 Hz timer isn't seen.
     if (vsync_installed) {
       fl_value_set_string_take(status, "made",
-                               fl_value_new_int(made_frames.load()));
+                               fl_value_new_int(made_frames));
       fl_value_set_string_take(
           status, "madeSeconds",
-          fl_value_new_float(static_cast<double>(made_time_ns.load()) /
+          fl_value_new_float(static_cast<double>(made_time_ns) /
                              kNanosecondsPerSecond));
     }
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(status));
   } else if (g_strcmp0(method, "reset") == 0) {
     screen_stats = ScreenStats();
     logged_stats = ScreenStats();
-    made_frames.store(0);
-    made_time_ns.store(0);
+    made_frames = 0;
+    made_time_ns = 0;
     logged_made_frames = 0;
     logged_made_time_ns = 0;
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));

@@ -80,7 +80,9 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
   (`wp_presentation`), not Flutter's frame timings. After a Flutter upgrade run
   `scripts/check_linux_frame_pacing.sh` (headless sway; `--header` compares the copied
   `embedder.h`). Flutter gives Dart the vsync *target* as the frame time: it must never
-  go back.
+  go back. Flutter asks for a vsync tick after every pointer event without drawing:
+  count frames made at GTK's paint, not per tick. Headless sway's presented times aren't
+  refresh times (no `VSYNC`/`HW_CLOCK` flags): phasing by them made ticks bunch up.
 - Flutter builds Windows only on Windows: CI's `windows` job builds the setup and
   smoke-tests it. Before pushing runner changes, `scripts/check_windows_runner.sh` (MSVC
   builds with `/W4 /WX`; keep the C++ ASCII-only). `flutter build windows --build-name`

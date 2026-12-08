@@ -524,7 +524,12 @@ the next start. Turned off, the runner only answers that channel (no vsync, no
 - Before the engine starts, it finds the engine's function table inside `FlEngine` and
   wraps `Initialize` to add a vsync callback. The callback snaps to the display's refresh
   grid like Windows' `FlutterWindowsEngine::OnVsync`, phased by when the compositor last
-  showed a frame (`wp_presentation`), so a frame starts right after a refresh.
+  showed a frame (`wp_presentation`), so a frame starts right after a refresh. Only
+  times the display's hardware took at a refresh (the `VSYNC` and `HW_CLOCK` flags) set
+  the phase: headless and nested compositors report when they composed, which follows
+  LecCheck's own frames, and phasing by those made ticks bunch up or skip refreshes.
+  Without such times the ticks keep a steady grid. Never two ticks within half a
+  refresh (a phase that jumps: another monitor, a new mode, VRR).
 - Each GTK frame it sets the frame's `refresh_interval` to half the display's, so GTK
   paints as soon as Flutter's frame is ready and Flutter's vsync sets the pace.
 - Both reach into private layouts (`FlEngine`, `GdkFrameTimings`) and are checked before
@@ -540,15 +545,21 @@ the next start. Turned off, the runner only answers that channel (no vsync, no
 **Measure at the screen.** Flutter's frame timings (`FrameStats`, `addTimingsCallback`)
 count frames *made*; on Linux they can say 100 while 60 are shown. The runner asks the
 compositor when each frame was shown (`wp_presentation`) and counts frames per second on
-screen while something moves (gaps up to 4.5 refreshes). It counts the frames its vsync
-starts by the same rule, so a short pause where nothing moved lowers both and only frames
-that never reached the screen make them differ ("lost"). Two numbers that mislead:
+screen while something moves (gaps up to 4.5 refreshes). It counts the frames GTK paints
+by the same rule, so a short pause where nothing moved lowers both and only frames that
+never reached the screen make them differ ("lost"). Not the vsync ticks: Flutter also asks
+for a tick after every pointer event that draws nothing (`engine.cc` `DoDispatchPacket` →
+`Animator::ScheduleMaybeClearTraceFlowIds`), and counting those made 2.2.1-beta say "7.2%
+lost" on the owner's monitor while scrolling with the mouse (15% headless, with nothing
+discarded). Numbers that mislead:
 
 - Shown frames against the display's rate: pauses look like repeated refreshes (the
   owner's 100 Hz monitor said 94 fps, "5.9% repeated", while scrolling LecCheck, and 99.5
   of 100 in the test app's steady animation).
-- The compositor's "discarded": Hyprland also counts copies replaced within one refresh
-  (24–48 in 10 s with nothing lost). It's in diagnostics only.
+- The compositor's "discarded" alone: it counts frames replaced before a refresh, which
+  were wasted work but not always a visible stutter (2.2.1-beta's test app on the owner's
+  monitor: 24–48 in 10 s with 99.5 of 100 shown, likely two ticks in one refresh). It's
+  in diagnostics only.
 
 Where to look:
 
@@ -563,10 +574,14 @@ Where to look:
   (`app/test_frame_pacing/main.dart`, into the *profile* bundle) and runs it in a
   headless sway at 60, 100 and 144 Hz, as installed (off), turned on in Settings (a
   `rendering.ini`), with the off switch over the setting, with a separate UI thread, with
-  software rendering and under Xvfb. Nothing opens on the desktop. The test app's
-  `LECCHECK_CHECK_TURN_ON=1` flips the switch through the channel, as Settings does. Needs sway, Xvfb
-  and dbus-run-session. Headless sway's frame timer counts whole milliseconds ("60 Hz" is
-  every 16 ms, 62.5 Hz), and the script expects that.
+  software rendering and under Xvfb, and moving in bursts with a pointer moving over the
+  window (`LECCHECK_CHECK_BURSTS=1`, `scripts/frame_pacing/virtual_pointer.c`, built by
+  the script): every frame counted lost there must be one sway discarded. Nothing opens
+  on the desktop. The test app's `LECCHECK_CHECK_TURN_ON=1` flips the switch through the
+  channel, as Settings does, and `LECCHECK_CHECK_BUILD_MS=N` makes each frame's Dart work
+  take N ms. Needs sway, Xvfb, dbus-run-session, a C compiler and wayland-scanner.
+  Headless sway reports no refresh times and its frame timer counts whole milliseconds
+  ("60 Hz" is every 16 ms, 62.5 Hz), and the script expects that.
 - **After every Flutter upgrade**: run the script. `--header` alone says whether
   `app/linux/runner/third_party/flutter/embedder.h` still matches the SDK's; copy the
   new one if not (the build stops at a `static_assert` when the engine's function table
