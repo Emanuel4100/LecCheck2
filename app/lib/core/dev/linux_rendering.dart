@@ -7,7 +7,8 @@ import 'package:flutter/services.dart';
 ///
 /// Flutter's own frame timings ([FrameStats]) count frames *made*; on Linux
 /// some are never shown. These numbers come from the compositor
-/// (wp_presentation), so they count frames *shown*.
+/// (wp_presentation), so they count frames *shown*, next to the frames the
+/// runner started, counted the same way.
 class LinuxRendering {
   const LinuxRendering({
     required this.displayPacing,
@@ -17,6 +18,8 @@ class LinuxRendering {
     required this.frames,
     required this.seconds,
     required this.discarded,
+    this.madeFrames = 0,
+    this.madeSeconds = 0,
   });
 
   factory LinuxRendering.fromMap(Map<Object?, Object?> map) => LinuxRendering(
@@ -27,6 +30,8 @@ class LinuxRendering {
     frames: (map['frames'] as num?)?.toInt() ?? 0,
     seconds: (map['seconds'] as num?)?.toDouble() ?? 0,
     discarded: (map['discarded'] as num?)?.toInt() ?? 0,
+    madeFrames: (map['made'] as num?)?.toInt() ?? 0,
+    madeSeconds: (map['madeSeconds'] as num?)?.toDouble() ?? 0,
   );
 
   static const channel = MethodChannel('com.leccheck.app/rendering');
@@ -75,17 +80,40 @@ class LinuxRendering {
   /// How long those frames were on screen.
   final double seconds;
 
-  /// Frames replaced before they were shown.
+  /// Frames the compositor dropped for a newer one. Not frames lost:
+  /// Hyprland also counts copies replaced within one refresh.
   final int discarded;
+
+  /// Frames the runner started while something moved, counted like [frames]
+  /// (a pause leaves the same gap in both). 0 without the runner's vsync.
+  final int madeFrames;
+
+  /// How long those frames took.
+  final double madeSeconds;
 
   /// Frames per second on screen while something moved, once there are
   /// enough to say.
   double? get onScreenFps =>
       frames < 10 || seconds <= 0 ? null : frames / seconds;
 
+  /// Frames per second started while something moved; null without the
+  /// runner's vsync or before there are enough.
+  double? get madeFps =>
+      madeFrames < 10 || madeSeconds <= 0 ? null : madeFrames / madeSeconds;
+
+  /// Share of the frames made that never reached the screen; null unless
+  /// both are known. Pauses where nothing moved don't count.
+  double? get lostShare {
+    final fps = onScreenFps;
+    final made = madeFps;
+    if (fps == null || made == null) return null;
+    return (1 - fps / made).clamp(0, 1).toDouble();
+  }
+
   /// Share of the display's refreshes that showed the frame before again
   /// while something moved: 0 at the display's rate, 0.4 for 60 frames a
-  /// second on a 100 Hz display.
+  /// second on a 100 Hz display. Short pauses where nothing moved count
+  /// too; [lostShare] doesn't have that problem.
   double get repeatedShare {
     final fps = onScreenFps;
     if (fps == null || refreshHz <= 0) return 0;
@@ -94,6 +122,10 @@ class LinuxRendering {
 
   /// A display faster than 60 Hz that gets only Flutter's 60.
   bool get heldTo60 => !displayPacing && refreshHz > 61;
+
+  /// More than 5% of frames lost, or, without the frames made, of refreshes
+  /// repeated.
+  bool get stutters => (lostShare ?? repeatedShare) > 0.05;
 
   String get pacingText => displayPacing
       ? "the display's, ${refreshHz.round()} Hz"
@@ -104,12 +136,19 @@ class LinuxRendering {
     if (!measured) return null;
     final fps = onScreenFps;
     if (fps == null) return 'Nothing measured yet';
+    final made = madeFps;
+    final lost = lostShare;
+    if (made != null && lost != null) {
+      return '${fps.toStringAsFixed(1)} of ${made.toStringAsFixed(1)} frames '
+          'a second reached the screen (${(lost * 100).toStringAsFixed(1)}% lost)';
+    }
     return '${fps.round()} fps, '
         '${(repeatedShare * 100).toStringAsFixed(1)}% of refreshes repeated '
-        'a frame, $discarded discarded';
+        'a frame';
   }
 
   @override
   String toString() =>
-      'pacing $pacingText; on screen ${screenText ?? 'not measured'}';
+      'pacing $pacingText; on screen ${screenText ?? 'not measured'}'
+      '${measured ? '; $discarded discarded' : ''}';
 }

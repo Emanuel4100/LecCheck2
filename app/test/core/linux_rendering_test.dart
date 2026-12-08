@@ -18,6 +18,7 @@ void main() {
     double refreshHz = 100,
     int frames = 600,
     double seconds = 6,
+    int? made,
   }) => LinuxRendering.fromMap({
     'pacing': display ? 'display' : 'flutter',
     if (!display) 'reason': 'turned off (LECCHECK_FRAME_PACING=flutter)',
@@ -26,6 +27,7 @@ void main() {
     'frames': frames,
     'seconds': seconds,
     'discarded': 2,
+    if (made != null) ...{'made': made, 'madeSeconds': seconds},
   });
 
   test("at the display's rate, no refresh repeats a frame", () {
@@ -33,11 +35,34 @@ void main() {
     expect(s.displayPacing, isTrue);
     expect(s.onScreenFps, 100);
     expect(s.repeatedShare, 0);
+    expect(s.madeFps, isNull);
+    expect(s.lostShare, isNull);
     expect(s.heldTo60, isFalse);
+    expect(s.stutters, isFalse);
     expect(s.pacingText, "the display's, 100 Hz");
+    expect(s.screenText, '100 fps, 0.0% of refreshes repeated a frame');
+    expect(s.toString(), endsWith('; 2 discarded'));
+  });
+
+  test('pauses count against frames made too, so they are not stutter', () {
+    // 94 shown and 94 made a second: the gaps were pauses, nothing was lost.
+    final paused = status(frames: 564, made: 564);
+    expect(paused.repeatedShare, closeTo(0.06, 1e-9));
+    expect(paused.lostShare, 0);
+    expect(paused.stutters, isFalse);
     expect(
-      s.screenText,
-      '100 fps, 0.0% of refreshes repeated a frame, 2 discarded',
+      paused.screenText,
+      '94.0 of 94.0 frames a second reached the screen (0.0% lost)',
+    );
+
+    // 94 shown of 100 made: 6% never reached the screen.
+    final lost = status(frames: 564, made: 600);
+    expect(lost.madeFps, 100);
+    expect(lost.lostShare, closeTo(0.06, 1e-9));
+    expect(lost.stutters, isTrue);
+    expect(
+      lost.screenText,
+      '94.0 of 100.0 frames a second reached the screen (6.0% lost)',
     );
   });
 
@@ -46,6 +71,7 @@ void main() {
     expect(s.onScreenFps, 60);
     expect(s.repeatedShare, closeTo(0.4, 1e-9));
     expect(s.heldTo60, isTrue);
+    expect(s.stutters, isTrue);
     expect(
       s.pacingText,
       "Flutter's 60 Hz (turned off (LECCHECK_FRAME_PACING=flutter))",

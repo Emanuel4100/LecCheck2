@@ -38,6 +38,8 @@ Future<void> _measure() async {
     ' seconds=${linux?.seconds.toStringAsFixed(2)}'
     ' discarded=${linux?.discarded}'
     ' made_fps=${made?.fps?.toStringAsFixed(1)}'
+    ' runner_made_fps=${linux?.madeFps?.toStringAsFixed(1)}'
+    ' lost=${linux?.lostShare?.toStringAsFixed(3)}'
     ' reason="${linux?.reason ?? ''}"',
   );
   await stdout.flush();

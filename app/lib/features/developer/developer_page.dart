@@ -427,7 +427,7 @@ class _DeveloperPageState extends ConsumerState<DeveloperPage> {
                   _info(
                     'On screen while animating',
                     screen,
-                    warn: linux.repeatedShare > 0.05,
+                    warn: linux.stutters,
                   ),
               ],
             );

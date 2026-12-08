@@ -36,7 +36,9 @@
 //
 // wp_presentation also measures what reached the screen (frames per second
 // while something moves) for Settings → Developer → Rendering. Flutter's own
-// frame timings count frames made, which on Linux may never have been shown.
+// frame timings count frames made, which on Linux may never have been shown;
+// the runner counts the frames it starts the same way as the frames shown,
+// so the two differ only by frames lost.
 
 #include <dlfcn.h>
 #include <time.h>
@@ -103,6 +105,24 @@ int64_t next_tick(int64_t now, int64_t phase, int64_t interval) {
 // target.
 std::atomic<int64_t> last_target_ns{0};
 
+// Frames Flutter began, counted like the frames shown (count_shown below):
+// a pause where nothing moved leaves the same gap in both, so the two differ
+// only by frames that never reached the screen. Written on Flutter's UI
+// thread, read and reset on the main thread.
+std::atomic<int64_t> made_frames{0};
+std::atomic<int64_t> made_time_ns{0};
+std::atomic<int64_t> last_start_ns{0};
+
+void count_made(int64_t start, int64_t interval) {
+  const int64_t last =
+      last_start_ns.exchange(start, std::memory_order_relaxed);
+  const int64_t gap = start - last;
+  if (last != 0 && gap > 0 && gap <= interval * 9 / 2) {
+    made_frames.fetch_add(1, std::memory_order_relaxed);
+    made_time_ns.fetch_add(gap, std::memory_order_relaxed);
+  }
+}
+
 void send_vsync(FLUTTER_API_SYMBOL(FlutterEngine) engine, intptr_t baton) {
   const int64_t interval = frame_interval_ns.load(std::memory_order_relaxed);
   const int64_t phase = frame_phase_ns.load(std::memory_order_relaxed);
@@ -113,6 +133,7 @@ void send_vsync(FLUTTER_API_SYMBOL(FlutterEngine) engine, intptr_t baton) {
   const int64_t last_target = last_target_ns.load(std::memory_order_relaxed);
   if (target < last_target) target = last_target;
   last_target_ns.store(target, std::memory_order_relaxed);
+  count_made(start, interval);
   engine_on_vsync(engine, baton, static_cast<uint64_t>(start),
                   static_cast<uint64_t>(target));
 }
@@ -218,11 +239,21 @@ struct ScreenStats {
   gint64 frames = 0;
   // From the frame before each one counted to that frame.
   gint64 time_ns = 0;
-  // Frames replaced before they were shown.
+  // Frames the compositor dropped for a newer one. Not the same as frames
+  // lost: Hyprland also counts copies replaced within one refresh (2.2.1-beta
+  // on a 100 Hz monitor: 24-48 in 10 s with 99.5 of 100 frames shown).
   gint64 discarded = 0;
 };
 ScreenStats screen_stats;
 ScreenStats logged_stats;
+gint64 logged_made_frames = 0;
+gint64 logged_made_time_ns = 0;
+
+double per_second(gint64 frames, gint64 time_ns) {
+  return time_ns > 0
+             ? frames * static_cast<double>(kNanosecondsPerSecond) / time_ns
+             : 0;
+}
 
 // The display's refresh interval as GDK's monitor says, and as the
 // compositor said with a shown frame (more exact, and per output).
@@ -455,17 +486,19 @@ double refresh_hz() {
 // scripts/check_linux_frame_pacing.sh.
 gboolean log_stats(gpointer) {
   const gint64 frames = screen_stats.frames - logged_stats.frames;
-  const gint64 time_ns = screen_stats.time_ns - logged_stats.time_ns;
+  const gint64 made = made_frames.load() - logged_made_frames;
   g_printerr(
       "leccheck-frame-pacing pacing=%s refresh_hz=%.2f frames=%" G_GINT64_FORMAT
-      " on_screen_fps=%.1f discarded=%" G_GINT64_FORMAT " reason=\"%s\"\n",
+      " on_screen_fps=%.1f made_fps=%.1f discarded=%" G_GINT64_FORMAT
+      " reason=\"%s\"\n",
       display_pacing ? "display" : "flutter", refresh_hz(), frames,
-      time_ns > 0 ? frames * static_cast<double>(kNanosecondsPerSecond) /
-                        time_ns
-                  : 0,
+      per_second(frames, screen_stats.time_ns - logged_stats.time_ns),
+      per_second(made, made_time_ns.load() - logged_made_time_ns),
       screen_stats.discarded - logged_stats.discarded,
       display_pacing ? "" : off_reason);
   logged_stats = screen_stats;
+  logged_made_frames = made_frames.load();
+  logged_made_time_ns = made_time_ns.load();
   return G_SOURCE_CONTINUE;
 }
 
@@ -499,10 +532,23 @@ void on_rendering_call(FlMethodChannel*, FlMethodCall* call, gpointer) {
                            kNanosecondsPerSecond));
     fl_value_set_string_take(status, "discarded",
                              fl_value_new_int(screen_stats.discarded));
+    // Only with the runner's vsync: Flutter's own 60 Hz timer isn't seen.
+    if (vsync_installed) {
+      fl_value_set_string_take(status, "made",
+                               fl_value_new_int(made_frames.load()));
+      fl_value_set_string_take(
+          status, "madeSeconds",
+          fl_value_new_float(static_cast<double>(made_time_ns.load()) /
+                             kNanosecondsPerSecond));
+    }
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(status));
   } else if (g_strcmp0(method, "reset") == 0) {
     screen_stats = ScreenStats();
     logged_stats = ScreenStats();
+    made_frames.store(0);
+    made_time_ns.store(0);
+    logged_made_frames = 0;
+    logged_made_time_ns = 0;
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
   } else {
     response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());

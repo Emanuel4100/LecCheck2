@@ -529,12 +529,23 @@ The runner fixes both on Wayland (`app/linux/runner/frame_pacing.cc`, since 2.2.
 **Measure at the screen.** Flutter's frame timings (`FrameStats`, `addTimingsCallback`)
 count frames *made*; on Linux they can say 100 while 60 are shown. The runner asks the
 compositor when each frame was shown (`wp_presentation`) and counts frames per second on
-screen while something moves:
+screen while something moves (gaps up to 4.5 refreshes). It counts the frames its vsync
+starts by the same rule, so a short pause where nothing moved lowers both and only frames
+that never reached the screen make them differ ("lost"). Two numbers that mislead:
+
+- Shown frames against the display's rate: pauses look like repeated refreshes (the
+  owner's 100 Hz monitor said 94 fps, "5.9% repeated", while scrolling LecCheck, and 99.5
+  of 100 in the test app's steady animation).
+- The compositor's "discarded": Hyprland also counts copies replaced within one refresh
+  (24–48 in 10 s with nothing lost). It's in diagnostics only.
+
+Where to look:
 
 - **Settings → Developer → Rendering**: Frame pacing (the display's or Flutter's 60 Hz,
-  with the reason), On screen while animating, and Frames made while animating, build
-  and raster times (p50/p90/max) and frames over budget. All of it is also in diagnostics
-  and bug reports (`core/dev/linux_rendering.dart`, `core/dev/frame_stats.dart`).
+  with the reason), On screen while animating (shown of made, % lost; warned above 5%),
+  and Frames made while animating, build and raster times (p50/p90/max) and frames over
+  budget. All of it is also in diagnostics and bug reports
+  (`core/dev/linux_rendering.dart`, `core/dev/frame_stats.dart`).
 - `LECCHECK_FRAME_PACING_LOG=1 leccheck` prints the runner's numbers every 2 seconds.
 - `scripts/check_linux_frame_pacing.sh` builds a small test app with the runner
   (`app/test_frame_pacing/main.dart`, into the *profile* bundle) and runs it in a
