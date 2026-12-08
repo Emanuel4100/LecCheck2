@@ -248,6 +248,17 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
+## Next: 2.2.1-beta (build 38, a Linux fix release)
+
+Planned and built 2026-12-08: the owner's 100 Hz monitor showed LecCheck on Linux at 60
+frames a second (Windows runs at 100). Owner's choices: real display-rate drawing (not
+50 fps, not only VRR), on by default with `LECCHECK_FRAME_PACING=flutter` as the off
+switch, in its own release. Built: `app/linux/runner/frame_pacing.cc` (DEVELOPMENT.md
+"Smoothness (Linux)"), Developer → Rendering's on-screen numbers, and
+`scripts/check_linux_frame_pacing.sh` (all cases pass headless at 60/100/144 Hz).
+Left: the owner tries it on the 100 Hz monitor, then "Prepare the v2.2.1-beta
+pre-release" (pubspec 2.2.1+38), asking before the tag. 2.3.0-beta below becomes build 39.
+
 ## Next: 2.3.0-beta (planned 2026-12-05 as 2.2.0, no database change)
 
 - **Missed becomes "Watch later"** everywhere (status buttons, swipe, the past-classes review,
@@ -277,7 +288,7 @@ data structure and test suite; Panopto matching beyond HUJI's conventions; remov
 left from the first LecCheck. Off the app: a donation page, a mascot and a better logo, a web
 version (WASM), a Google Calendar plugin.
 
-On hold: Linux above 60 Hz, crash reporting. Later: a
+On hold: crash reporting. Later: a
 translation platform, the way open source apps do it (Weblate is free for open source and
 reads the ARB files; worth it once others translate); a backup server; a more desktop-like
 Linux layout beyond the sidebar (ask what feels mobile).

@@ -308,7 +308,11 @@ semester?". The semester list is re-read from the database there, not from the
     (Esc, Ctrl+S). Single-key shortcuts are ignored while a text field has focus.
 - **Platform runners**: Linux is single-instance (a second launch presents the existing
   window), uses a GTK header bar only on GNOME-family desktops, and has a minimum window
-  size. Windows (`app/windows/runner`) is single-instance through a named mutex (which
+  size. On Wayland it draws at the display's refresh rate rather than Flutter's fixed
+  60 Hz: `frame_pacing.cc` gives the engine a vsync callback and lets GTK paint each frame
+  at once, both checked before use, and reports frames shown on screen
+  (`wp_presentation`) on `com.leccheck.app/rendering` (DEVELOPMENT.md "Smoothness
+  (Linux)"). Windows (`app/windows/runner`) is single-instance through a named mutex (which
   its setup waits for too), reopens at its saved place (`window_state.cpp`, saved 500 ms
   after a change and on close), has the same minimum size, and draws its own title bar
   light or dark with LecCheck's theme (`WindowFrameTheme` → `com.leccheck.app/window`).

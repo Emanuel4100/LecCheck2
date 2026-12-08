@@ -6,6 +6,7 @@
 #include <cstdint>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "frame_pacing.h"
 
 struct _MyApplication {
   GtkApplication parent_instance;
@@ -271,6 +272,9 @@ static void my_application_activate(GApplication* application) {
   }
 
   FlView* view = fl_view_new(project);
+  // At the display's refresh rate, not Flutter's 60 Hz: the engine starts
+  // when the view is realized, so this comes first.
+  frame_pacing_prepare(view);
   GdkRGBA background_color;
   // Background defaults to black, override it here if necessary, e.g. #00000000
   // for transparent.
@@ -284,6 +288,7 @@ static void my_application_activate(GApplication* application) {
   g_signal_connect_swapped(view, "first-frame", G_CALLBACK(first_frame_cb),
                            self);
   gtk_widget_realize(GTK_WIDGET(view));
+  frame_pacing_start(window, view);
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 

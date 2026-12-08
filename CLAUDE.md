@@ -69,6 +69,14 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
   the runner turns Impeller off whenever it is set. A Flatpak override with it makes
   beta.25 and older crash.
 - Waiting for a process by pid: `kill -0` succeeds on a zombie; check `/proc/PID/stat`.
+- Linux above 60 Hz needs two fixes, not one: Flutter's engine has no vsync on Linux
+  (fixed 60 Hz timer), and GTK 3's GL path on Wayland paints at most 60/s
+  (`FRAME_INTERVAL`). `frame_pacing.cc` patches both through private layouts (FlEngine's
+  function table, `GdkFrameTimings`), each checked before use. Measure frames *shown*
+  (`wp_presentation`), not Flutter's frame timings. After a Flutter upgrade run
+  `scripts/check_linux_frame_pacing.sh` (headless sway; `--header` compares the copied
+  `embedder.h`). Flutter gives Dart the vsync *target* as the frame time: it must never
+  go back.
 - Flutter builds Windows only on Windows: CI's `windows` job builds the setup and
   smoke-tests it. Before pushing runner changes, `scripts/check_windows_runner.sh` (MSVC
   builds with `/W4 /WX`; keep the C++ ASCII-only). `flutter build windows --build-name`

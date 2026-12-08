@@ -442,6 +442,11 @@ The layout follows the window size, and the controls follow the device:
   LecCheck window at a time (launching it again brings the window forward). Settings
   keeps the sidebar, so the tabs are one click away. On Linux the window opens at the size
   you left it (and maximized if it was).
+- **Fast screens on Linux**: on a monitor faster than 60 Hz (100, 120, 144 Hz…), LecCheck
+  moves at the monitor's rate on Wayland desktops (GNOME, KDE, Hyprland, Sway…), as it does
+  on Windows. If scrolling ever looks wrong, this brings back the old 60 frames a second:
+  `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter com.leccheck.app` (undo
+  with `--unset-env=LECCHECK_FRAME_PACING` in place of `--env=…`).
 
 ### Keyboard shortcuts
 

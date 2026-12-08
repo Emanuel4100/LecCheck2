@@ -18,6 +18,7 @@ import '../../app/widget_controller.dart';
 import '../../app/widgets/common.dart';
 import '../../core/dev/dev_log.dart';
 import '../../core/dev/frame_stats.dart';
+import '../../core/dev/linux_rendering.dart';
 import '../../core/home_widget/today_widget.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../core/notifications/android_device.dart';
@@ -83,9 +84,11 @@ class _DeveloperPageState extends ConsumerState<DeveloperPage> {
     onError: (Object e) => '? ($e)',
   );
   late Future<Map<String, Object?>?> _android = _readAndroid();
+  Future<LinuxRendering?> _linuxRendering = LinuxRendering.read();
 
   void _refresh() => setState(() {
     _android = _readAndroid();
+    _linuxRendering = LinuxRendering.read();
     _notifications = NotificationService.instance.status();
     _storage = _readStorage();
     _log = DevLog.read();
@@ -409,13 +412,34 @@ class _DeveloperPageState extends ConsumerState<DeveloperPage> {
           'Display',
           '${rate.round()} Hz, ${view.devicePixelRatio}× pixels',
         ),
+        // Linux: whether frames follow the display, and what was shown.
+        FutureBuilder(
+          future: _linuxRendering,
+          builder: (context, snapshot) {
+            final linux = snapshot.data;
+            if (linux == null) return const SizedBox.shrink();
+            final screen = linux.screenText;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _info('Frame pacing', linux.pacingText, warn: linux.heldTo60),
+                if (screen != null)
+                  _info(
+                    'On screen while animating',
+                    screen,
+                    warn: linux.repeatedShare > 0.05,
+                  ),
+              ],
+            );
+          },
+        ),
         _info(
-          'While animating',
+          // Frames Flutter made: on Linux not all of them reach the screen.
+          'Frames made while animating',
           fps == null
               ? 'Nothing measured yet: swipe the Week view, then refresh'
               : '${fps.round()} fps (a frame every '
                     '${(summary!.interval!.inMicroseconds / 1000).toStringAsFixed(1)} ms)',
-          // Flutter's Linux engine draws at 60 fps whatever the display.
           warn: fps != null && fps < rate * 0.9,
         ),
         if (summary != null) ...[
@@ -428,8 +452,9 @@ class _DeveloperPageState extends ConsumerState<DeveloperPage> {
             warn: summary.overBudget > 0.05,
           ),
         ],
-        _action(LecIcons.refresh, 'Reset the frame counts', () {
+        _action(LecIcons.refresh, 'Reset the frame counts', () async {
           FrameStats.instance.reset();
+          await LinuxRendering.reset();
           _refresh();
         }),
       ],

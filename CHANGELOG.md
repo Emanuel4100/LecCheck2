@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Smooth on fast screens on Linux.** On a monitor faster than 60 Hz (100, 120, 144 Hz…),
+  LecCheck on Linux now moves at the monitor's rate, as it does on Windows, instead of 60
+  frames a second, which on a 100 Hz screen looked jerky when scrolling. This works on
+  Wayland desktops (GNOME, KDE, Hyprland, Sway…); on X11 nothing changes. If scrolling ever
+  looks wrong, `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter
+  com.leccheck.app` brings back the old way.
+- Settings → Developer → Rendering shows whether frames follow the screen, and how many a
+  second really reached it.
+
 ## 2.2.0-beta — 2026-12-07
 
 - **Choose which way Week runs.** Settings → Appearance → **Week direction**: Automatic

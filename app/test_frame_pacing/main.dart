@@ -1,0 +1,83 @@
+// For scripts/check_linux_frame_pacing.sh: with LecCheck's Linux runner,
+// moves a bar every frame for a few seconds, then prints what the runner says
+// reached the screen and quits. Build it with
+//   flutter build linux --profile -t test_frame_pacing/main.dart
+// (the profile bundle, so the release bundle stays the app).
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:leccheck/core/dev/frame_stats.dart';
+import 'package:leccheck/core/dev/linux_rendering.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  FrameStats.instance.start();
+  runApp(const _MovingBar());
+  _measure();
+}
+
+Future<void> _measure() async {
+  final seconds =
+      int.tryParse(Platform.environment['LECCHECK_CHECK_SECONDS'] ?? '') ?? 6;
+  // Past the first frames, which are slower.
+  await Future<void>.delayed(const Duration(seconds: 1));
+  await LinuxRendering.reset();
+  FrameStats.instance.reset();
+  await Future<void>.delayed(Duration(seconds: seconds));
+  final linux = await LinuxRendering.read();
+  final view = WidgetsBinding.instance.platformDispatcher.views.first;
+  final made = FrameStats.instance.summary(
+    refreshRate: view.display.refreshRate,
+  );
+  stdout.writeln(
+    'leccheck-frame-pacing-result'
+    ' pacing=${linux == null ? 'none' : (linux.displayPacing ? 'display' : 'flutter')}'
+    ' refresh_hz=${linux?.refreshHz.toStringAsFixed(2)}'
+    ' on_screen_fps=${linux?.onScreenFps?.toStringAsFixed(1)}'
+    ' frames=${linux?.frames}'
+    ' seconds=${linux?.seconds.toStringAsFixed(2)}'
+    ' discarded=${linux?.discarded}'
+    ' made_fps=${made?.fps?.toStringAsFixed(1)}'
+    ' reason="${linux?.reason ?? ''}"',
+  );
+  await stdout.flush();
+  exit(0);
+}
+
+/// A bar crossing the window once a second, so every frame changes.
+class _MovingBar extends StatefulWidget {
+  const _MovingBar();
+
+  @override
+  State<_MovingBar> createState() => _MovingBarState();
+}
+
+class _MovingBarState extends State<_MovingBar>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: const Color(0xFF101418),
+    child: AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) => Align(
+        alignment: Alignment(_controller.value * 2 - 1, 0),
+        child: const SizedBox(
+          width: 40,
+          height: 400,
+          child: ColoredBox(color: Color(0xFF7CC4FF)),
+        ),
+      ),
+    ),
+  );
+}

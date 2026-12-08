@@ -13,6 +13,8 @@ Other requirements:
 
 - **Linux builds**: clang, cmake, pkg-config, GTK 3 and libsecret development files
   (Arch: `base-devel gtk3 libsecret`; Ubuntu: `libgtk-3-dev libsecret-1-dev`).
+  `scripts/check_linux_frame_pacing.sh` also needs sway and Xvfb (Arch: `sway
+  xorg-server-xvfb`). After changing Flutter's version, run it ("Smoothness (Linux)").
 - **Android builds**: the Android SDK in `~/Android/Sdk` (`mise.toml` sets
   `ANDROID_HOME`). Gradle downloads the NDK and other pieces on the first build.
 - **iOS builds**: macOS with Xcode — or let the release workflow build the IPA.
@@ -493,18 +495,62 @@ with the release key, or Android refuses the update. For the Flatpak, give the e
 
 ## Smoothness (Linux)
 
-Flutter 3.47's Linux engine has no vsync: it draws at a fixed 60 fps whatever the
-display's rate (`VsyncWaiterFallback`; upstream issue flutter/flutter#183703). On a
-100 Hz monitor, 60 frames spread over 100 refreshes as 20/20/10 ms, which looks like
-judder; at 60 Hz, or with VRR/FreeSync on, it's smooth. The app can't change that, but it
-can avoid slow frames on top:
+Flutter's Linux engine (3.47, and still upstream's master) draws at 60 frames a second
+whatever the display (flutter/flutter#183703). On a 100 Hz monitor, 60 frames spread over
+100 refreshes as 20/20/10 ms, which looks like judder. There are two caps, and both have
+to go:
 
-- **Settings → Developer → Rendering** shows the display's rate, the frame rate while
-  animating, build and raster times (p50/p90/max) and the share of frames over budget
-  (`core/dev/frame_stats.dart`, also in diagnostics and bug reports).
-- `LECCHECK_UI_THREAD=separate leccheck` runs Dart on its own thread instead of GTK's
-  main thread; compare the numbers with and without it.
-- Profile builds: `flutter run --profile -d linux`, with DevTools' frame chart.
+1. **The engine makes 60 frames a second.** The Linux embedder gives it no vsync callback,
+   so it falls back to a timer fixed at 1/60 s (`VsyncWaiterFallback`). Windows' embedder
+   passes one that ticks at the display's rate.
+2. **GTK 3 shows at most 60 a second.** Flutter shows each frame with
+   `gdk_cairo_draw_from_gl`; on Wayland, GTK's GL path never asks the compositor when
+   frames are shown, so its frame clock never learns the display's rate and paints every
+   16667 µs (`FRAME_INTERVAL` in `gdkframeclockidle.c`). Making more frames without
+   fixing this only throws them away.
+
+The runner fixes both on Wayland (`app/linux/runner/frame_pacing.cc`, since 2.2.1-beta):
+
+- Before the engine starts, it finds the engine's function table inside `FlEngine` and
+  wraps `Initialize` to add a vsync callback. The callback snaps to the display's refresh
+  grid like Windows' `FlutterWindowsEngine::OnVsync`, phased by when the compositor last
+  showed a frame (`wp_presentation`), so a frame starts right after a refresh.
+- Each GTK frame it sets the frame's `refresh_interval` to half the display's, so GTK
+  paints as soon as Flutter's frame is ready and Flutter's vsync sets the pace.
+- Both reach into private layouts (`FlEngine`, `GdkFrameTimings`) and are checked before
+  use: the table by its size and its pointers (all into Flutter's library, exactly one
+  match), GTK's field by writing a value and reading it back with GTK's getter. When
+  something doesn't match, nothing changes and LecCheck draws at 60 as before.
+- Off: X11, `FLUTTER_LINUX_RENDERER=software`, and `LECCHECK_FRAME_PACING=flutter` (the
+  off switch for users: `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter
+  com.leccheck.app`; `flatpak override --user --unset-env=LECCHECK_FRAME_PACING
+  com.leccheck.app` undoes it).
+
+**Measure at the screen.** Flutter's frame timings (`FrameStats`, `addTimingsCallback`)
+count frames *made*; on Linux they can say 100 while 60 are shown. The runner asks the
+compositor when each frame was shown (`wp_presentation`) and counts frames per second on
+screen while something moves:
+
+- **Settings → Developer → Rendering**: Frame pacing (the display's or Flutter's 60 Hz,
+  with the reason), On screen while animating, and Frames made while animating, build
+  and raster times (p50/p90/max) and frames over budget. All of it is also in diagnostics
+  and bug reports (`core/dev/linux_rendering.dart`, `core/dev/frame_stats.dart`).
+- `LECCHECK_FRAME_PACING_LOG=1 leccheck` prints the runner's numbers every 2 seconds.
+- `scripts/check_linux_frame_pacing.sh` builds a small test app with the runner
+  (`app/test_frame_pacing/main.dart`, into the *profile* bundle) and runs it in a
+  headless sway at 60, 100 and 144 Hz, with the off switch, with a separate UI thread,
+  with software rendering and under Xvfb. Nothing opens on the desktop. Needs sway, Xvfb
+  and dbus-run-session. Headless sway's frame timer counts whole milliseconds ("60 Hz" is
+  every 16 ms, 62.5 Hz), and the script expects that.
+- **After every Flutter upgrade**: run the script. `--header` alone says whether
+  `app/linux/runner/third_party/flutter/embedder.h` still matches the SDK's; copy the
+  new one if not (the build stops at a `static_assert` when the engine's function table
+  changed size). A layout that no longer matches never crashes, but LecCheck is back at
+  60 Hz until it's updated.
+
+Other tools: `LECCHECK_UI_THREAD=separate leccheck` runs Dart on its own thread instead of
+GTK's main thread (pacing works there too); profile builds with `flutter run --profile -d
+linux` and DevTools' frame chart.
 
 At a fractional scale (e.g. 1.25 on Hyprland), GTK3 renders at 2× and the compositor
 scales down: slightly softer text, not slower frames.
