@@ -283,6 +283,36 @@ These are built and compile, but have only been exercised in tests so far:
 - **What a restore will change**: one page for importing a file and restoring an automatic
   backup (which shows nothing today): new, changed and removed courses and meetings, and how
   many marks differ per course. May move to 2.4.0-beta.
+- **What's new for every version you skipped** (asked by the owner 2026-12-10): the update
+  window shows only the newest version's notes, even to someone several versions behind (on
+  build 30 when 38 is out, only 2.2.1-beta's). Wanted: the notes of every version since
+  yours, newest first, each under its own heading, in the same scrolling box; with one new
+  version the window stays as it is. Decided: one list with a heading per version, at most
+  20 versions. Only apps that have the code show it, so from this release on: a build-30 app
+  updating to 2.3.0 still sees 2.3.0's notes only (`update.json` is one file for everyone).
+  Plan:
+  - `scripts/update_manifest.py`: each channel entry gets `previous`, up to 19 earlier
+    releases newest first (`version`, `build`, `notes`). Notes from CHANGELOG.md's
+    `## <version> — <date>` sections (the regex in `metainfo_releases.py`), builds from the
+    tags (`git show v<version>:app/pubspec.yaml`); no tag (e.g. `2.0.0`): left out with a
+    warning. Rebuilt at every release, so a fixed typo in an old section reaches the app.
+    Older apps ignore the key; the signature covers it.
+  - `release.yml`: the `publish` job's checkout gets `fetch-depth: 0` (the tags).
+  - `update_service.dart`: `ReleaseNote {version, build, notes}` and `AppUpdate.previous`
+    (bad items and builds not below its own dropped, newest first, part of `==`);
+    `pickUpdate` keeps only builds above the installed one, and on the stable channel only
+    stable versions.
+  - `update_dialog.dart`: nothing older, unchanged (the `desktop_update_available` golden
+    stays identical); otherwise the title "What's new since your version"
+    (`updateWhatsNewSince`, Hebrew "מה חדש מאז הגרסה שלך" for the owner to approve) and
+    `ReleaseNotes` in sections: each version a heading stronger than `###` sub-headings, a
+    thin divider between versions, the same box (40% of the screen, at most 320 px). The
+    update card and "Updated to …" keep opening the release page.
+  - Checks: the script on the repo with 2.2.1-beta, 38 gives `previous` 2.2.0-beta (37) back
+    to 2.0.0-beta.20 (28), 19 entries (check its size gzipped); `update_test.dart` (parsing,
+    build 30 against 38 keeps 31–37, the stable channel drops betas); a new golden
+    `desktop_update_several`. Docs: DEVELOPMENT.md "Update notice", ARCHITECTURE.md
+    "Updates", CHANGELOG.
 
 ## Then: 2.4.0-beta, the database release (schema v7)
 
