@@ -545,8 +545,9 @@ the next start. Turned off, the runner only answers that channel (no vsync, no
 
 **Known problem, planned for 2.4.0-beta:** busy screens (Week) lose about 1 frame in 11,
 because nothing makes LecCheck wait for the compositor to take a frame before starting the
-next. The research, measurements and plan are in
-[LINUX_FRAME_PACING.md](LINUX_FRAME_PACING.md), with
+next. The plan is in [future/linux-frame-pacing/PLAN.md](future/linux-frame-pacing/PLAN.md)
+and the research and measurements in
+[RESEARCH.md](future/linux-frame-pacing/RESEARCH.md), with
 `scripts/frame_pacing/scroll_test_copy.sh` (a test copy scrolled in a headless sway).
 
 **Measure at the screen.** Flutter's frame timings (`FrameStats`, `addTimingsCallback`)

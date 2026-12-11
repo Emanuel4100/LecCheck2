@@ -6,7 +6,8 @@ Hebrew/RTL) and a Cloudflare Worker sync server (`server/`, Durable Objects, fre
 only). Tools are pinned in `mise.toml`.
 
 **Start here:** [docs/ROADMAP.md](docs/ROADMAP.md) "Next" has the next release's decided
-plan and the to-do list by release; [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) has the
+plan and the to-do list by release; [docs/future/](docs/future/README.md) every feature not
+built yet (status, research, plan); [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) has the
 commands, the release routine and how to test on a phone; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
 
@@ -14,6 +15,8 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
 
 - Ask about features and design choices before building (offer options, recommend one);
   plan bigger work first.
+- Research and plans for future features go in `docs/future/<feature>/` (PLAN.md +
+  RESEARCH.md, status in `docs/future/README.md`), not only in the chat.
 - No data loss and free plans are top priorities.
 - Ask before pushing tags or publishing releases. With the OK, tag with
   `scripts/tag_release.sh X.Y.Z-beta` in the foreground (timeout 600000): the owner
@@ -84,7 +87,7 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
   count frames made at GTK's paint, not per tick. Headless sway's presented times aren't
   refresh times (no `VSYNC`/`HW_CLOCK` flags): phasing by them made ticks bunch up.
   Busy screens still lose frames (nothing waits for the compositor): see
-  docs/LINUX_FRAME_PACING.md, planned for 2.4.0; test with slow frames
+  docs/future/linux-frame-pacing/, planned for 2.4.0; test with slow frames
   (`LECCHECK_CHECK_BUILD_MS`), not only the trivial test app. Stop a headless test copy
   by killing its `leccheck`, not `run.sh`, or its D-Bus helpers stay with fuse mounts.
 - Flutter builds Windows only on Windows: CI's `windows` job builds the setup and

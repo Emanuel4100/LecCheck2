@@ -215,7 +215,7 @@ These are built and compile, but have only been exercised in tests so far:
   it has been tried on GNOME and KDE. After the next Flutter upgrade, run `scripts/check_linux_frame_pacing.sh`
   (DEVELOPMENT.md "Smoothness (Linux)"). Commit `01db051` (two fixes, ships in 2.3.0-beta)
   was tried by the owner on 2026-12-08: the test app loses nothing, Week still loses
-  about 9%; no 2.2.2-beta, the rest is planned for 2.4.0-beta (LINUX_FRAME_PACING.md).
+  about 9%; no 2.2.2-beta, the rest is planned for 2.4.0-beta ([future/linux-frame-pacing](future/linux-frame-pacing/PLAN.md)).
 - **2.2.0-beta** (planned and built 2026-12-07): `REPORTS_GITHUB_TOKEN` is on the Worker
   since 2026-12-07 (the health check says `"reports":"ok"`); it expires 2027-03-07, with a
   reminder in the owner's calendar on 2027-02-28. Its Hebrew and 2.1.1's were reviewed the
@@ -316,7 +316,7 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Then: 2.4.0-beta, the database release (schema v7)
 
-- **Linux frame pacing, part 2** ([LINUX_FRAME_PACING.md](LINUX_FRAME_PACING.md), researched
+- **Linux frame pacing, part 2** ([plan](future/linux-frame-pacing/PLAN.md), researched
   2026-12-08): busy screens lose frames (Week: 8.8% on the owner's 100 Hz monitor) because
   nothing waits for the compositor. Confirm with the diagnostics' discarded count, then
   wait for Wayland's frame callback before each frame, stop GTK's extra wait, and count
@@ -328,16 +328,9 @@ These are built and compile, but have only been exercised in tests so far:
   doesn't count recordings (the default).
 - A test helper that checks every per-class field survives the changes that move classes.
 
-Not planned yet (ask before building): uploading a syllabus to build the course from it (it
-could start the course builder); stable names for everything ("bedrock naming"); a better
-data structure and test suite; Panopto matching beyond HUJI's conventions; removing what's
-left from the first LecCheck. Off the app: a donation page, a mascot and a better logo, a web
-version (WASM), a Google Calendar plugin.
-
-On hold: crash reporting. Later: a
-translation platform, the way open source apps do it (Weblate is free for open source and
-reads the ARB files; worth it once others translate); a backup server; a more desktop-like
-Linux layout beyond the sidebar (ask what feels mobile).
+Not planned yet (ask before building), on hold, or for later: each has a folder in
+[future/](future/README.md), with its status, research and plan. Google Calendar was
+researched on 2026-12-11 ([plan](future/google-calendar/PLAN.md)).
 
 ## How Linux ships: a Flatpak (since 2.0.0-beta.15)
 
@@ -449,9 +442,9 @@ From [PANOPTO.md](PANOPTO.md) "Limits" and "Ideas" (ask the owner which first):
 
 ## Ideas (not planned)
 
-Exams and assignments, grades / GPA, holidays of other calendars (Muslim, Christian,
-Druze) and partial no-class days ("no classes after 13:00"), sharing a course
-with classmates by link/QR, a calendar (ICS) feed.
+In [future/](future/README.md): exams and assignments, grades and GPA, holidays of other
+calendars, partial no-class days, sharing a course, and a calendar feed (part of
+[Google Calendar](future/google-calendar/PLAN.md)).
 
 ## Known limitations
 

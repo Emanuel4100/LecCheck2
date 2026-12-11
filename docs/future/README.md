@@ -1,0 +1,73 @@
+# Future features
+
+Every feature that isn't built yet has a folder here, from a one-line idea to a plan with
+a target release. The roadmap ([ROADMAP.md](../ROADMAP.md)) keeps the decided plans for
+the next releases and links here for the details.
+
+## How it works
+
+- **One folder per feature**, named in lowercase with dashes (`google-calendar`).
+  - **PLAN.md:** what we'd build, the steps and the open questions. Its first line under
+    the title says the status.
+  - **RESEARCH.md:** what was found, with dates, measurements and sources. It's added once
+    something has been looked into.
+  - Anything else the feature needs: screenshots, prototypes, notes.
+- **Statuses:**
+  - **idea:** listed, not looked into yet;
+  - **researched (date):** RESEARCH.md exists, nothing decided;
+  - **planned (release):** the owner decided what to build and for which release;
+  - **building;**
+  - **shipped in X:** the folder stays as the record, with a link to the CHANGELOG
+    section;
+  - **on hold.**
+- **Keep this table in step** with each PLAN.md's status line.
+- Ask the owner before building anything here.
+
+## The features
+
+| Feature | Status | Release | In one line |
+|---|---|---|---|
+| [Linux frame pacing, part 2](linux-frame-pacing/PLAN.md) | planned | 2.4.0-beta | Busy screens lose about 1 frame in 11 at 100 Hz; wait for the compositor before each frame. |
+| [Google Calendar](google-calendar/PLAN.md) | researched 2026-12-11 | | Classes in Google Calendar: a direct connection, a calendar link, or the phone's calendar. |
+| [Build a course from its syllabus](syllabus-upload/PLAN.md) | idea | | Upload a syllabus and start the course builder from it. |
+| [Stable names for everything](bedrock-naming/PLAN.md) | idea | | "Bedrock naming". |
+| [A better data structure and test suite](data-structure-and-tests/PLAN.md) | idea | | |
+| [Panopto matching beyond HUJI](panopto-matching/PLAN.md) | idea | | Match recordings at universities with other naming conventions. |
+| [Remove what's left from the first LecCheck](v1-leftovers/PLAN.md) | idea | | |
+| [A donation page](donation-page/PLAN.md) | idea | | Off the app. |
+| [A mascot and a better logo](mascot-and-logo/PLAN.md) | idea | | Off the app. |
+| [A web version (WASM)](web-version/PLAN.md) | idea | | Off the app. |
+| [A translation platform](translation-platform/PLAN.md) | idea | | Weblate reads the ARB files; worth it once others translate. |
+| [A backup server](backup-server/PLAN.md) | idea | | |
+| [A more desktop-like Linux layout](desktop-linux-layout/PLAN.md) | idea | | Beyond the sidebar; ask what feels mobile. |
+| [Exams and assignments](exams-and-assignments/PLAN.md) | idea | | |
+| [Grades and GPA](grades-gpa/PLAN.md) | idea | | |
+| [Holidays of other calendars](other-holidays/PLAN.md) | idea | | Muslim, Christian and Druze holidays. |
+| [Partial no-class days](partial-no-class-days/PLAN.md) | idea | | "No classes after 13:00". |
+| [Share a course with classmates](share-course/PLAN.md) | idea | | By a link or a QR code. |
+| [Crash reporting](crash-reporting/PLAN.md) | on hold | | |
+
+The roadmap's "Later (M4)" list and Panopto's follow-ups (in [ROADMAP.md](../ROADMAP.md)
+and [PANOPTO.md](../PANOPTO.md)) haven't moved here yet.
+
+## Adding a feature
+
+Make `docs/future/<name>/PLAN.md` from this outline, and add a row to the table above:
+
+```markdown
+# The feature's name
+
+**Status:** idea. **Research:** none yet. Ask the owner before building.
+
+## In simple words
+
+A few plain sentences: what it is, why, and what it would take.
+
+## The idea
+
+## Open questions
+
+## Steps
+
+Once it's planned: the steps, the files, and how to test them.
+```

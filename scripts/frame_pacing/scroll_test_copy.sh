@@ -12,7 +12,7 @@
 # It scrolls the page LecCheck starts on (Today); Week would need a click
 # first. Screenshots before and during the scroll are left in the printed
 # folder when grim is installed. Needs sway, dbus-run-session, a C compiler and
-# wayland-scanner. See docs/LINUX_FRAME_PACING.md.
+# wayland-scanner. See docs/future/linux-frame-pacing/.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
