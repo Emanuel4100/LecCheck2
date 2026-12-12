@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Server**: `MIN_APP_BUILD` now stops old Android apps (their per-ABI APKs report
+  1000 × ABI + build, which always passed) and apps that were already connected when it was
+  raised (live sync stays connected through deploys). The usage events record what the
+  server refused and why, and the deep health check says when the bug-report token
+  expires.
+
 - **Smooth on fast screens (experimental, Linux)**: LecCheck no longer sometimes makes two
   frames for one refresh of the screen, which was wasted work that the compositor threw
   away. Settings → Developer → Rendering no longer counts the ticks Flutter asks for after

@@ -104,16 +104,35 @@ export function forgetReportsStatus() {
   statusCache = null;
 }
 
-/** For the deep health check: whether reports can be filed. Not fatal. */
-export async function reportsHealth(env: Env): Promise<"ok" | "not configured" | "token rejected"> {
+export interface ReportsHealth {
+  reports: "ok" | "not configured" | "token rejected";
+  /** The day the token expires (YYYY-MM-DD, UTC), when GitHub says. */
+  reportsTokenExpires?: string;
+}
+
+/** For the deep health check: whether reports can be filed, and until when
+ * the token works. Not fatal. */
+export async function reportsHealth(env: Env): Promise<ReportsHealth> {
   const token = env.REPORTS_GITHUB_TOKEN;
-  if (!token) return "not configured";
+  if (!token) return { reports: "not configured" };
   try {
     const res = await github(token, `/repos/${env.REPORTS_REPO ?? DEFAULT_REPORTS_REPO}`);
-    return res.ok ? "ok" : "token rejected";
+    if (!res.ok) return { reports: "token rejected" };
+    const expires = tokenExpiry(res.headers.get("github-authentication-token-expiration"));
+    return expires ? { reports: "ok", reportsTokenExpires: expires } : { reports: "ok" };
   } catch {
-    return "token rejected";
+    return { reports: "token rejected" };
   }
+}
+
+/** GitHub's `github-authentication-token-expiration` header (`2027-03-07
+ * 00:00:00 UTC`, on tokens that expire) as YYYY-MM-DD, or null. */
+export function tokenExpiry(header: string | null): string | null {
+  const m = header?.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})\s*(UTC|Z|[+-]\d{2}:?\d{2})?$/);
+  if (!m) return null;
+  const zone = !m[3] || m[3] === "UTC" ? "Z" : m[3].replace(/^([+-]\d{2})(\d{2})$/, "$1:$2");
+  const at = new Date(`${m[1]}T${m[2]}${zone}`);
+  return Number.isNaN(at.getTime()) ? null : at.toISOString().slice(0, 10);
 }
 
 async function sha256(value: string): Promise<string> {

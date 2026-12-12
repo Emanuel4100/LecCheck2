@@ -104,6 +104,13 @@ Server → client:
   plan's daily limit, until 00:00 UTC; `user_quota`: this account's own daily write
   limit, until 00:00 UTC; `unavailable`: anything else, in a minute). Nothing from the
   push was saved; the client keeps its changes and comes back then.
+- `upgrade_required` answers a `hello`, or a `push` on a socket whose `hello` said an
+  older build, while `MIN_APP_BUILD` is set (HTTP: 426). Sockets stay open through
+  deploys, so the push check catches apps that connected before the minimum went up.
+  Nothing is saved. Builds count as their pubspec build: Android's per-ABI APKs send
+  1000 × ABI + build (`appBuild`).
+- Every refusal (the errors above and refused changes, by reason) is one usage event
+  (`refused`, see `src/stats.ts`), so `lcmon` can show who is held back.
 
 HTTP `POST /v1/sync` returns `{rows, upto, more, rejected, corrections, clock, dataset,
 now}` for the same push + pull in one request, or `503 {error, retryAt}` with a

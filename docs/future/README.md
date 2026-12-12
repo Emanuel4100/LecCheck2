@@ -29,6 +29,7 @@ the next releases and links here for the details.
 |---|---|---|---|
 | [Linux frame pacing, part 2](linux-frame-pacing/PLAN.md) | planned | 2.4.0-beta | Busy screens lose about 1 frame in 11 at 100 Hz; wait for the compositor before each frame. |
 | [Google Calendar](google-calendar/PLAN.md) | researched 2026-12-11 | | Classes in Google Calendar: a direct connection, a calendar link, or the phone's calendar. |
+| [Server hardening](server-hardening/PLAN.md) | researched 2026-12-12 | | What deploys keeping connections means, value checks, rate limits, a compatibility flag. |
 | [Build a course from its syllabus](syllabus-upload/PLAN.md) | idea | | Upload a syllabus and start the course builder from it. |
 | [Stable names for everything](bedrock-naming/PLAN.md) | idea | | "Bedrock naming". |
 | [A better data structure and test suite](data-structure-and-tests/PLAN.md) | idea | | |

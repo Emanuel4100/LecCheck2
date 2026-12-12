@@ -9,8 +9,9 @@ import {
   type Who,
 } from "./directory";
 import { panoptoOp, VAULT_SCHEMA, type PanoptoOp, type PanoptoReply } from "./panopto-vault";
-import { platformOf, record, type StatsEvent } from "./stats";
+import { platformOf, record, refusalsOf, type StatsEvent } from "./stats";
 import {
+  appBuild,
   appTooOld,
   MAX_ACCOUNT_BYTES,
   MAX_ACCOUNT_ROWS,
@@ -29,6 +30,7 @@ import {
   type Unavailable,
   type WireRow,
   unavailableResponse,
+  UPGRADE_REQUIRED,
 } from "./protocol";
 
 export interface Env {
@@ -261,6 +263,13 @@ export class UserStore extends DurableObject<Env> {
       }
     }
     record(this.env.STATS, { ...info, event, sockets, ...size });
+  }
+
+  /** `refused` points (see stats.ts), one per reason. */
+  private refusedStat(info: SocketInfo, refusals: { reason: string; refused: number }[]): void {
+    if (!refusals.length) return;
+    const sockets = this.openSockets();
+    for (const r of refusals) record(this.env.STATS, { ...info, event: "refused", sockets, ...r });
   }
 
   private setMeta(key: string, value: string): void {
@@ -511,6 +520,9 @@ export class UserStore extends DurableObject<Env> {
     knownDataset: string | null = null,
     caller?: Caller,
   ): Promise<SyncResult | Unavailable | null> {
+    const info: SocketInfo | null = caller
+      ? { sub: caller.sub, platform: platformOf(caller.platform), build: appBuild(caller.build) }
+      : null;
     try {
       if (epoch !== (await this.epoch())) return null;
       if (caller) this.noteCaller(caller);
@@ -518,9 +530,9 @@ export class UserStore extends DurableObject<Env> {
       const { changedRows, rejected, corrections } = this.applyChanges(changes);
       if (changedRows.length) this.broadcast(changedRows);
       const page = this.changesSince(since);
-      if (caller) {
-        const info = { sub: caller.sub, platform: platformOf(caller.platform), build: caller.build ?? null };
+      if (info) {
         this.stat("sync", info, this.openSockets(), true);
+        this.refusedStat(info, refusalsOf(rejected));
       }
       return {
         ...page,
@@ -532,7 +544,9 @@ export class UserStore extends DurableObject<Env> {
       };
     } catch (error) {
       console.error("sync failed", error);
-      return unavailable(error, Date.now());
+      const failure = unavailable(error, Date.now());
+      if (info) this.refusedStat(info, [{ reason: failure.code, refused: changes.length }]);
+      return failure;
     }
   }
 
@@ -775,6 +789,8 @@ export class UserStore extends DurableObject<Env> {
       // changes and reconnects at `retryAt`.
       console.error("sync failed", error);
       const failure = unavailable(error, Date.now());
+      const info = socketInfo(ws);
+      if (info) this.refusedStat(info, [{ reason: failure.code, refused: pushedCount(msg) }]);
       try {
         this.send(ws, { t: "error", message: "Storage unavailable", ...failure });
       } catch {
@@ -786,24 +802,21 @@ export class UserStore extends DurableObject<Env> {
   private handle(ws: WebSocket, msg: Incoming): void {
     switch (msg.t) {
       case "hello": {
+        const before = socketInfo(ws);
+        const info: SocketInfo | null = before && {
+          sub: before.sub,
+          platform: platformOf(msg.platform),
+          build: appBuild(msg.app),
+        };
+        // Kept even when refused: a later push on this socket is checked
+        // against it, and its events say what the app runs.
+        if (info) ws.serializeAttachment(info);
         if (appTooOld(this.env.MIN_APP_BUILD, msg.app)) {
-          this.send(ws, {
-            t: "error",
-            code: "upgrade_required",
-            message: "Update LecCheck to keep syncing",
-          });
+          if (info) this.refusedStat(info, [{ reason: "upgrade_required", refused: 0 }]);
+          this.send(ws, UPGRADE_REQUIRED);
           return;
         }
-        const before = socketInfo(ws);
-        if (before) {
-          const info: SocketInfo = {
-            sub: before.sub,
-            platform: platformOf(msg.platform),
-            build: typeof msg.app === "number" ? msg.app : null,
-          };
-          ws.serializeAttachment(info);
-          this.stat("hello", info, this.openSockets(), true);
-        }
+        if (info) this.stat("hello", info, this.openSockets(), true);
         const dataset = this.dataset();
         // A device that synced with another copy of the data (before a reset
         // or restore) starts over, so it can't skip versions.
@@ -827,8 +840,18 @@ export class UserStore extends DurableObject<Env> {
       }
       case "push": {
         const changes = Array.isArray(msg.changes) ? msg.changes : [];
+        const info = socketInfo(ws);
+        // Sockets stay open through deploys, so an app that connected before
+        // MIN_APP_BUILD was raised never says hello again: check every push.
+        // Nothing is saved; the app keeps the changes in its outbox.
+        if (appTooOld(this.env.MIN_APP_BUILD, info?.build)) {
+          if (info) this.refusedStat(info, [{ reason: "upgrade_required", refused: changes.length }]);
+          this.send(ws, UPGRADE_REQUIRED);
+          return;
+        }
         const { changedRows, rejected, corrections } = this.applyChanges(changes);
         if (changedRows.length) this.broadcast(changedRows);
+        if (info) this.refusedStat(info, refusalsOf(rejected));
         this.send(ws, {
           t: "ack",
           batchId: String(msg.batchId ?? ""),
@@ -882,6 +905,11 @@ export function identityHeaders(headers: Headers, who: Who): void {
   headers.set("X-Session-Sub", who.sub);
   if (who.email) headers.set("X-Session-Email", encodeURIComponent(who.email));
   if (who.name) headers.set("X-Session-Name", encodeURIComponent(who.name));
+}
+
+/** How many changes a message pushed (0 if it isn't a push). */
+function pushedCount(msg: Incoming): number {
+  return msg.t === "push" && Array.isArray(msg.changes) ? msg.changes.length : 0;
 }
 
 function socketInfo(ws: WebSocket): SocketInfo | null {

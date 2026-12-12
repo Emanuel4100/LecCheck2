@@ -4,8 +4,8 @@ import { activeSession, auth, issueSession, sessionFromRequest } from "./auth";
 import { pages } from "./pages";
 import { panopto } from "./panopto";
 import { reports, reportsHealth } from "./reports";
-import { appTooOld, PROTOCOL_VERSION, unavailable, unavailableResponse } from "./protocol";
-import { platformOf } from "./stats";
+import { appBuild, appTooOld, PROTOCOL_VERSION, unavailable, unavailableResponse } from "./protocol";
+import { platformOf, record } from "./stats";
 import { identityHeaders, UserStore, type Env } from "./user-store";
 
 export { UserStore };
@@ -54,7 +54,7 @@ app.get("/v1/health/deep", async (c) => {
   }
   const ok = Object.values(checks).every(Boolean);
   // Reports matter less than sync: reported, but no reason to roll back.
-  const warnings = { reports: await reportsHealth(c.env) };
+  const warnings = await reportsHealth(c.env);
   return c.json({ ok, rev: c.env.SERVER_REV ?? "dev", checks, warnings }, ok ? 200 : 503);
 });
 
@@ -73,7 +73,9 @@ app.get("/v1/sync", async (c) => {
   } catch (error) {
     // E.g. the free plan's daily Durable Object requests are used up.
     console.error("sync connect failed", error);
-    return unavailableResponse(unavailable(error, Date.now()));
+    const failure = unavailable(error, Date.now());
+    record(c.env.STATS, { sub: session.sub, event: "refused", sockets: 0, reason: failure.code });
+    return unavailableResponse(failure);
   }
 });
 
@@ -85,7 +87,13 @@ app.post("/v1/sync", async (c) => {
     .json<{ since?: number; changes?: unknown[]; dataset?: unknown; app?: unknown; platform?: unknown }>()
     .catch(() => null);
   if (!body) return c.json({ error: "bad_json" }, 400);
+  const changes = Array.isArray(body.changes) ? body.changes : [];
+  const app = { platform: platformOf(body.platform), build: appBuild(body.app) };
+  // Refusals answered here, without the Durable Object (see stats.ts).
+  const refused = (reason: string) =>
+    record(c.env.STATS, { sub: session.sub, event: "refused", ...app, sockets: 0, reason, refused: changes.length });
   if (appTooOld(c.env.MIN_APP_BUILD, body.app)) {
+    refused("upgrade_required");
     return c.json({ error: "upgrade_required" }, 426);
   }
   let result;
@@ -93,19 +101,15 @@ app.post("/v1/sync", async (c) => {
     result = await storeFor(c.env, session.sub).sync(
       session.epoch,
       Number(body.since) || 0,
-      Array.isArray(body.changes) ? body.changes : [],
+      changes,
       typeof body.dataset === "string" ? body.dataset : null,
-      {
-        sub: session.sub,
-        email: session.email,
-        name: session.name,
-        platform: platformOf(body.platform),
-        build: typeof body.app === "number" ? body.app : null,
-      },
+      { sub: session.sub, email: session.email, name: session.name, ...app },
     );
   } catch (error) {
     console.error("sync failed", error);
-    return unavailableResponse(unavailable(error, Date.now()));
+    const failure = unavailable(error, Date.now());
+    refused(failure.code);
+    return unavailableResponse(failure);
   }
   if (!result) return c.text("Session revoked", 401);
   if ("retryAt" in result) return unavailableResponse(result);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyPatch } from "../src/merge";
-import { appTooOld, unavailable, validateChange } from "../src/protocol";
+import { appBuild, appTooOld, unavailable, validateChange } from "../src/protocol";
 
 const clock = (ms: number, counter = 0, node = "node0001") =>
   `${String(ms).padStart(15, "0")}:${counter.toString(16).padStart(4, "0")}:${node}`;
@@ -131,5 +131,28 @@ describe("appTooOld (MIN_APP_BUILD)", () => {
     expect(appTooOld("13", "13")).toBe(true);
     expect(appTooOld("13", 13)).toBe(false);
     expect(appTooOld("13", 20)).toBe(false);
+  });
+
+  it("counts Android's per-ABI builds as their pubspec build", () => {
+    // build 38 on arm64 reports 2038, and an old phone on build 30 2030.
+    expect(appTooOld("39", 2038)).toBe(true);
+    expect(appTooOld("38", 2038)).toBe(false);
+    expect(appTooOld("35", 2030)).toBe(true);
+    expect(appTooOld("35", 1036)).toBe(false);
+  });
+});
+
+describe("appBuild", () => {
+  it("removes Android's per-ABI offset", () => {
+    expect(appBuild(2038)).toBe(38);
+    expect(appBuild(1038)).toBe(38);
+    expect(appBuild(4038)).toBe(38);
+    expect(appBuild(38)).toBe(38);
+    expect(appBuild(901)).toBe(901);
+    expect(appBuild(0)).toBe(0);
+  });
+
+  it("is null for anything that isn't a build", () => {
+    for (const value of [-1, 1.5, "38", undefined, null, Number.NaN]) expect(appBuild(value)).toBeNull();
   });
 });

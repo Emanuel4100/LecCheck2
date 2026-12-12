@@ -449,6 +449,61 @@ describe("WebSocket sync", () => {
     expect(error.retryAt - Date.now()).toBeGreaterThan(50_000);
     phone.ws.close();
   });
+
+  it("stops an old app, even one connected before the minimum was set, and logs why", async () => {
+    const token = await login("ivy");
+    const stub = env.USER_STORE.get(env.USER_STORE.idFromName("dev:ivy"));
+    // Build 30 on an arm64 phone (2030), connected while any build could sync.
+    const old = await connect(token);
+    old.ws.send(JSON.stringify({ t: "hello", since: 0, app: 2030, platform: "android" }));
+    await old.next((m) => m.t === "changes");
+
+    // Then MIN_APP_BUILD is raised: sockets stay open through that deploy.
+    const points: AnalyticsEngineDataPoint[] = [];
+    await runInDurableObject(stub, (store) => {
+      const s = store as any;
+      s.env = { ...s.env, MIN_APP_BUILD: "35", STATS: { writeDataPoint: (p: AnalyticsEngineDataPoint) => points.push(p) } };
+    });
+    old.ws.send(
+      JSON.stringify({ t: "push", batchId: "b1", changes: [{ tbl: "courses", id: "c1", patch: { name: "Old" }, hlc: clock() }] }),
+    );
+    expect(await old.next((m) => m.t === "error")).toMatchObject({ code: "upgrade_required" });
+    expect(points).toContainEqual({
+      indexes: ["dev:ivy"],
+      blobs: ["refused", "android", "30", "upgrade_required"],
+      doubles: [1, 0, 0, 0, 1],
+    });
+    expect((await sync(token, 0)).body.rows).toEqual([]); // Nothing was saved.
+
+    // A new socket saying hello with 2030 is refused at once.
+    const again = await connect(token);
+    again.ws.send(JSON.stringify({ t: "hello", since: 0, app: 2030, platform: "android" }));
+    expect(await again.next((m) => m.t === "error")).toMatchObject({ code: "upgrade_required" });
+
+    // Build 38 (2038) syncs; its refused change is logged too.
+    const updated = await connect(token);
+    updated.ws.send(JSON.stringify({ t: "hello", since: 0, app: 2038, platform: "android" }));
+    await updated.next((m) => m.t === "changes");
+    updated.ws.send(
+      JSON.stringify({
+        t: "push",
+        batchId: "b2",
+        changes: [
+          { tbl: "courses", id: "c1", patch: { name: "New" }, hlc: clock() },
+          { tbl: "courses", id: "c2", patch: { name: "Ahead" }, hlc: clock(10 * 60_000) },
+        ],
+      }),
+    );
+    const ack = await updated.next((m) => m.t === "ack");
+    expect(ack.rejected).toEqual([expect.objectContaining({ i: 1, reason: "clock_skew" })]);
+    expect(points).toContainEqual({
+      indexes: ["dev:ivy"],
+      blobs: ["refused", "android", "38", "clock_skew"],
+      doubles: [3, 0, 0, 0, 1],
+    });
+    expect((await sync(token, 0)).body.rows.map((r: any) => r.id)).toEqual(["c1"]);
+    for (const c of [old, again, updated]) c.ws.close();
+  });
 });
 
 describe("public pages", () => {

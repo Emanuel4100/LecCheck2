@@ -216,11 +216,31 @@ export function validateChange(raw: unknown, now: number): Validation {
   };
 }
 
+/** The build number (pubspec `+N`) in what an app sent, or null. Android's
+ * per-ABI APKs (`flutter build apk --split-per-abi`) report 1000 × ABI +
+ * build, 2038 for build 38 on arm64, and the app sends that as is: the same
+ * `% 1000` as the app's `installedBuild`. */
+export function appBuild(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) return null;
+  return value >= 1000 ? value % 1000 : value;
+}
+
 /** Whether an app build is older than `MIN_APP_BUILD` (unset: none is). Apps
  * before 2.0.0-beta.5 don't send their build, so they count as too old once
- * a minimum is set. Such apps get `upgrade_required` instead of syncing. */
+ * a minimum is set. Such apps get `upgrade_required` instead of syncing.
+ * Android builds count as their pubspec build (see [appBuild]). */
 export function appTooOld(minAppBuild: string | undefined, build: unknown): boolean {
   const min = Number(minAppBuild);
   if (!minAppBuild || !Number.isFinite(min) || min <= 0) return false;
-  return !(typeof build === "number" && build >= min);
+  const n = appBuild(build);
+  return !(n !== null && n >= min);
 }
+
+/** What an app older than `MIN_APP_BUILD` is told, on `hello` or on a
+ * `push` over a socket it opened before the minimum was set (sockets stay
+ * open through deploys). */
+export const UPGRADE_REQUIRED = {
+  t: "error",
+  code: "upgrade_required",
+  message: "Update LecCheck to keep syncing",
+} as const satisfies ServerMessage;

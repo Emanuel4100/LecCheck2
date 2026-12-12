@@ -7,7 +7,9 @@ import {
   parseReport,
   REPORTS_PER_SENDER,
   reports,
+  reportsHealth,
   STATUS_CACHE_MS,
+  tokenExpiry,
 } from "../src/reports";
 
 const report = {
@@ -192,5 +194,28 @@ describe("parseReport and issueFor", () => {
     const { body } = issueFor(parsed);
     expect(body.match(/```/g)).toHaveLength(2);
     expect(body).toContain("**Contact:** none");
+  });
+});
+
+describe("the reports token's expiry", () => {
+  it("reads GitHub's expiration header", () => {
+    expect(tokenExpiry("2027-03-07 00:00:00 UTC")).toBe("2027-03-07");
+    expect(tokenExpiry("2027-03-07 01:30:00 +0300")).toBe("2027-03-06");
+    expect(tokenExpiry("2027-03-07T00:00:00Z")).toBe("2027-03-07");
+    for (const bad of [null, "", "soon", "2027-13-45 00:00:00 UTC"]) expect(tokenExpiry(bad)).toBeNull();
+  });
+
+  it("is in the deep health check when GitHub says, and left out when it doesn't", async () => {
+    const health = (expiration?: string) => {
+      vi.restoreAllMocks();
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response("{}", { headers: expiration ? { "github-authentication-token-expiration": expiration } : {} }),
+      );
+      return reportsHealth({ ...env, REPORTS_GITHUB_TOKEN: "test-reports-token" });
+    };
+    expect(await health("2027-03-07 00:00:00 UTC")).toEqual({ reports: "ok", reportsTokenExpires: "2027-03-07" });
+    expect(await health()).toEqual({ reports: "ok" });
+    expect(await health("garbled")).toEqual({ reports: "ok" });
+    expect(await reportsHealth({ ...env, REPORTS_GITHUB_TOKEN: undefined })).toEqual({ reports: "not configured" });
   });
 });

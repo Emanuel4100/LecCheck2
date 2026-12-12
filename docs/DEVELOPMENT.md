@@ -436,7 +436,11 @@ URLs to Workers with Durable Objects. That's why the tests run against the real
   Worker secret and the GitHub secret to the same new value.
 - *Require a newer app*: set `MIN_APP_BUILD` (a var in `wrangler.jsonc`, or a secret)
   to a build number. Older apps then get `upgrade_required` instead of syncing; apps
-  before 2.0.0-beta.5 don't send their build, so they count as older.
+  before 2.0.0-beta.5 don't send their build, so they count as older. Android's per-ABI
+  APKs report 1000 × ABI + build (2038 for build 38), and the server counts them as their
+  pubspec build. Live-sync connections stay open through the deploy that sets it, so an
+  app that connected before is refused at its next push. `lcmon` shows who was refused
+  (`upgrade_required` and the other reasons) in its usage events.
 
 ## Update notice
 
