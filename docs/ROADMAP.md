@@ -278,6 +278,11 @@ These are built and compile, but have only been exercised in tests so far:
   still to come), and per course one row of squares per type, a square per class, tap to
   open it. Removed: the streak, the weekly chart (and `fl_chart`), By type, Past sessions,
   More details. Built on branch `2.3.0`.
+- **New icon, "Month"** (owner, 2026-12-13): a 5 × 4 grid of class days (Sunday to
+  Thursday, 4 weeks), one square per class; the attended ones draw a check. Same gradient
+  as before. Every platform's icon, the Android status-bar icon, splashes, the Windows
+  .ico and setup images, the website favicon and `LecLogo`. Sources and rules:
+  `design/make_app_icon.py`, design/README.md.
 - **Classes that already happened** asked after any new semester made on the device, not only
   the first run.
 - **Add course opens the step-by-step builder** (the full editor is for editing); both warn

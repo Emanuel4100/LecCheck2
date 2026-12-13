@@ -24,34 +24,57 @@ can tree-shake the font. Use the icons through `LecIcons` in
 
 ## App icon and logo (`app-icon/`)
 
-The mark is a calendar page with binder rings and a bold check on a blue→violet gradient
-(`#2A7BCC` → `#7B4FD6`). The in-app logo (`LecLogo` widget) draws the same geometry with
-the active theme's colors.
+The mark, **Month** (2.3.0-beta): a month of class days — 5 columns for Sunday to Thursday,
+4 weeks — one square per class. The squares of the classes you attended are solid and draw
+a check; the others are faint (25 % white). White on a blue→violet gradient (`#2A7BCC` →
+`#7B4FD6`, the Ocean and Grape themes' seeds). The in-app logo (`LecLogo` widget) draws the
+same geometry with the active theme's primary→tertiary gradient.
+
+`make_app_icon.py` writes every SVG below from one drawing of the mark (256-unit grid:
+pitch 48, squares 40 with corners 10), so change the mark there, not in the SVGs.
 
 | File | Use |
 |---|---|
-| `foreground.svg` | Android adaptive icon foreground (mark inside the safe zone) |
+| `foreground.svg` | Android adaptive icon foreground and Android 12 splash (mark inside the 66 dp safe circle) |
 | `background.svg` | Android adaptive icon background (gradient) |
-| `monochrome.svg` | Android 13+ themed icon |
-| `icon_full.svg` | iOS / legacy square icon |
-| `icon_rounded.svg` | Linux, Windows, macOS, AltStore, splash |
+| `monochrome.svg` | Android 13+ themed icon (faint squares at 35 % alpha) |
+| `icon_full.svg` | iOS (full bleed, iOS rounds it), AltStore |
+| `icon_rounded.svg` | Linux, Windows, macOS, splash, README, website, setup images |
+| `icon_small.svg` | 24 px and below: the Windows .ico's small sizes, the website's favicon |
+
+Rules for the mark:
+
+- **Small sizes**: below 32 px the faint squares blur into a haze, so use the small cut
+  (`icon_small.svg`: only the check's squares, larger). The Android status-bar icon
+  (`res/drawable/ic_stat_leccheck.xml`) is the same cut.
+- **Clear space** around the tile: at least one square's pitch (48 of the 256 grid).
+- Keep the five check squares solid and the rest faint; don't recolor single squares,
+  add squares, or move the check.
 
 Export and apply:
 
 ```bash
+python3 design/make_app_icon.py
 cd design/app-icon
 for f in foreground background monochrome icon_full icon_rounded; do
   rsvg-convert -w 1024 -h 1024 $f.svg -o ../../app/assets/branding/$f.png
 done
+magick ../../app/assets/branding/icon_full.png -alpha off ../../app/assets/branding/icon_full.png
 rsvg-convert -w 768 -h 768 icon_rounded.svg -o ../../app/assets/branding/splash.png
 for s in 64 128 256 512; do
   rsvg-convert -w $s -h $s icon_rounded.svg -o ../../app/linux/assets/com.leccheck.app-$s.png
+done
+rsvg-convert -w 32 -h 32 icon_small.svg -o favicon-32.png
+# The README, AltStore and the setup images read the copies here.
+for f in foreground background monochrome icon_full icon_rounded splash; do
+  cp ../../app/assets/branding/$f.png .
 done
 cd ../../app
 dart run flutter_launcher_icons
 dart run flutter_native_splash:create
 cd ..
 python3 design/make_windows_icon.py   # the Windows .ico, 16 to 256 px
+pwsh design/make_installer_images.ps1 # on Windows: the setup's wizard images
 ```
 
 ## Font

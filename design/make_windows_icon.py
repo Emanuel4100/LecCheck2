@@ -3,7 +3,8 @@
 
 Windows picks the size it needs (16 px in the title bar, 24-48 px on the
 taskbar and in Explorer, 256 px for large icons), so the .ico holds each one
-drawn from the SVG rather than one big image scaled down. The 256 px image is
+drawn from the SVG rather than one big image scaled down. Sizes up to 24 px
+are drawn from icon_small.svg, the cut with only the check's squares. The 256 px image is
 stored as PNG, the smaller ones as 32-bit bitmaps (what every Windows tool,
 Inno Setup included, reads).
 
@@ -19,6 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SVG = ROOT / "design" / "app-icon" / "icon_rounded.svg"
+SMALL_SVG = ROOT / "design" / "app-icon" / "icon_small.svg"
+SMALL_UP_TO = 24
 OUT = ROOT / "app" / "windows" / "runner" / "resources" / "app_icon.ico"
 SIZES = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 
@@ -41,8 +44,8 @@ def main() -> None:
         for size in SIZES:
             png = work / f"{size}.png"
             subprocess.run(
-                ["rsvg-convert", "-w", str(size), "-h", str(size), str(SVG),
-                 "-o", str(png)],
+                ["rsvg-convert", "-w", str(size), "-h", str(size),
+                 str(SMALL_SVG if size <= SMALL_UP_TO else SVG), "-o", str(png)],
                 check=True,
             )
             data = png.read_bytes() if size == 256 else bitmap(png, size, work)

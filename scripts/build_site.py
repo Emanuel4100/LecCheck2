@@ -31,6 +31,8 @@ SHOTS = [
 ICONS = {
     "icon-64.png": "app/linux/assets/com.leccheck.app-64.png",
     "icon-256.png": "app/linux/assets/com.leccheck.app-256.png",
+    # Tabs show the favicon at 16 px: the small cut, only the check's squares.
+    "favicon-32.png": "design/app-icon/favicon-32.png",
 }
 MARKER = ".leccheck-site"
 

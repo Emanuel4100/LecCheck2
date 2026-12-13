@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **New icon**: a month of class days, one square per class, and the classes you attended
+  draw a check. On the home screen and app list on every platform, the notification bar,
+  the splash screen, the Windows setup, the website and inside the app.
+
 - **Server**: `MIN_APP_BUILD` now stops old Android apps (their per-ABI APKs report
   1000 × ABI + build, which always passed) and apps that were already connected when it was
   raised (live sync stays connected through deploys). The usage events record what the
