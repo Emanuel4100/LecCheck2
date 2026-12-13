@@ -752,19 +752,21 @@ export class UserStore extends DurableObject<Env> {
       return new Response("Expected a WebSocket", { status: 426 });
     }
     const epoch = Number(request.headers.get("X-Session-Epoch"));
+    const who = callerFrom(request.headers);
+    const info: SocketInfo = { sub: who?.sub ?? "", platform: "", build: null };
     try {
       if (epoch !== (await this.epoch())) {
         return new Response("Session revoked", { status: 401 });
       }
     } catch (error) {
       console.error("connect failed", error);
-      return unavailableResponse(unavailable(error, Date.now()));
+      const failure = unavailable(error, Date.now());
+      this.refusedStat(info, [{ reason: failure.code, refused: 0 }]);
+      return unavailableResponse(failure);
     }
-    const who = callerFrom(request.headers);
     if (who) this.noteCaller(who);
     const pair = new WebSocketPair();
     this.ctx.acceptWebSocket(pair[1]);
-    const info: SocketInfo = { sub: who?.sub ?? "", platform: "", build: null };
     pair[1].serializeAttachment(info);
     this.stat("connect", info, this.openSockets() + 1);
     return new Response(null, { status: 101, webSocket: pair[0] });
@@ -785,6 +787,10 @@ export class UserStore extends DurableObject<Env> {
     try {
       this.handle(ws, msg);
     } catch (error) {
+      // The app went away before hearing back (e.g. after its push was
+      // saved): nothing was refused. It reconnects and offers again what it
+      // didn't hear back about.
+      if (error instanceof SocketClosed) return;
       // Nothing was saved (pushes are one transaction). The client keeps its
       // changes and reconnects at `retryAt`.
       console.error("sync failed", error);
@@ -877,10 +883,20 @@ export class UserStore extends DurableObject<Env> {
     }
   }
 
+  /** Throws [SocketClosed] if the socket has closed. */
   private send(ws: WebSocket, message: ServerMessage): void {
-    ws.send(JSON.stringify(message));
+    const json = JSON.stringify(message);
+    try {
+      ws.send(json);
+    } catch (error) {
+      throw new SocketClosed(error instanceof Error ? error.message : String(error));
+    }
   }
 }
+
+/** [UserStore.send] to a socket that has closed: not a storage failure, so
+ * not counted as a refusal. What was saved stays saved. */
+class SocketClosed extends Error {}
 
 /** The account behind a live-sync request (set by the Worker, see
  * [identityHeaders]). Null if it isn't there. */

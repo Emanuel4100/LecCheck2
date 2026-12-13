@@ -450,6 +450,55 @@ describe("WebSocket sync", () => {
     phone.ws.close();
   });
 
+  it("logs a connection turned away because the account's storage failed", async () => {
+    const token = await login("uri");
+    const stub = env.USER_STORE.get(env.USER_STORE.idFromName("dev:uri"));
+    const points: AnalyticsEngineDataPoint[] = [];
+    await runInDurableObject(stub, (store) => {
+      const s = store as any;
+      s.env = { ...s.env, STATS: { writeDataPoint: (p: AnalyticsEngineDataPoint) => points.push(p) } };
+      s.epoch = async () => {
+        throw new Error("Network connection lost.");
+      };
+    });
+    const res = await SELF.fetch(`${base}/v1/sync`, {
+      headers: { Upgrade: "websocket", Authorization: `Bearer ${token}` },
+    });
+    expect(res.status).toBe(503);
+    expect(((await res.json()) as any).error).toBe("unavailable");
+    expect(points).toEqual([
+      { indexes: ["dev:uri"], blobs: ["refused", "", "", "unavailable"], doubles: [0, 0, 0, 0, 0] },
+    ]);
+  });
+
+  it("doesn't log a saved push as refused when the app left before its ack", async () => {
+    const token = await login("tal");
+    const stub = env.USER_STORE.get(env.USER_STORE.idFromName("dev:tal"));
+    const points: AnalyticsEngineDataPoint[] = [];
+    await runInDurableObject(stub, async (store) => {
+      const s = store as any;
+      s.env = { ...s.env, STATS: { writeDataPoint: (p: AnalyticsEngineDataPoint) => points.push(p) } };
+      // A socket that closed while its push was being saved.
+      const gone = {
+        deserializeAttachment: () => ({ sub: "dev:tal", platform: "android", build: 38 }),
+        serializeAttachment: () => {},
+        send: () => {
+          throw new TypeError("Can't call WebSocket send() after close().");
+        },
+      };
+      await store.webSocketMessage(
+        gone as unknown as WebSocket,
+        JSON.stringify({
+          t: "push",
+          batchId: "b1",
+          changes: [{ tbl: "courses", id: "c1", patch: { name: "Saved" }, hlc: clock() }],
+        }),
+      );
+    });
+    expect(points.filter((p) => p.blobs?.[0] === "refused")).toEqual([]);
+    expect((await sync(token, 0)).body.rows.map((r: any) => r.id)).toEqual(["c1"]);
+  });
+
   it("stops an old app, even one connected before the minimum was set, and logs why", async () => {
     const token = await login("ivy");
     const stub = env.USER_STORE.get(env.USER_STORE.idFromName("dev:ivy"));
