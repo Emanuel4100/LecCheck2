@@ -283,15 +283,21 @@ These are built and compile, but have only been exercised in tests so far:
   as before. Every platform's icon, the Android status-bar icon, splashes, the Windows
   .ico and setup images, the website favicon and `LecLogo`. Sources and rules:
   `design/make_app_icon.py`, design/README.md.
-- **Classes that already happened** asked after any new semester made on the device, not only
-  the first run.
-- **Add course opens the step-by-step builder** (the full editor is for editing); both warn
-  before saving a course with no meetings.
+- **Classes that already happened** (built 2026-12-20, commit `c84d1d8`): asked on Home
+  whenever a course is added late (the builder, the chatbot import, the editor, Week's quick
+  add), in any semester, not only after the first run (the owner's choice, 2026-12-20).
+- **Add course opens the step-by-step builder** (built 2026-12-20, `0e476c5`); the full
+  editor is for editing. The builder's "Course added" screen has **Edit details** (the
+  owner's choice); both warn before saving a course with no meetings.
 - **Show in Week** from a session: Week moves to its week and hour and the tile pulses.
+  Skipped for now (owner, 2026-12-20). When it comes back: a ring pulses 3 times around
+  the tile (about 2 s), steady with "remove animations"; big windows also select it in the
+  side panel.
 - **What a restore will change**: one page for importing a file and restoring an automatic
   backup (which shows nothing today): new, changed and removed courses and meetings, and how
-  many marks differ per course. May move to 2.4.0-beta.
-- **What's new for every version you skipped** (asked by the owner 2026-12-10): the update
+  many marks differ per course. Skipped for now (owner, 2026-12-20); may move to 2.4.0-beta.
+- **What's new for every version you skipped** (asked by the owner 2026-12-10; built
+  2026-12-20, `aa68a27`): the update
   window shows only the newest version's notes, even to someone several versions behind (on
   build 30 when 38 is out, only 2.2.1-beta's). Wanted: the notes of every version since
   yours, newest first, each under its own heading, in the same scrolling box; with one new
@@ -317,7 +323,7 @@ These are built and compile, but have only been exercised in tests so far:
     thin divider between versions, the same box (40% of the screen, at most 320 px). The
     update card and "Updated to …" keep opening the release page.
   - Checks: the script on the repo with 2.2.1-beta, 38 gives `previous` 2.2.0-beta (37) back
-    to 2.0.0-beta.20 (28), 19 entries (check its size gzipped); `update_test.dart` (parsing,
+    to 2.0.0-beta.11 (19), 19 entries (29 KB, 11 KB gzipped); `update_test.dart` (parsing,
     build 30 against 38 keeps 31–37, the stable channel drops betas); a new golden
     `desktop_update_several`. Docs: DEVELOPMENT.md "Update notice", ARCHITECTURE.md
     "Updates", CHANGELOG.
