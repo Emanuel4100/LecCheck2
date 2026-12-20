@@ -45,6 +45,7 @@
   "markSkipped": "דילוג",
   "markCanceled": "מבוטל",
   "clearStatus": "הסרת הסימון",
+  "clearText": "ניקוי",
   "markedAs": "סומן: {status}",
   "@markedAs": {
     "placeholders": {

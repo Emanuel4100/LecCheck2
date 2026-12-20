@@ -1280,6 +1280,36 @@ void main() {
       expect(find.textContaining("can't be imported"), findsOneWidget);
       expect(find.text('Add semester'), findsNothing);
     });
+
+    testWidgets('✕ clears a wrong paste and what it said', (tester) async {
+      final (container, _) = await _start(tester);
+      container.read(routerProvider).push('/timetable-import');
+      await _settle(tester);
+      // Nothing to clear yet.
+      final next = find.widgetWithText(FilledButton, 'Next');
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(next);
+        await _settle(tester);
+      }
+      expect(find.byTooltip('Clear'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), '{"format": "other"}');
+      await _settle(tester);
+      expect(find.textContaining("can't be imported"), findsOneWidget);
+      await tester.tap(find.byTooltip('Clear'));
+      await _settle(tester);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
+      expect(find.textContaining("can't be imported"), findsNothing);
+      expect(find.byTooltip('Clear'), findsNothing);
+
+      // A good answer still reads after it.
+      await tester.enterText(find.byType(TextField), timetableExample);
+      await _settle(tester);
+      expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
+    });
   });
 
   testWidgets('empty semester shows the add-course call to action', (

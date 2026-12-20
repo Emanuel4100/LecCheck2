@@ -144,6 +144,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get clearStatus => 'הסרת הסימון';
 
   @override
+  String get clearText => 'ניקוי';
+
+  @override
   String markedAs(String status) {
     return 'סומן: $status';
   }

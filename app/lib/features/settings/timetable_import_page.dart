@@ -96,6 +96,12 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     });
   }
 
+  /// ✕ in the answer's field: a wrong paste or a slip, gone in one tap.
+  void _clear() {
+    _text.clear();
+    _read('');
+  }
+
   /// The answer, from wherever it came: on to checking it if it reads.
   void _answer(String text) {
     _text.text = text;
@@ -273,21 +279,44 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
           label: Text(l.timetableChooseFile),
         ),
         const SizedBox(height: 20),
-        TextField(
-          controller: _text,
-          minLines: 3,
-          maxLines: 6,
-          keyboardType: TextInputType.multiline,
-          decoration: InputDecoration(
-            labelText: l.timetablePaste,
-            errorText: _error == null
-                ? null
-                : _pastedInstructions
-                ? l.timetablePastedInstructions
-                : l.timetableInvalid(_error!),
-            errorMaxLines: 4,
-          ),
-          onChanged: _read,
+        // ✕ in the top corner (a field's own icons sit halfway down its
+        // lines): a wrong paste or a slip, gone in one tap.
+        Stack(
+          children: [
+            TextField(
+              controller: _text,
+              minLines: 3,
+              maxLines: 6,
+              keyboardType: TextInputType.multiline,
+              decoration: InputDecoration(
+                labelText: l.timetablePaste,
+                // Room for the ✕, so the text never runs under it.
+                contentPadding: const EdgeInsetsDirectional.fromSTEB(
+                  16,
+                  16,
+                  48,
+                  16,
+                ),
+                errorText: _error == null
+                    ? null
+                    : _pastedInstructions
+                    ? l.timetablePastedInstructions
+                    : l.timetableInvalid(_error!),
+                errorMaxLines: 4,
+              ),
+              onChanged: _read,
+            ),
+            if (_text.text.isNotEmpty)
+              PositionedDirectional(
+                top: 4,
+                end: 4,
+                child: IconButton(
+                  tooltip: l.clearText,
+                  icon: const Icon(LecIcons.close),
+                  onPressed: _clear,
+                ),
+              ),
+          ],
         ),
         if (_error != null && !_pastedInstructions) tip(l.timetableWizAgain),
       ],

@@ -45,6 +45,7 @@
   "markSkipped": "Skipped",
   "markCanceled": "Canceled",
   "clearStatus": "Clear status",
+  "clearText": "Clear",
   "markedAs": "Marked as {status}",
   "@markedAs": {
     "placeholders": {

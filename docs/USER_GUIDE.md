@@ -51,7 +51,8 @@ empty Today, or from **Settings → Import timetable with a chatbot**. Four step
    the semester's dates or which group is yours.
 3. **Bring back its answer**: copy the chatbot's whole answer, come back and tap **Paste
    the answer** (or **Choose file**, or paste it in the box). If it can't be read,
-   LecCheck says why, and you can ask the chatbot to write the whole file again.
+   LecCheck says why, and you can ask the chatbot to write the whole file again. The ✕
+   in the box's corner empties it, after a wrong paste.
 4. **Check it**: the courses on a small week to compare with your picture, then whatever
    the chatbot left out (a date, a day, a time) to fill in. **Add semester** adds a new
    semester and changes nothing else; from an empty semester's Today, **Add courses**

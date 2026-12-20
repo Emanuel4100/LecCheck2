@@ -362,6 +362,12 @@ abstract class AppLocalizations {
   /// **'Clear status'**
   String get clearStatus;
 
+  /// No description provided for @clearText.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearText;
+
   /// No description provided for @markedAs.
   ///
   /// In en, this message translates to:

@@ -296,6 +296,9 @@ These are built and compile, but have only been exercised in tests so far:
 - **What a restore will change**: one page for importing a file and restoring an automatic
   backup (which shows nothing today): new, changed and removed courses and meetings, and how
   many marks differ per course. Skipped for now (owner, 2026-12-20); may move to 2.4.0-beta.
+- **Clear the pasted answer** (the owner's note, asked 2026-12-20; built the same day): in
+  the chatbot import's paste step, a ✕ in the top corner of the answer's box empties it
+  and what it said about it.
 - **What's new for every version you skipped** (asked by the owner 2026-12-10; built
   2026-12-20, `aa68a27`): the update
   window shows only the newest version's notes, even to someone several versions behind (on

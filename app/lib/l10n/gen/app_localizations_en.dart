@@ -144,6 +144,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearStatus => 'Clear status';
 
   @override
+  String get clearText => 'Clear';
+
+  @override
   String markedAs(String status) {
     return 'Marked as $status';
   }

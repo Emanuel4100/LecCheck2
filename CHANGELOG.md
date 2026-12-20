@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Clear the chatbot's answer**: in the chatbot import, a ✕ in the corner of the box
+  for the chatbot's answer empties it in one tap, after pasting the wrong thing.
+
 - **What's new since your version**: when you're several versions behind, the update
   window shows what changed in every version since yours, newest first, each under its
   own heading, instead of only the newest. It works from your next update on.

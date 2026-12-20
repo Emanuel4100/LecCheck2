@@ -414,6 +414,10 @@ void main() {
     await _settle(tester);
     await tester.enterText(find.byType(TextField), timetableExample);
     await _settle(tester);
+    // The answer pasted, with ✕ to clear it.
+    await tester.ensureVisible(find.byType(TextField));
+    await _settle(tester);
+    await _shot(tester, 'en_light_timetable_answer');
     await tester.tap(next);
     await _settle(tester);
     await _shot(tester, 'en_light_timetable_import');
