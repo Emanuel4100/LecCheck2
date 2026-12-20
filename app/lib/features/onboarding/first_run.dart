@@ -43,10 +43,10 @@ class PastClassesAsk {
   }
 
   /// The latest moment it covers, to forget asks nobody answered in a year.
-  DateTime? get latest => [?allBefore, ...added.values].fold<DateTime?>(
-    null,
-    (a, b) => a == null || b.isAfter(a) ? b : a,
-  );
+  DateTime? get latest => [
+    ?allBefore,
+    ...added.values,
+  ].fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
 
   Map<String, Object?> toJson() => {
     'added': {
@@ -89,7 +89,8 @@ class PastClassesController extends Notifier<Map<String, PastClassesAsk>> {
       final json = jsonDecode(prefs.getString(key) ?? '{}');
       if (json is Map) {
         for (final MapEntry(:key, :value) in json.entries) {
-          if (PastClassesAsk.fromJson(value) case final ask? when key is String) {
+          if (PastClassesAsk.fromJson(value) case final ask?
+              when key is String) {
             asks[key] = ask;
           }
         }

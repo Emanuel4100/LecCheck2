@@ -33,7 +33,24 @@ void openCourse(BuildContext context, WidgetRef ref, String courseId) {
   }
 }
 
-void addCourse(BuildContext context) => context.push('/course-editor');
+/// Add course: the step-by-step builder (the full editor is for editing).
+void addCourse(BuildContext context) => context.push('/course-builder');
+
+/// Before saving the course [name] without a lecture, practice or lab: it
+/// would show nowhere. True to save anyway, false to add a meeting, null
+/// when dismissed.
+Future<bool?> confirmNoMeetings(BuildContext context, String name) {
+  final l = AppLocalizations.of(context);
+  return showChoiceDialog<bool>(
+    context,
+    title: l.noMeetingsTitle,
+    body: l.noMeetingsBody(name),
+    choices: [
+      DialogChoice(l.saveAnyway, true),
+      DialogChoice(l.addMeeting, false, primary: true),
+    ],
+  );
+}
 
 /// Asks which course, then opens the editor on a new one-time session.
 Future<void> addOneTimeSession(BuildContext context, WidgetRef ref) async {

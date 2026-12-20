@@ -566,6 +566,12 @@ abstract class AppLocalizations {
   /// **'That\'s all'**
   String get builderFinish;
 
+  /// No description provided for @builderEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get builderEditDetails;
+
   /// No description provided for @semesterName.
   ///
   /// In en, this message translates to:
@@ -1369,6 +1375,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add the lectures, practices and labs of this course.'**
   String get noMeetingsYet;
+
+  /// No description provided for @noMeetingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save without meetings?'**
+  String get noMeetingsTitle;
+
+  /// No description provided for @noMeetingsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} won\'t show on Home or in Week until it has a lecture, practice or lab.'**
+  String noMeetingsBody(String name);
+
+  /// No description provided for @saveAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Save anyway'**
+  String get saveAnyway;
 
   /// No description provided for @weekly.
   ///

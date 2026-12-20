@@ -269,6 +269,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get builderFinish => 'זהו, סיימתי';
 
   @override
+  String get builderEditDetails => 'עריכת פרטים';
+
+  @override
   String get semesterName => 'שם הסמסטר';
 
   @override
@@ -775,6 +778,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get noMeetingsYet => 'הוסיפו את ההרצאות, התרגולים והמעבדות של הקורס.';
+
+  @override
+  String get noMeetingsTitle => 'לשמור בלי מפגשים?';
+
+  @override
+  String noMeetingsBody(String name) {
+    return '$name לא יופיע בבית ובשבוע עד שתוסיפו לו הרצאה, תרגול או מעבדה.';
+  }
+
+  @override
+  String get saveAnyway => 'לשמור בכל זאת';
 
   @override
   String get weekly => 'שבועי';

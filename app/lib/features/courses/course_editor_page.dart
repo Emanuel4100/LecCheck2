@@ -23,6 +23,7 @@ import '../../domain/short_name.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../onboarding/first_run.dart';
 import 'contacts_editor.dart';
+import 'course_actions.dart';
 import 'meeting_sheet.dart';
 import 'meeting_summary.dart';
 
@@ -343,6 +344,15 @@ class _CourseEditorPageState extends ConsumerState<CourseEditorPage> {
     if (_name.text.trim().isEmpty || _meetings.any((m) => !m.valid)) {
       setState(() => _showErrors = true);
       return;
+    }
+    // No lecture, practice or lab (a new course, or the last one removed):
+    // it would show nowhere.
+    bool isClass(SessionType type) => type != SessionType.reception;
+    final hadClasses = _base?.meetings.any((m) => isClass(m.type)) ?? true;
+    if (hadClasses && !_meetings.any((m) => isClass(m.type))) {
+      final save = await confirmNoMeetings(context, _name.text.trim());
+      if (save == null || !mounted) return;
+      if (!save) return _addMeeting(MeetingKind.weekly);
     }
     final id = widget.courseId ?? ScheduleRepository.newId();
     final meetings = [for (final m in _meetings) m.toRule(id)];

@@ -458,6 +458,12 @@ void main() {
       await _settle(tester);
     }
     await _shot(tester, 'en_light_course_builder');
+    // Practices and labs skipped: added, with Edit details.
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(next);
+      await _settle(tester);
+    }
+    await _shot(tester, 'en_light_course_builder_done');
   });
 
   testWidgets('Panopto recordings', (tester) async {

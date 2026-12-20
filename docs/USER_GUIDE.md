@@ -59,8 +59,16 @@ empty Today, or from **Settings → Import timetable with a chatbot**. Four step
 
 ## Courses and meetings
 
-Open **Courses → +** (or the button on an empty Home screen), or tap an empty spot in
-**Week** (see below).
+**Add course** (**Courses → +**, the button on an empty Home screen, or Ctrl+N) asks one
+question at a time, as in the first setup: the name, the course number, then when its
+lectures, practices and labs meet, with your week filling in below. Once it's added,
+**Edit details** opens the course editor below for the rest (color, short name,
+contacts, requirement, links), and **That's all** goes back where you were. Adding a
+course with no lecture, practice or lab asks first (**Save anyway** or **Add meeting**),
+since it wouldn't show on Home or in Week; so does the editor. ✕ with a course half done
+asks before dropping it. You can also tap an empty spot in **Week** (see below).
+
+To change a course, open it and tap **Edit**:
 
 - **Course info** — the name, with its color as a dot at the end of the name field (tap
   it for the palette). **Short name** and **Course code** wait behind

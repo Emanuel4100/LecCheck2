@@ -297,8 +297,35 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Physics');
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
     await _settle(tester);
+    // No meetings: it would show nowhere, so it asks first.
+    expect(find.text('Save without meetings?'), findsOneWidget);
+    await tester.tap(find.text('Save anyway'));
+    await _settle(tester);
     final saved = await tester.runAsync(() => db.select(db.courses).get());
     expect(saved!.single.name, 'Physics');
+  });
+
+  testWidgets('saving a course without meetings: Add meeting opens one', (
+    tester,
+  ) async {
+    final (container, db) = await _start(tester, withCourse: false);
+    container.read(routerProvider).push('/course-editor');
+    await _settle(tester);
+    await tester.enterText(find.byType(TextField).first, 'Physics');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await _settle(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text('Add meeting'),
+      ),
+    );
+    await _settle(tester);
+    expect(find.text('Save without meetings?'), findsNothing);
+    // The meeting sheet, and nothing saved yet.
+    expect(find.text('New meeting'), findsOneWidget);
+    final saved = await tester.runAsync(() => db.select(db.courses).get());
+    expect(saved, isEmpty);
   });
 
   testWidgets('a long name gets a suggested short name', (tester) async {
@@ -314,6 +341,8 @@ void main() {
     await tester.pump();
     expect(find.text('Use “Intr. Comp. Sci.”'), findsNothing);
     await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await _settle(tester);
+    await tester.tap(find.text('Save anyway'));
     await _settle(tester);
     final saved = await tester.runAsync(() => db.select(db.courses).get());
     expect(saved!.single.shortName, 'Intr. Comp. Sci.');
@@ -905,6 +934,145 @@ void main() {
       container.read(routerProvider).go('/today');
       await _settle(tester);
       expect(find.textContaining('How was class?'), findsOneWidget);
+    });
+  });
+
+  group('Add course', () {
+    FilledButton next(WidgetTester tester) => tester.widget<FilledButton>(
+      find.descendant(
+        of: find.byType(SafeArea).last,
+        matching: find.byType(FilledButton),
+      ),
+    );
+    Future<void> tapNext(WidgetTester tester) async {
+      next(tester).onPressed!();
+      await _settle(tester);
+    }
+
+    /// From Courses' add button to the builder's first question.
+    Future<void> openBuilder(WidgetTester tester, ProviderContainer c) async {
+      c.read(routerProvider).go('/courses');
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Add'));
+      await _settle(tester);
+      await tester.tap(find.text('Add course'));
+      await _settle(tester);
+      expect(find.text("What's the course called?"), findsOneWidget);
+    }
+
+    testWidgets('opens the builder, which goes back to Courses; Home asks '
+        'about its classes that already happened', (tester) async {
+      final (container, db) = await _start(tester);
+      await openBuilder(tester, container);
+      await tester.enterText(find.byType(TextField), 'Algebra');
+      await _settle(tester);
+      await tapNext(tester);
+      await tapNext(tester);
+      // Sundays, 10:00–11:30: last Sunday's already happened.
+      await tester.tap(find.byKey(const ValueKey('weekday-7')));
+      await _settle(tester);
+      for (final label in ['Start', 'End']) {
+        await tester.tap(find.widgetWithText(InputDecorator, label));
+        await _settle(tester);
+        await tester.tap(find.text('OK'));
+        await _settle(tester);
+      }
+      await tapNext(tester);
+      await tapNext(tester);
+      await tapNext(tester);
+      expect(find.text('Algebra is in your timetable'), findsOneWidget);
+
+      // Edit details: the full editor on the course just added.
+      await tester.tap(find.text('Edit details'));
+      await _settle(tester);
+      expect(find.text('Edit course'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Algebra'), findsOneWidget);
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).last,
+      );
+      await navigator.maybePop();
+      await _settle(tester);
+      expect(find.text('Algebra is in your timetable'), findsOneWidget);
+
+      await tester.tap(find.text("That's all"));
+      await _settle(tester);
+      expect(container.read(routerProvider).state.uri.path, '/courses');
+      final courses = await tester.runAsync(() => db.select(db.courses).get());
+      expect(
+        courses!.map((c) => c.name),
+        unorderedEquals(['Calculus', 'Algebra']),
+      );
+
+      container.read(routerProvider).go('/today');
+      await _settle(tester);
+      // Only Algebra's: Calculus was there before.
+      expect(find.text('1 class already happened'), findsOneWidget);
+      expect(
+        find.text(
+          'They happened before you added Algebra to LecCheck. '
+          'What should happen with them?',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('asks before adding a course with no meetings', (tester) async {
+      final (container, db) = await _start(tester);
+      await openBuilder(tester, container);
+      await tester.enterText(find.byType(TextField), 'Seminar');
+      await _settle(tester);
+      await tapNext(tester);
+      await tapNext(tester);
+      Future<void> skipMeetings() async {
+        // No lectures: the time waiting to be filled in goes.
+        await tester.tap(find.byTooltip('Remove'));
+        await _settle(tester);
+        for (var i = 0; i < 3; i++) {
+          await tapNext(tester);
+        }
+      }
+
+      await skipMeetings();
+      expect(find.text('Save without meetings?'), findsOneWidget);
+      // Add meeting: back to the lectures, with a time to fill in.
+      await tester.tap(find.widgetWithText(FilledButton, 'Add meeting'));
+      await _settle(tester);
+      expect(find.text('When are its lectures?'), findsOneWidget);
+      expect(find.byTooltip('Remove'), findsOneWidget);
+
+      await skipMeetings();
+      await tester.tap(find.text('Save anyway'));
+      await _settle(tester);
+      expect(find.text('Seminar is in your timetable'), findsOneWidget);
+      final (courses, meetings) = (await tester.runAsync(
+        () async => (
+          await db.select(db.courses).get(),
+          await db.select(db.meetings).get(),
+        ),
+      ))!;
+      expect(courses.map((c) => c.name), contains('Seminar'));
+      expect(meetings.where((m) => m.courseId != 'c1'), isEmpty);
+    });
+
+    testWidgets('closing with a course half done asks first', (tester) async {
+      final (container, db) = await _start(tester);
+      await openBuilder(tester, container);
+      await tester.enterText(find.byType(TextField), 'Draft');
+      await _settle(tester);
+      await tester.tap(find.byTooltip('Close'));
+      await _settle(tester);
+      expect(find.text('Discard changes?'), findsOneWidget);
+      await tester.tap(find.text('Keep editing'));
+      await _settle(tester);
+      expect(find.text("What's the course called?"), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Close'));
+      await _settle(tester);
+      await tester.tap(find.text('Discard'));
+      await _settle(tester);
+      expect(container.read(routerProvider).state.uri.path, '/courses');
+      final courses = await tester.runAsync(() => db.select(db.courses).get());
+      expect(courses!.map((c) => c.name), ['Calculus']);
     });
   });
 

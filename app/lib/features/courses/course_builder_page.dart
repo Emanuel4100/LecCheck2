@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,10 +16,13 @@ import '../../domain/schedule_types.dart';
 import '../../domain/semester_data.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../onboarding/first_run.dart';
+import 'course_actions.dart';
 
-/// "Add them myself", after the semester form: a course at a time, one
-/// plain question per screen, with the week filling in below. Each course
-/// is saved when its last step is done, like one from the course editor.
+/// Add course, and "Add them myself" after the semester form: a course at a
+/// time, one plain question per screen, with the week filling in below.
+/// Each course is saved when its last step is done, like one from the course
+/// editor; its other details (color, contacts, requirement…) are in the
+/// editor, a tap away once it's added.
 class CourseBuilderPage extends ConsumerStatefulWidget {
   const CourseBuilderPage({super.key});
 
@@ -56,6 +61,7 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
   /// Courses added here so far, for "Course 2".
   int _added = 0;
   String _lastName = '';
+  String? _lastId;
 
   @override
   void initState() {
@@ -142,6 +148,7 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
       _saving = false;
       _added++;
       _lastName = _name.text.trim();
+      _lastId = id;
       _reset();
       _step = _Step.done;
     });
@@ -149,11 +156,65 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
 
   void _another() => _go(_Step.name);
 
-  void _finish() => context.go('/today');
+  /// Some of a course is filled in but not saved yet.
+  bool get _unsaved => _step != _Step.done && _name.text.trim().isNotEmpty;
+
+  bool get _hasMeetings =>
+      _slots.values.expand((s) => s).any((s) => s.complete);
+
+  /// The last step's Add course: asks first when the course has no
+  /// meetings, which would show it nowhere.
+  Future<void> _next() async {
+    if (_step != _Step.labs) return _go(_Step.values[_step.index + 1]);
+    if (!_hasMeetings) {
+      final save = await confirmNoMeetings(context, _name.text.trim());
+      if (save == null || !mounted) return;
+      if (!save) {
+        // Add a meeting: back to the lectures, with a time to fill in.
+        setState(() {
+          final lectures = _slots[SessionType.lecture]!;
+          if (lectures.isEmpty) lectures.add(_Slot());
+          _step = _Step.lectures;
+        });
+        return;
+      }
+    }
+    await _save();
+  }
+
+  /// ✕, or Back on the first step: asks before dropping a course that
+  /// isn't saved yet; the ones added stay.
+  Future<void> _close() async {
+    if (_unsaved) {
+      final l = AppLocalizations.of(context);
+      final discard = await showChoiceDialog<bool>(
+        context,
+        title: l.discardChangesTitle,
+        body: l.discardChangesBody,
+        choices: [
+          DialogChoice(l.discard, true, destructive: true),
+          DialogChoice(l.keepEditing, false, primary: true),
+        ],
+      );
+      if (discard != true || !mounted) return;
+    }
+    _finish();
+  }
+
+  /// From Add course: back where it was opened. After a new semester's
+  /// form, which it replaced: Home.
+  void _finish() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/today');
+    }
+  }
 
   void _back() {
     final at = _step.index;
-    if (_step == _Step.name || _step == _Step.done) return _finish();
+    if (_step == _Step.name) return unawaited(_close());
+    if (_step == _Step.done) return _finish();
     _go(_Step.values[at - 1]);
   }
 
@@ -202,8 +263,7 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
       _Step.labs => l.addCourse,
       _ => l.next,
     };
-    void next() =>
-        _step == _Step.labs ? _save() : _go(_Step.values[_step.index + 1]);
+    void next() => unawaited(_next());
 
     Widget heading(String title, [String? body]) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +356,20 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
       ],
       _Step.done => [
         heading(l.builderDoneTitle(_lastName), l.builderDoneBody),
-        if (data != null) ...[const SizedBox(height: 20), _Week(data: data)],
+        const SizedBox(height: 8),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            // Once the course is back from the database: the editor reads
+            // it when it opens.
+            onPressed: _lastId == null || data?.course(_lastId!) == null
+                ? null
+                : () => context.push('/course-editor?id=$_lastId'),
+            icon: const Icon(LecIcons.edit),
+            label: Text(l.builderEditDetails),
+          ),
+        ),
+        if (data != null) ...[const SizedBox(height: 12), _Week(data: data)],
         const SizedBox(height: 24),
         FilledButton.icon(
           onPressed: _another,
@@ -321,7 +394,7 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
           leading: IconButton(
             tooltip: l.close,
             icon: const Icon(LecIcons.close),
-            onPressed: _finish,
+            onPressed: _close,
           ),
           bottom: _step == _Step.done
               ? null

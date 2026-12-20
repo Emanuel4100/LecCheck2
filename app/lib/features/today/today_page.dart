@@ -15,6 +15,7 @@ import '../../domain/local_date.dart';
 import '../../domain/occurrence.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../courses/course_actions.dart';
 import '../session/session_actions.dart';
 import '../settings/move_dialog.dart';
 import '../settings/reminder_access.dart';
@@ -71,7 +72,7 @@ class TodayPage extends ConsumerWidget {
                   runSpacing: 8,
                   children: [
                     FilledButton.icon(
-                      onPressed: () => context.push('/course-editor'),
+                      onPressed: () => addCourse(context),
                       icon: const Icon(LecIcons.add),
                       label: Text(l.addCourse),
                     ),

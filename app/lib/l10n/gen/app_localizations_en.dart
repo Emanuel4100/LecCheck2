@@ -271,6 +271,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get builderFinish => 'That\'s all';
 
   @override
+  String get builderEditDetails => 'Edit details';
+
+  @override
   String get semesterName => 'Semester name';
 
   @override
@@ -777,6 +780,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noMeetingsYet =>
       'Add the lectures, practices and labs of this course.';
+
+  @override
+  String get noMeetingsTitle => 'Save without meetings?';
+
+  @override
+  String noMeetingsBody(String name) {
+    return '$name won\'t show on Home or in Week until it has a lecture, practice or lab.';
+  }
+
+  @override
+  String get saveAnyway => 'Save anyway';
 
   @override
   String get weekly => 'Weekly';

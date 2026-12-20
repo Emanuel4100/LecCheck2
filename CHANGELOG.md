@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Add course, a question at a time**: Add course opens the step-by-step course builder
+  from the first setup (the full editor is for editing), and goes back where you were.
+  Once a course is added, **Edit details** opens the editor for its color, contacts,
+  requirement and links. Saving a course with no lecture, practice or lab asks first,
+  in the builder and the editor, and closing the builder with a course half done asks
+  before dropping it.
+
 - **Classes that already happened, for every course**: Home asks what to do with the
   classes that happened before a course was added (mark them all attended, go through
   them, or leave them for now) whenever you add one late, in any semester, not only after
