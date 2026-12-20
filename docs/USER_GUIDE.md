@@ -24,8 +24,9 @@
    again from **Settings → About → Show the tips again**.
 5. Add your courses: while a semester has none, Today shows **Add course** and **Import
    from a screenshot**, which adds the courses to that semester.
-6. **Classes that already happened**: when the semester started before you set LecCheck
-   up, Today asks once what to do with the classes before today: **Mark all attended**,
+6. **Classes that already happened**: when a course's classes started before you added it
+   (the semester started before you set LecCheck up, or you add a course in week 5), Today
+   asks once what to do with them: **Mark all attended**,
    **Go through them** (one class at a time, with big **Attended**, **Watched** and
    **Missed** buttons; **Skip** leaves one for later, **Back** changes the one before), or
    **Leave them for now** (they stay under **Needs marking**).

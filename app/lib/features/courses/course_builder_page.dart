@@ -135,6 +135,8 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
           meetings: meetings,
           requirements: const [],
         );
+    // Its classes that already happened are asked about on Home.
+    ref.read(pastClassesProvider.notifier).ask(data.semester.id, [id]);
     if (!mounted) return;
     setState(() {
       _saving = false;
@@ -147,13 +149,7 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
 
   void _another() => _go(_Step.name);
 
-  void _finish() {
-    final semester = ref.read(currentSemesterIdProvider);
-    if (_added > 0 && semester != null) {
-      ref.read(pastClassesProvider.notifier).ask(semester);
-    }
-    context.go('/today');
-  }
+  void _finish() => context.go('/today');
 
   void _back() {
     final at = _step.index;

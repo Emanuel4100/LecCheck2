@@ -461,7 +461,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pastClassesBody =>
-      'הסמסטר התחיל לפני שהגדרתם את LecCheck. מה לעשות איתם?';
+      'הם התקיימו לפני שהוספתם את הקורסים ל־LecCheck. מה לעשות איתם?';
+
+  @override
+  String pastClassesBodyCourse(String course) {
+    return 'הם התקיימו לפני שהוספתם את $course ל־LecCheck. מה לעשות איתם?';
+  }
 
   @override
   String get pastClassesGoThrough => 'לעבור עליהם אחד־אחד';

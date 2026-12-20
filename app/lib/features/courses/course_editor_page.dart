@@ -21,6 +21,7 @@ import '../../domain/semester_calendar.dart';
 import '../../domain/semester_data.dart';
 import '../../domain/short_name.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../onboarding/first_run.dart';
 import 'contacts_editor.dart';
 import 'meeting_sheet.dart';
 import 'meeting_summary.dart';
@@ -372,6 +373,11 @@ class _CourseEditorPageState extends ConsumerState<CourseEditorPage> {
           base: _base,
           historyMoves: split.moves,
         );
+    if (widget.courseId == null) {
+      // A new course: its classes that already happened are asked about on
+      // Home.
+      ref.read(pastClassesProvider.notifier).ask(semester.id, [id]);
+    }
     _initialSnapshot = _snapshot();
     if (mounted) context.pop();
   }

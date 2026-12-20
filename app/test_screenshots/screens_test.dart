@@ -422,15 +422,16 @@ void main() {
   testWidgets('classes that already happened', (tester) async {
     final c = await _pumpApp(tester, locale: 'en', mode: ThemeMode.light);
     await c.read(sharedPrefsProvider).setBool(FirstRun.newKey, true);
-    c
-        .read(pastClassesProvider.notifier)
-        .ask(c.read(currentSemesterIdProvider)!);
+    final semester = c.read(currentSemesterIdProvider)!;
+    c.read(pastClassesProvider.notifier).ask(semester, [
+      for (final course in c.read(coursesProvider).items) course.id,
+    ]);
     await _go(tester, c, '/today');
     await _shot(tester, 'en_light_past_classes_card');
     await _go(tester, c, '/past-classes');
     await _shot(tester, 'en_light_past_classes');
     // Answered: what's left to set up.
-    c.read(pastClassesProvider.notifier).done();
+    c.read(pastClassesProvider.notifier).done(semester);
     await _go(tester, c, '/today');
     await _shot(tester, 'en_light_get_started');
   });

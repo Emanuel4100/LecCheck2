@@ -815,8 +815,14 @@ abstract class AppLocalizations {
   /// No description provided for @pastClassesBody.
   ///
   /// In en, this message translates to:
-  /// **'Your semester started before you set up LecCheck. What should happen with them?'**
+  /// **'They happened before you added your courses to LecCheck. What should happen with them?'**
   String get pastClassesBody;
+
+  /// No description provided for @pastClassesBodyCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'They happened before you added {course} to LecCheck. What should happen with them?'**
+  String pastClassesBodyCourse(String course);
 
   /// No description provided for @pastClassesGoThrough.
   ///

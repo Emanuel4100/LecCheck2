@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Classes that already happened, for every course**: Home asks what to do with the
+  classes that happened before a course was added (mark them all attended, go through
+  them, or leave them for now) whenever you add one late, in any semester, not only after
+  the first setup.
+
 - **New icon**: a month of class days, one square per class, and the classes you attended
   draw a check. On the home screen and app list on every platform, the notification bar,
   the splash screen, the Windows setup, the website and inside the app.

@@ -170,7 +170,9 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     ref
         .read(activeSemesterChoiceProvider.notifier)
         .select(timetable.semester.id);
-    ref.read(pastClassesProvider.notifier).ask(timetable.semester.id);
+    ref.read(pastClassesProvider.notifier).ask(timetable.semester.id, [
+      for (final c in timetable.courses) c.course.id,
+    ]);
     messenger.showSnackBar(
       SnackBar(content: Text(l.timetableAdded(timetable.semester.name))),
     );

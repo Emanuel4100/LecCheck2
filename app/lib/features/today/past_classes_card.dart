@@ -9,8 +9,9 @@ import '../../l10n/gen/app_localizations.dart';
 import '../onboarding/first_run.dart';
 import '../session/session_actions.dart';
 
-/// On Today after a first setup in a semester that started earlier: what to
-/// do with the classes that already happened. Asked once.
+/// On Today after courses were added whose classes already happened (a
+/// semester that started earlier, a course added late): what to do with
+/// them. Asked once.
 class PastClassesCard extends ConsumerWidget {
   const PastClassesCard({super.key});
 
@@ -19,7 +20,18 @@ class PastClassesCard extends ConsumerWidget {
     final ids = ref.watch(pastClassesToAskProvider);
     if (ids.isEmpty) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
-    final done = ref.read(pastClassesProvider.notifier).done;
+    final semester = ref.read(currentSemesterIdProvider);
+    void done() {
+      if (semester != null) {
+        ref.read(pastClassesProvider.notifier).done(semester);
+      }
+    }
+
+    final index = ref.read(occurrenceIndexProvider);
+    final courses = {for (final id in ids) ?index.byId[id]?.courseId};
+    final course = courses.length == 1
+        ? ref.watch(courseProvider(courses.single))
+        : null;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
       child: Card(
@@ -31,7 +43,11 @@ class PastClassesCard extends ConsumerWidget {
               ListTile(
                 leading: const Icon(LecIcons.history),
                 title: Text(l.pastClassesTitle(ids.length)),
-                subtitle: Text(l.pastClassesBody),
+                subtitle: Text(
+                  course == null
+                      ? l.pastClassesBody
+                      : l.pastClassesBodyCourse(course.name),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -61,7 +77,6 @@ class PastClassesCard extends ConsumerWidget {
                     ),
                     FilledButton(
                       onPressed: () {
-                        final index = ref.read(occurrenceIndexProvider);
                         markSessions(context, ref, [
                           for (final id in ids) ?index.byId[id],
                         ], AttendanceStatus.attended);

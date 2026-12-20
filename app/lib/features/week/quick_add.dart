@@ -19,6 +19,7 @@ import '../../domain/local_date.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../courses/meeting_sheet.dart';
+import '../onboarding/first_run.dart';
 
 /// Week's quick add: a new meeting on [date], [startMin]–[endMin] (a tap or
 /// a drag on the grid). A small card beside the slot ([anchor], in global
@@ -265,6 +266,7 @@ class _QuickAddState extends ConsumerState<_QuickAdd> {
       );
       message = l.courseCreated(name);
       undo = () => repo.deleteCourse(courseId);
+      ref.read(pastClassesProvider.notifier).ask(data.semester.id, [courseId]);
     } else {
       await repo.addMeeting(meeting);
       message = l.addedToCourse(_course!.name);

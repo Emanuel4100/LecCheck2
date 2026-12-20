@@ -729,14 +729,21 @@ void main() {
           ),
         ),
       );
-      // As after a first setup (set up before beta.25, nothing asks).
-      container.read(pastClassesProvider.notifier).ask('sem');
+      // A course whose classes haven't started: nothing to ask.
+      container.read(pastClassesProvider.notifier).ask('sem', ['later']);
       await _settle(tester);
-      expect(find.text('2 classes already happened'), findsNothing);
-      await container.read(sharedPrefsProvider).setBool(FirstRun.newKey, true);
-      container.read(pastClassesProvider.notifier).ask('sem');
+      expect(find.textContaining('already happened'), findsNothing);
+      // As after adding Calculus (any time, not only a first setup).
+      container.read(pastClassesProvider.notifier).ask('sem', ['c1']);
       await _settle(tester);
       expect(find.text('2 classes already happened'), findsOneWidget);
+      expect(
+        find.text(
+          'They happened before you added Calculus to LecCheck. '
+          'What should happen with them?',
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Go through them'));
       await _settle(tester);
@@ -765,7 +772,37 @@ void main() {
       await _settle(tester);
       // Asked once.
       expect(find.text('2 classes already happened'), findsNothing);
-      expect(container.read(pastClassesProvider), isNull);
+      expect(container.read(pastClassesProvider), isEmpty);
+    });
+
+    testWidgets('a first setup asked about by an older version', (
+      tester,
+    ) async {
+      final (container, _) = await _start(tester);
+      final prefs = container.read(sharedPrefsProvider);
+      await prefs.setString(FirstRun.pastKey, 'sem');
+      await prefs.setInt(
+        FirstRun.pastAtKey,
+        _now.subtract(const Duration(hours: 1)).millisecondsSinceEpoch,
+      );
+      container.invalidate(pastClassesProvider);
+      await _settle(tester);
+      // Every course's classes before then: Tuesday's lecture at 10:00.
+      expect(find.text('1 class already happened'), findsOneWidget);
+      expect(
+        find.text(
+          'They happened before you added Calculus to LecCheck. '
+          'What should happen with them?',
+        ),
+        findsOneWidget,
+      );
+      // Moved to the new key.
+      expect(prefs.getString(FirstRun.pastKey), isNull);
+      expect(prefs.getString(PastClassesController.key), isNotNull);
+      await tester.tap(find.text('Leave them for now'));
+      await _settle(tester);
+      expect(find.text('1 class already happened'), findsNothing);
+      expect(prefs.getString(PastClassesController.key), isNull);
     });
 
     testWidgets('by hand: the semester, then a course at a time', (
