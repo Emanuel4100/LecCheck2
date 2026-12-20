@@ -1,13 +1,18 @@
 # Changelog
 
-## Unreleased
+## 2.3.0-beta — 2026-12-20
 
-- **Clear the chatbot's answer**: in the chatbot import, a ✕ in the corner of the box
-  for the chatbot's answer empties it in one tap, after pasting the wrong thing.
+- **Stats, the honest record**: attending and catching up are never mixed. The big
+  percentage counts only the classes you attended; **With recordings**, the classes you
+  watched or read the summary of as well, is a second number, and the course rings on
+  Courses and on each course count only attended too. One bar shows every class of the
+  semester (attended, watched, read the summary, missed, skipped, not marked yet, still to
+  come), and each course has a row of squares per type, one square per class: tap one to
+  open that class. The streak, the weekly chart, By type and Past sessions are gone.
 
-- **What's new since your version**: when you're several versions behind, the update
-  window shows what changed in every version since yours, newest first, each under its
-  own heading, instead of only the newest. It works from your next update on.
+- **New icon**: a month of class days, one square per class, and the classes you attended
+  draw a check. On the home screen and app list on every platform, the notification bar,
+  the splash screen, the Windows setup, the website and inside the app.
 
 - **Add course, a question at a time**: Add course opens the step-by-step course builder
   from the first setup (the full editor is for editing), and goes back where you were.
@@ -21,21 +26,24 @@
   them, or leave them for now) whenever you add one late, in any semester, not only after
   the first setup.
 
-- **New icon**: a month of class days, one square per class, and the classes you attended
-  draw a check. On the home screen and app list on every platform, the notification bar,
-  the splash screen, the Windows setup, the website and inside the app.
+- **What's new since your version**: when you're several versions behind, the update
+  window shows what changed in every version since yours, newest first, each under its
+  own heading, instead of only the newest. It works from your next update on.
 
-- **Server**: `MIN_APP_BUILD` now stops old Android apps (their per-ABI APKs report
-  1000 × ABI + build, which always passed) and apps that were already connected when it was
-  raised (live sync stays connected through deploys). The usage events record what the
-  server refused and why, and the deep health check says when the bug-report token
-  expires.
+- **Clear the chatbot's answer**: in the chatbot import, a ✕ in the corner of the box
+  for the chatbot's answer empties it in one tap, after pasting the wrong thing.
 
 - **Smooth on fast screens (experimental, Linux)**: LecCheck no longer sometimes makes two
   frames for one refresh of the screen, which was wasted work that the compositor threw
   away. Settings → Developer → Rendering no longer counts the ticks Flutter asks for after
   each mouse movement as frames made. Known: scrolling a busy page like Week still loses
   about 1 frame in 11 on a 100 Hz monitor; the fix is planned for 2.4.0-beta.
+
+- **Server**: `MIN_APP_BUILD` now stops old Android apps (their per-ABI APKs report
+  1000 × ABI + build, which always passed) and apps that were already connected when it was
+  raised (live sync stays connected through deploys). The usage events record what the
+  server refused and why, and the deep health check says when the bug-report token
+  expires.
 
 ## 2.2.1-beta — 2026-12-08
 

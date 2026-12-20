@@ -55,6 +55,20 @@
   </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.3.0-beta" date="2026-12-20" type="development">
+      <description>
+        <ul>
+          <li><em>Stats, the honest record</em>: attending and catching up are never mixed. The big percentage counts only the classes you attended; <em>With recordings</em>, the classes you watched or read the summary of as well, is a second number, and the course rings on Courses and on each course count only attended too. One bar shows every class of the semester (attended, watched, read the summary, missed, skipped, not marked yet, still to come), and each course has a row of squares per type, one square per class: tap one to open that class. The streak, the weekly chart, By type and Past sessions are gone.</li>
+          <li><em>New icon</em>: a month of class days, one square per class, and the classes you attended draw a check. On the home screen and app list on every platform, the notification bar, the splash screen, the Windows setup, the website and inside the app.</li>
+          <li><em>Add course, a question at a time</em>: Add course opens the step-by-step course builder from the first setup (the full editor is for editing), and goes back where you were. Once a course is added, <em>Edit details</em> opens the editor for its color, contacts, requirement and links. Saving a course with no lecture, practice or lab asks first, in the builder and the editor, and closing the builder with a course half done asks before dropping it.</li>
+          <li><em>Classes that already happened, for every course</em>: Home asks what to do with the classes that happened before a course was added (mark them all attended, go through them, or leave them for now) whenever you add one late, in any semester, not only after the first setup.</li>
+          <li><em>What's new since your version</em>: when you're several versions behind, the update window shows what changed in every version since yours, newest first, each under its own heading, instead of only the newest. It works from your next update on.</li>
+          <li><em>Clear the chatbot's answer</em>: in the chatbot import, a ✕ in the corner of the box for the chatbot's answer empties it in one tap, after pasting the wrong thing.</li>
+          <li><em>Smooth on fast screens (experimental, Linux)</em>: LecCheck no longer sometimes makes two frames for one refresh of the screen, which was wasted work that the compositor threw away. Settings → Developer → Rendering no longer counts the ticks Flutter asks for after each mouse movement as frames made. Known: scrolling a busy page like Week still loses about 1 frame in 11 on a 100 Hz monitor; the fix is planned for 2.4.0-beta.</li>
+          <li><em>Server</em>: <code>MIN_APP_BUILD</code> now stops old Android apps (their per-ABI APKs report 1000 × ABI + build, which always passed) and apps that were already connected when it was raised (live sync stays connected through deploys). The usage events record what the server refused and why, and the deep health check says when the bug-report token expires.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.2.1-beta" date="2026-12-08" type="development">
       <description>
         <ul>
@@ -127,14 +141,6 @@
           <li><em>See what it's doing.</em> While it looks, a bar fills course by course ("2 of 4 courses", "Algorithms · reading "Recitations › Week 5""). Then "Found 3 new links" opens <em>Found recently</em>, the links of the last 7 days; tap one to open its class.</li>
           <li><em>Recordings right after class.</em> While LecCheck is open, it looks for a class's recording 15 minutes after the class ends, and again later if it isn't there yet. Settings → Panopto recordings → <em>Look after each class</em> turns it off.</li>
           <li><em>Fixes</em>: on a computer, LecCheck no longer flashes "Looking for recordings…" every time its window gets the focus, and <em>Find in Panopto</em>'s answer shows in the class's window instead of behind it.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.0.0-beta.23" date="2026-11-29" type="development">
-      <description>
-        <ul>
-          <li><em>LecCheck has a website</em>: emanuel4100.github.io/LecCheck2/ shows what LecCheck does, and its download button picks the right file for your device. Every platform's download is there too, with its size and checksum.</li>
-          <li><em>Cloud sync is in a closed beta</em>, by invitation. Signing in with an account that isn't on the list yet says so, instead of a connection error, and LecCheck keeps working on your device as before.</li>
         </ul>
       </description>
     </release>

@@ -153,6 +153,17 @@
   counts frames shown (`wp_presentation`) against frames made, and
   `scripts/check_linux_frame_pacing.sh` checks it all in a headless sway. The owner's
   100 Hz monitor: 99.5–99.7 of 100 frames a second on screen (60 before).
+- **The honest record, a new icon, Add course a question at a time** (2.3.0-beta): Stats
+  never mixes attending and catching up (the main % counts only Attended, "With
+  recordings" is a second number, one bar of the semester's classes, per course a square
+  per class; the streak, weekly chart and `fl_chart` removed). The "Month" icon on every
+  platform (`design/make_app_icon.py`). Add course opens the step-by-step builder, with
+  **Edit details** at its end; the builder and the editor ask before saving a course with
+  no meetings. Home asks about classes that already happened whenever a course is added
+  late, in any semester (`PastClassesAsk`, per course). The update window shows the notes
+  of every version since yours (`previous` in `update.json`, from the tags). A ✕ clears
+  the chatbot import's pasted answer. Server: every refusal counted once, and only
+  refusals.
 - **Smoother, quieter Windows** (2.1.1-beta): the theme picker builds each preset's colors
   once instead of ~10 full themes per frame of the theme animation; screens rebuild when
   the window's size class changes, not on every pixel of a resize; one date formatter per
@@ -207,6 +218,13 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Still open
 
+- **2.3.0-beta** (released 2026-12-20; tried by the owner in a separate Linux test copy):
+  its 17 Hebrew strings shipped as drafted at the owner's choice (round 2026-12-20 on the
+  review page, not marked; a wording fix goes into the next release). After the release:
+  `update.json` on the `altstore` branch has `previous` (19 entries, 2.2.1-beta back to
+  2.0.0-beta.12), and the new icon shows once the Flatpak updates (the bar and launcher
+  take it from the installed app). The first update window with several versions' notes
+  is 2.3.0-beta → the next release.
 - **2.2.1-beta** (planned and built 2026-12-08; tried by the owner on the 100 Hz monitor
   the same day, then made experimental at the owner's request): after the release, turn
   on Settings → Appearance → Smooth on fast screens in the Flatpak and restart; Developer
@@ -269,69 +287,18 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Next: 2.3.0-beta (build 39; planned 2026-12-05 as 2.2.0, no database change)
+## Next: 2.4.0-beta, the database release (schema v7)
 
-- **Stats, the honest record** (owner, 2026-12-07): attending and catching up are never
-  mixed. The main % counts only Attended, "With recordings" is a second number, and the
-  course rings on Courses and the course page use the attended-only % too. One bar of
-  every class of the semester (attended, watched, summary, missed, skipped, not marked,
-  still to come), and per course one row of squares per type, a square per class, tap to
-  open it. Removed: the streak, the weekly chart (and `fl_chart`), By type, Past sessions,
-  More details. Built on branch `2.3.0`.
-- **New icon, "Month"** (owner, 2026-12-13): a 5 × 4 grid of class days (Sunday to
-  Thursday, 4 weeks), one square per class; the attended ones draw a check. Same gradient
-  as before. Every platform's icon, the Android status-bar icon, splashes, the Windows
-  .ico and setup images, the website favicon and `LecLogo`. Sources and rules:
-  `design/make_app_icon.py`, design/README.md.
-- **Classes that already happened** (built 2026-12-20, commit `c84d1d8`): asked on Home
-  whenever a course is added late (the builder, the chatbot import, the editor, Week's quick
-  add), in any semester, not only after the first run (the owner's choice, 2026-12-20).
-- **Add course opens the step-by-step builder** (built 2026-12-20, `0e476c5`); the full
-  editor is for editing. The builder's "Course added" screen has **Edit details** (the
-  owner's choice); both warn before saving a course with no meetings.
+Left from 2.3.0-beta (skipped by the owner on 2026-12-20; ask before building):
+
 - **Show in Week** from a session: Week moves to its week and hour and the tile pulses.
-  Skipped for now (owner, 2026-12-20). When it comes back: a ring pulses 3 times around
-  the tile (about 2 s), steady with "remove animations"; big windows also select it in the
-  side panel.
+  When it comes back: a ring pulses 3 times around the tile (about 2 s), steady with
+  "remove animations"; big windows also select it in the side panel (the owner's choice).
 - **What a restore will change**: one page for importing a file and restoring an automatic
   backup (which shows nothing today): new, changed and removed courses and meetings, and how
-  many marks differ per course. Skipped for now (owner, 2026-12-20); may move to 2.4.0-beta.
-- **Clear the pasted answer** (the owner's note, asked 2026-12-20; built the same day): in
-  the chatbot import's paste step, a ✕ in the top corner of the answer's box empties it
-  and what it said about it.
-- **What's new for every version you skipped** (asked by the owner 2026-12-10; built
-  2026-12-20, `aa68a27`): the update
-  window shows only the newest version's notes, even to someone several versions behind (on
-  build 30 when 38 is out, only 2.2.1-beta's). Wanted: the notes of every version since
-  yours, newest first, each under its own heading, in the same scrolling box; with one new
-  version the window stays as it is. Decided: one list with a heading per version, at most
-  20 versions. Only apps that have the code show it, so from this release on: a build-30 app
-  updating to 2.3.0 still sees 2.3.0's notes only (`update.json` is one file for everyone).
-  Plan:
-  - `scripts/update_manifest.py`: each channel entry gets `previous`, up to 19 earlier
-    releases newest first (`version`, `build`, `notes`). Notes from CHANGELOG.md's
-    `## <version> — <date>` sections (the regex in `metainfo_releases.py`), builds from the
-    tags (`git show v<version>:app/pubspec.yaml`); no tag (e.g. `2.0.0`): left out with a
-    warning. Rebuilt at every release, so a fixed typo in an old section reaches the app.
-    Older apps ignore the key; the signature covers it.
-  - `release.yml`: the `publish` job's checkout gets `fetch-depth: 0` (the tags).
-  - `update_service.dart`: `ReleaseNote {version, build, notes}` and `AppUpdate.previous`
-    (bad items and builds not below its own dropped, newest first, part of `==`);
-    `pickUpdate` keeps only builds above the installed one, and on the stable channel only
-    stable versions.
-  - `update_dialog.dart`: nothing older, unchanged (the `desktop_update_available` golden
-    stays identical); otherwise the title "What's new since your version"
-    (`updateWhatsNewSince`, Hebrew "מה חדש מאז הגרסה שלך" for the owner to approve) and
-    `ReleaseNotes` in sections: each version a heading stronger than `###` sub-headings, a
-    thin divider between versions, the same box (40% of the screen, at most 320 px). The
-    update card and "Updated to …" keep opening the release page.
-  - Checks: the script on the repo with 2.2.1-beta, 38 gives `previous` 2.2.0-beta (37) back
-    to 2.0.0-beta.11 (19), 19 entries (29 KB, 11 KB gzipped); `update_test.dart` (parsing,
-    build 30 against 38 keeps 31–37, the stable channel drops betas); a new golden
-    `desktop_update_several`. Docs: DEVELOPMENT.md "Update notice", ARCHITECTURE.md
-    "Updates", CHANGELOG.
+  many marks differ per course.
 
-## Then: 2.4.0-beta, the database release (schema v7)
+Planned:
 
 - **Linux frame pacing, part 2** ([plan](future/linux-frame-pacing/PLAN.md), researched
   2026-12-08): busy screens lose frames (Week: 8.8% on the owner's 100 Hz monitor) because
@@ -421,6 +388,9 @@ goes once nobody is left on the tarball.
 - Done in 2.2.0-beta: the owner's note of 2026-12-06 (long course names under Mark all, a
   report section that works, a right-to-left Week in English).
 - Done in 2.2.1-beta: LecCheck on Linux at 60 frames a second on a 100 Hz monitor.
+- Done in 2.3.0-beta: the honest Stats (2026-12-07), the Month icon (2026-12-13), the notes
+  of every skipped version (2026-12-10), Add course a question at a time and classes that
+  already happened for every course, clearing the chatbot's pasted answer (2026-12-20).
 
 ## Panopto recordings: after the experimental release
 
