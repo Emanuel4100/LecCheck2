@@ -455,6 +455,14 @@ that.
 
 Each entry also has the files' SHA-256 (`sha256`, from 2.0.0-beta.8 on), their sizes
 (`size`, from 2.0.0-beta.15) and, for releases in the Flatpak repository, `flatpakref`.
+From 2.3.0-beta on, `previous` lists up to 19 earlier releases (`version`, `build`,
+`notes`, newest first) from CHANGELOG.md's `## <version> — <date>` sections, with each
+build read from its tag (the `publish` job checks out every tag; a version without a tag
+is left out with a warning). The app keeps the ones newer than the installed build (on
+the stable channel only stable ones): someone several versions behind sees "What's new
+since your version", each version under its own heading; with one new version the window
+is as before. Apps before 2.3.0-beta ignore the key, so a build-37 app updating to 2.3.0
+still sees only 2.3.0's notes.
 With a hash, the card's **Update** installs the release from inside the app:
 
 - **Android**: it downloads the APK into `cache/updates`, checks the hash, and opens

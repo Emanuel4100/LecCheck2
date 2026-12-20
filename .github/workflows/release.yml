@@ -221,6 +221,10 @@ jobs:
       actions: write # start pages.yml and follow it
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Every tag: update.json's "previous" reads each release's build
+          # from its tag.
+          fetch-depth: 0
       # The release's files only (not the Flatpak job's bundle or the Pages site).
       - uses: actions/download-artifact@v8
         with:

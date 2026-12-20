@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **What's new since your version**: when you're several versions behind, the update
+  window shows what changed in every version since yours, newest first, each under its
+  own heading, instead of only the newest. It works from your next update on.
+
 - **Add course, a question at a time**: Add course opens the step-by-step course builder
   from the first setup (the full editor is for editing), and goes back where you were.
   Once a course is added, **Edit details** opens the editor for its color, contacts,

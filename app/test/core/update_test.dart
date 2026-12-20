@@ -139,6 +139,88 @@ void main() {
       );
     });
 
+    test("everything since the installed build, in the window's order", () {
+      Map<String, Object?> note(String version, int build) => {
+        'version': version,
+        'build': build,
+        'notes': '- What changed in $version',
+      };
+      final manifest = {
+        'beta': {
+          ..._entry('2.2.1-beta', 38),
+          'previous': [
+            for (var build = 37; build >= 19; build--)
+              note(build == 37 ? '2.2.0' : '2.0.0-beta.${build - 8}', build),
+          ],
+        },
+      };
+      final update = pickUpdate(
+        manifest,
+        installedVersion: '2.0.0-beta.22',
+        build: 30,
+      )!;
+      // 31 to 37, newest first; 30 is what's installed.
+      expect(update.previous.map((n) => n.build), [37, 36, 35, 34, 33, 32, 31]);
+      expect(update.previous.first.notes, '- What changed in 2.2.0');
+      // Up to date with the one before: only the newest's notes.
+      expect(
+        pickUpdate(
+          manifest,
+          installedVersion: '2.2.0-beta',
+          build: 37,
+        )!.previous,
+        isEmpty,
+      );
+    });
+
+    test('on the stable channel, only stable versions since', () {
+      final manifest = {
+        'stable': {
+          ..._entry('2.1.0', 40),
+          'previous': [
+            {'version': '2.1.0-beta', 'build': 39, 'notes': 'beta'},
+            {'version': '2.0.1', 'build': 37, 'notes': 'fix'},
+            {'version': '2.0.0', 'build': 30, 'notes': 'old'},
+          ],
+        },
+      };
+      final update = pickUpdate(
+        manifest,
+        installedVersion: '2.0.0',
+        build: 30,
+      )!;
+      expect(update.previous.map((n) => n.version), ['2.0.1']);
+    });
+
+    test('broken earlier releases are left out, the rest kept in order', () {
+      final update = AppUpdate.tryParse({
+        ..._entry('2.3.0-beta', 39),
+        'previous': [
+          {'version': '2.2.0-beta', 'build': 37, 'notes': 'b'},
+          {'version': '2.2.1-beta', 'build': 38, 'notes': 'a'},
+          {'version': 'no build', 'notes': 'x'},
+          {'version': 'text build', 'build': '36', 'notes': 'x'},
+          {'version': 'no notes', 'build': 35},
+          {'version': 'itself', 'build': 39, 'notes': 'x'},
+          {'version': 'newer', 'build': 40, 'notes': 'x'},
+          'not a map',
+          null,
+        ],
+      })!;
+      expect(update.previous, const [
+        ReleaseNote(version: '2.2.1-beta', build: 38, notes: 'a'),
+        ReleaseNote(version: '2.2.0-beta', build: 37, notes: 'b'),
+      ]);
+      // Not a list: none, and the release itself still offered.
+      expect(
+        AppUpdate.tryParse({..._entry('2.3.0-beta', 39), 'previous': 'x'})!
+            .previous,
+        isEmpty,
+      );
+      // Part of ==, so a changed list counts as a change.
+      expect(update == AppUpdate.tryParse(_entry('2.3.0-beta', 39)), isFalse);
+    });
+
     test('a broken or missing manifest offers nothing', () {
       for (final broken in [
         null,

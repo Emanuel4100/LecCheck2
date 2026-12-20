@@ -946,6 +946,7 @@
       }
     }
   },
+  "updateWhatsNewSince": "What's new since your version",
   "updateFlatpakHint": "Updates come through Flatpak. The first time, it may ask whether LecCheck can update itself.",
   "updateChecking": "Checking the file…",
   "updateVerifiedFlatpak": "Verified by Flatpak: the repository is signed",

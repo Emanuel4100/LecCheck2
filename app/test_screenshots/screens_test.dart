@@ -872,6 +872,38 @@ void main() {
   );
 
   testWidgets(
+    'Update window · several versions behind',
+    (tester) => updateShot(
+      tester,
+      UpdateState(
+        update: update.withPrevious(const [
+          ReleaseNote(
+            version: '2.0.0-beta.14',
+            build: 22,
+            notes:
+                '- **Week like a calendar**: tap or drag out a time and quick\n'
+                '  add the meeting beside it.\n'
+                '- Drag sessions to move or resize them on desktop, with Undo.',
+          ),
+          ReleaseNote(
+            version: '2.0.0-beta.13',
+            build: 21,
+            notes:
+                '- **Reminders that follow cancels**: canceling a session drops\n'
+                '  its reminder.\n'
+                '\n'
+                '### Fixes\n'
+                '- Linux stays signed in on keyrings without a password.',
+          ),
+        ]),
+        via: UpdateVia.flatpak,
+      ),
+      'desktop_update_several',
+    ),
+    variant: TargetPlatformVariant.only(TargetPlatform.linux),
+  );
+
+  testWidgets(
     'Update window · the Flatpak portal installs it',
     (tester) => updateShot(
       tester,

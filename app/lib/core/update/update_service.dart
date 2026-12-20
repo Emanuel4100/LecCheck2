@@ -20,6 +20,7 @@ class AppUpdate {
     this.size = const {},
     this.flatpakRef,
     this.notes = '',
+    this.previous = const [],
   });
 
   static const _files = [
@@ -68,8 +69,36 @@ class AppUpdate {
       size: size,
       flatpakRef: _https(json['flatpakref']),
       notes: json['notes'] is String ? json['notes']! as String : '',
+      previous: _previous(json['previous'], build),
     );
   }
+
+  /// The earlier releases' notes: bad items, and builds not below [build],
+  /// dropped; newest first.
+  static List<ReleaseNote> _previous(Object? json, int build) {
+    if (json is! List<Object?>) return const [];
+    return [
+      for (final item in json)
+        if (ReleaseNote.tryParse(item) case final note? when note.build < build)
+          note,
+    ]..sort((a, b) => b.build.compareTo(a.build));
+  }
+
+  /// The same release, with [previous] instead of its own.
+  AppUpdate withPrevious(List<ReleaseNote> previous) => AppUpdate(
+    version: version,
+    build: build,
+    notesUrl: notesUrl,
+    androidArm64: androidArm64,
+    androidUniversal: androidUniversal,
+    linux: linux,
+    windows: windows,
+    sha256: sha256,
+    size: size,
+    flatpakRef: flatpakRef,
+    notes: notes,
+    previous: previous,
+  );
 
   static String? _https(Object? value) {
     if (value is! String) return null;
@@ -91,6 +120,11 @@ class AppUpdate {
   /// What's new, from the changelog (Markdown: `- ` items, `**bold**`).
   /// Empty for releases before 2.0.0-beta.11.
   final String notes;
+
+  /// What's new in the releases before this one (2.3.0-beta on: up to 19,
+  /// newest first). [pickUpdate] keeps the ones newer than the installed
+  /// build, so the window shows everything since.
+  final List<ReleaseNote> previous;
   final String? androidArm64;
   final String? androidUniversal;
   final String? linux;
@@ -164,6 +198,7 @@ class AppUpdate {
       other.windows == windows &&
       other.flatpakRef == flatpakRef &&
       other.notes == notes &&
+      listEquals(other.previous, previous) &&
       mapEquals(other.sha256, sha256) &&
       mapEquals(other.size, size);
 
@@ -178,6 +213,7 @@ class AppUpdate {
     windows,
     flatpakRef,
     notes,
+    Object.hashAll(previous),
     Object.hashAllUnordered(
       sha256.entries.map((e) => Object.hash(e.key, e.value)),
     ),
@@ -185,6 +221,44 @@ class AppUpdate {
       size.entries.map((e) => Object.hash(e.key, e.value)),
     ),
   );
+}
+
+/// An earlier release's notes, in [AppUpdate.previous].
+@immutable
+class ReleaseNote {
+  const ReleaseNote({
+    required this.version,
+    required this.build,
+    required this.notes,
+  });
+
+  /// Null when [json] isn't a valid item.
+  static ReleaseNote? tryParse(Object? json) {
+    if (json is! Map<String, Object?>) return null;
+    final (version, build, notes) = (
+      json['version'],
+      json['build'],
+      json['notes'],
+    );
+    if (version is! String || build is! int || notes is! String) return null;
+    return ReleaseNote(version: version, build: build, notes: notes);
+  }
+
+  final String version;
+  final int build;
+
+  /// Its changelog section (Markdown), like [AppUpdate.notes].
+  final String notes;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ReleaseNote &&
+      other.version == version &&
+      other.build == build &&
+      other.notes == notes;
+
+  @override
+  int get hashCode => Object.hash(version, build, notes);
 }
 
 /// A file Update downloads and installs, with the SHA-256 it must match.
@@ -216,17 +290,22 @@ int installedBuild(String buildNumber) =>
     (int.tryParse(buildNumber) ?? 0) % 1000;
 
 /// The update to offer from [manifest], if any: betas get the `beta` channel
-/// (which also carries stable releases), stable versions `stable`.
+/// (which also carries stable releases), stable versions `stable`. Its
+/// [AppUpdate.previous] keeps the releases newer than the installed [build]
+/// (on the stable channel only stable ones): everything since.
 AppUpdate? pickUpdate(
   Object? manifest, {
   required String installedVersion,
   required int build,
 }) {
   if (manifest is! Map<String, Object?>) return null;
-  final channel = installedVersion.contains('-') ? 'beta' : 'stable';
-  final update = AppUpdate.tryParse(manifest[channel]);
+  final beta = installedVersion.contains('-');
+  final update = AppUpdate.tryParse(manifest[beta ? 'beta' : 'stable']);
   if (update == null || update.build <= build) return null;
-  return update;
+  return update.withPrevious([
+    for (final note in update.previous)
+      if (note.build > build && (beta || !note.version.contains('-'))) note,
+  ]);
 }
 
 /// Where the apps check for updates (overridable for testing a manifest).

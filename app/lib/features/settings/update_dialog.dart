@@ -156,7 +156,20 @@ class UpdateDialog extends ConsumerWidget {
                 const _InstalledVersion(),
                 const SizedBox(height: 16),
                 if (phase == UpdatePhase.idle) ...[
-                  if (update.notes.isNotEmpty) ...[
+                  if (update.previous.isNotEmpty) ...[
+                    // Several versions behind: everything since, newest
+                    // first, each under its version.
+                    Text(
+                      l.updateWhatsNewSince,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    ReleaseNotes.since([
+                      (update.version, update.notes),
+                      for (final note in update.previous)
+                        (note.version, note.notes),
+                    ]),
+                  ] else if (update.notes.isNotEmpty) ...[
                     Text(
                       l.updateWhatsNewIn(update.version),
                       style: theme.textTheme.titleSmall,
@@ -387,9 +400,18 @@ class _Steps extends StatelessWidget {
 /// items (continued on indented lines), `**bold**`, `code` and links
 /// (their text). Scrolls inside a box at most 40% of the screen tall.
 class ReleaseNotes extends StatefulWidget {
-  const ReleaseNotes(this.markdown, {super.key});
+  const ReleaseNotes(this.markdown, {super.key}) : releases = const [];
+
+  /// Several releases' sections, newest first, in the same box: each under
+  /// its version, a heading above the sections' own `### `, with a line
+  /// between them. One with no notes is left out.
+  const ReleaseNotes.since(this.releases, {super.key})
+    : markdown = '';
 
   final String markdown;
+
+  /// (version, notes) of each release, for [ReleaseNotes.since].
+  final List<(String, String)> releases;
 
   @override
   State<ReleaseNotes> createState() => _ReleaseNotesState();
@@ -432,12 +454,12 @@ class _ReleaseNotesState extends State<ReleaseNotes> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+  /// [markdown]'s headings and paragraphs or items, and whether the
+  /// paragraphs are items (bulleted).
+  static (List<(bool, String)>, bool) _blocks(String markdown) {
     final blocks = <(bool, String)>[]; // (is a heading, text)
     var bullets = false;
-    for (final line in widget.markdown.split('\n')) {
+    for (final line in markdown.split('\n')) {
       final trimmed = line.trim();
       if (trimmed.isEmpty) continue;
       if (trimmed.startsWith('#')) {
@@ -452,10 +474,71 @@ class _ReleaseNotesState extends State<ReleaseNotes> {
         blocks.add((false, trimmed));
       }
     }
+    return (blocks, bullets);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final body = theme.textTheme.bodyMedium;
     final code = body?.copyWith(
       backgroundColor: theme.colorScheme.surfaceContainerHighest,
     );
+
+    List<Widget> section(String markdown) {
+      final (blocks, bullets) = _blocks(markdown);
+      return [
+        for (final (i, (heading, text)) in blocks.indexed)
+          Padding(
+            padding: EdgeInsets.only(
+              top: heading && i > 0 ? 10 : 0,
+              bottom: heading ? 6 : 8,
+            ),
+            child: heading
+                ? Text(
+                    text,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  )
+                : Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (bullets)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 8),
+                          child: Text('•', style: body),
+                        ),
+                      Expanded(
+                        child: Text.rich(ReleaseNotes.inline(text, body, code)),
+                      ),
+                    ],
+                  ),
+          ),
+      ];
+    }
+
+    final releases = [
+      for (final (version, notes) in widget.releases)
+        if (notes.trim().isNotEmpty) (version, notes),
+    ];
+    final children = releases.isEmpty
+        ? section(widget.markdown)
+        : [
+            for (final (i, (version, notes)) in releases.indexed) ...[
+              if (i > 0) const Divider(height: 28),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  version,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              ...section(notes),
+            ],
+          ];
     final height = math.min(320.0, MediaQuery.sizeOf(context).height * 0.4);
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -476,39 +559,7 @@ class _ReleaseNotesState extends State<ReleaseNotes> {
               padding: const EdgeInsets.fromLTRB(16, 12, 20, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, (heading, text)) in blocks.indexed)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        top: heading && i > 0 ? 10 : 0,
-                        bottom: heading ? 6 : 8,
-                      ),
-                      child: heading
-                          ? Text(
-                              text,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: theme.colorScheme.primary,
-                              ),
-                            )
-                          : Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (bullets)
-                                  Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      end: 8,
-                                    ),
-                                    child: Text('•', style: body),
-                                  ),
-                                Expanded(
-                                  child: Text.rich(
-                                    ReleaseNotes.inline(text, body, code),
-                                  ),
-                                ),
-                              ],
-                            ),
-                    ),
-                ],
+                children: children,
               ),
             ),
           ),

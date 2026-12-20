@@ -3170,6 +3170,12 @@ abstract class AppLocalizations {
   /// **'What\'s new in {version}'**
   String updateWhatsNewIn(String version);
 
+  /// No description provided for @updateWhatsNewSince.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new since your version'**
+  String get updateWhatsNewSince;
+
   /// No description provided for @updateFlatpakHint.
   ///
   /// In en, this message translates to:

@@ -333,7 +333,10 @@ semester?". The semester list is re-read from the database there, not from the
   even when it's uninstalled. Sign-in uses the browser and the loopback port, like Linux,
   and is kept by `flutter_secure_storage` (encrypted with the user's Windows key, DPAPI).
 - **Updates** (`app/update_controller.dart`): a signed `update.json` says what's new for
-  every platform. Android downloads the APK, reads it back to check its SHA-256, and opens
+  every platform. Each release lists up to 19 earlier ones with their notes (`previous`);
+  `pickUpdate` keeps the ones newer than the installed build (on the stable channel only
+  stable versions), and the update window shows them all, newest first, each under its
+  version. Android downloads the APK, reads it back to check its SHA-256, and opens
   the system installer. The Flatpak asks the Flatpak portal (`core/update/flatpak.dart`,
   over D-Bus): `CreateUpdateMonitor`, `Update` with `Progress` signals, and `Spawn` with
   the latest version for Restart; the runner's `--after-update` waits until the old

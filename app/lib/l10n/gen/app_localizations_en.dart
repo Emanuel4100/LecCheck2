@@ -1882,6 +1882,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get updateWhatsNewSince => 'What\'s new since your version';
+
+  @override
   String get updateFlatpakHint =>
       'Updates come through Flatpak. The first time, it may ask whether LecCheck can update itself.';
 

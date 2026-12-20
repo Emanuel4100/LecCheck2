@@ -750,6 +750,7 @@
   "updateOpensInstaller": "המתקין של Android ייפתח כדי לסיים",
   "updateSize": "הורדה של {size}",
   "updateWhatsNewIn": "מה חדש בגרסה {version}",
+  "updateWhatsNewSince": "מה חדש מאז הגרסה שלך",
   "updateFlatpakHint": "העדכונים מגיעים דרך Flatpak. בפעם הראשונה ייתכן שתופיע שאלה אם לאפשר ל-LecCheck לעדכן את עצמו.",
   "updateChecking": "מתבצעת בדיקת הקובץ…",
   "updateVerifiedFlatpak": "אומת על ידי Flatpak: המאגר חתום",
