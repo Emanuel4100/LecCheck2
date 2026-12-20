@@ -296,6 +296,8 @@ void main() {
     await tester.enterText(code, '104031');
     await tester.enterText(find.byType(TextField).first, 'Algebra');
     await _save(tester);
+    // No meetings yet: it asks first.
+    await _tap(tester, find.text('Save anyway'));
     final courses = await tester.runAsync(() => db.select(db.courses).get());
     expect(courses!.singleWhere((x) => x.name == 'Algebra').code, '104031');
 
