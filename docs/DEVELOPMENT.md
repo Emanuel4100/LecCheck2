@@ -194,7 +194,13 @@ exec dbus-run-session -- bash -c '
 - Replace `bundle/` to update it (restart the copy); delete the folder to throw it away.
 - To check a build without a window: run it on a copy of the folder under
   `xvfb-run -a` with `GDK_BACKEND=x11`, without `data/keyrings` (so no sign-in is used
-  or rotated), and read `data/com.leccheck.app/dev_log.txt`.
+  or rotated), and read `data/com.leccheck.app/dev_log.txt`: it must say "Sign-in: none
+  saved". Start `dbus-run-session` itself with the copy's `XDG_DATA_HOME`, an
+  `XDG_RUNTIME_DIR` of its own and no `WAYLAND_DISPLAY`, and the keyring inside it as
+  `run.sh` does: otherwise the session's keyring opens `~/.local/share/keyrings`, the
+  real sign-in (found 2026-12-21, when a check wrote the real keyring file). Xvfb here
+  draws only with `FLUTTER_LINUX_RENDERER=software`; `import -window root` takes a
+  screenshot.
 
 ## Code style
 

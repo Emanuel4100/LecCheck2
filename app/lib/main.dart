@@ -56,15 +56,43 @@ Future<void> main() async {
     UncontrolledProviderScope(container: container, child: const LecCheckApp()),
   );
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    NotificationController(container).start();
-    scheduleDailyTopUp();
-    WidgetController(container).start();
-    _dailySnapshots(container);
+    // Needs no database: with data from a newer LecCheck, its page updates.
     _updateChecks(container);
-    _recordingLinks(container);
-    _afterClassLooks(container);
-    _panoptoPairing(container);
+    _whenDatabaseOpens(container, () {
+      NotificationController(container).start();
+      scheduleDailyTopUp();
+      WidgetController(container).start();
+      _dailySnapshots(container);
+      _recordingLinks(container);
+      _afterClassLooks(container);
+      _panoptoPairing(container);
+    });
   });
+}
+
+/// Runs [start] once the database opened ([databaseCheckProvider]): not with
+/// data from a newer LecCheck, where every read fails (and an unawaited one
+/// would be logged as an error to report).
+void _whenDatabaseOpens(ProviderContainer container, void Function() start) {
+  var done = false;
+  ProviderSubscription<AsyncValue<DatabaseCheck>>? subscription;
+  void check(AsyncValue<DatabaseCheck> value) {
+    if (done || !(value.hasValue || value.hasError)) return;
+    done = true;
+    subscription?.close();
+    if (value.value == DatabaseCheck.ok) {
+      start();
+    } else {
+      debugPrint('Startup tasks not started: the database did not open');
+    }
+  }
+
+  subscription = container.listen(
+    databaseCheckProvider,
+    (_, next) => check(next),
+    fireImmediately: true,
+  );
+  if (done) subscription.close();
 }
 
 /// Panopto recordings (experimental): a look at startup and when the app
