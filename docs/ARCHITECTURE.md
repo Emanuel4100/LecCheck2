@@ -176,7 +176,11 @@ minuteClockProvider (ticks on minute boundaries) → todayProvider
   at startup), even before the network connects, so no edit is missed.
 - **`SyncEngine`** keeps one WebSocket per device:
   1. connect → `hello{since: cursor}` → catch-up pages (`catchUp: true`); the cursor is
-     saved in the same transaction as the rows;
+     saved in the same transaction as the rows. A version that doesn't know a table or a
+     field drops it from the rows it receives while the cursor moves past them, so after
+     an update to a newer schema (`downloadedAtSchema` in `sync_meta` below
+     `AppDatabase.currentVersion`) the catch-up starts from 0 once, and that schema is
+     saved when it's complete (since 2.4.0-beta);
   2. every server row is written as the new base state, then the row's **pending outbox
      patches are re-applied on top** (rebase), so local edits never flicker away;
   3. the outbox is pushed in batches of ≤ 500. On `ack`, accepted entries are deleted;

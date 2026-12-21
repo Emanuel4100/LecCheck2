@@ -119,6 +119,16 @@ class SyncEngine {
   /// database, so an app closed before catch-up ends still offers them.
   static const _reofferKey = 'reoffer';
 
+  /// The database schema (`AppDatabase.currentVersion`) of the last catch-up
+  /// that downloaded every row. A version that doesn't know a table or a
+  /// field drops it from the rows it receives, while its cursor moves past
+  /// them; after an update to a newer schema the next catch-up starts from
+  /// 0 again, so they come back. Saved only once that catch-up is complete.
+  static const _downloadedAtKey = 'downloadedAtSchema';
+
+  /// This connection's catch-up downloads every row ([_downloadedAtKey]).
+  bool _fullDownload = false;
+
   final _states = StreamController<SyncState>.broadcast();
   SyncState _state = const SyncState(SyncPhase.connecting);
   DateTime? _lastSyncedAt;
@@ -329,7 +339,7 @@ class SyncEngine {
       socket.add(
         jsonEncode({
           't': 'hello',
-          'since': await _cursor(),
+          'since': await _catchUpFrom(),
           'dataset': await _meta(db, _datasetKey),
           'app': ?build,
           'platform': ?SyncConfig.platform,
@@ -523,6 +533,14 @@ class SyncEngine {
           cursor: catchUp || _caughtUp ? upto : null,
         );
         if (catchUp && !more) {
+          if (_fullDownload) {
+            _fullDownload = false;
+            await _setMeta(
+              db,
+              _downloadedAtKey,
+              '${AppDatabase.currentVersion}',
+            );
+          }
           _caughtUp = true;
           _upgradeRequired = false;
           if (_pending == 0) _holds = 0;
@@ -775,11 +793,37 @@ class SyncEngine {
   Future<int> _cursor() async =>
       int.tryParse(await _meta(db, _cursorKey) ?? '') ?? 0;
 
+  /// Where this connection's catch-up starts: the cursor, or 0 while no
+  /// complete download happened with this schema ([_downloadedAtKey]).
+  Future<int> _catchUpFrom() async {
+    final downloaded = int.tryParse(await _meta(db, _downloadedAtKey) ?? '');
+    _fullDownload =
+        downloaded == null || downloaded < AppDatabase.currentVersion;
+    if (!_fullDownload) return _cursor();
+    debugPrint(
+      'Sync: downloading everything once for schema '
+      'v${AppDatabase.currentVersion} (last full download: '
+      '${downloaded == null ? 'none recorded' : 'v$downloaded'})',
+    );
+    return 0;
+  }
+
+  static Future<void> _setMeta(AppDatabase db, String key, String value) => db
+      .into(db.syncMeta)
+      .insertOnConflictUpdate(SyncMetaCompanion.insert(key: key, value: value));
+
   /// Forgets the server cursor and dataset (after wiping local data or
   /// leaving the account).
-  static Future<void> resetCursor(AppDatabase db) => (db.delete(
-    db.syncMeta,
-  )..where((m) => m.key.isIn([_cursorKey, _datasetKey, _reofferKey]))).go();
+  static Future<void> resetCursor(AppDatabase db) =>
+      (db.delete(db.syncMeta)..where(
+            (m) => m.key.isIn([
+              _cursorKey,
+              _datasetKey,
+              _reofferKey,
+              _downloadedAtKey,
+            ]),
+          ))
+          .go();
 
   // ---------------------------------------------------------- utilities --
 

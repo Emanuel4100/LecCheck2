@@ -6,6 +6,9 @@
   older APK, Flatpak or Windows setup), it no longer stays on an empty screen. It says the
   data is from a newer LecCheck, leaves it exactly as it is, and offers Update and the
   download page; after updating, the data opens as it was.
+- **Nothing missing after an update**: a device that was on an older version while another
+  one synced something it didn't know yet now gets it after updating. The first sync after
+  an update that adds to the data downloads everything once.
 
 ## 2.3.0-beta — 2026-12-20
 

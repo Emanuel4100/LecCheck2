@@ -803,6 +803,109 @@ void main() {
     });
   });
 
+  group('after an update to a newer schema', () {
+    late HttpServer server;
+    SyncEngine? engine;
+
+    SyncEngine start() => engine = SyncEngine(
+      db: db,
+      repo: repo,
+      recorder: recorder,
+      session: const Session(token: 'token', userId: 'dev:test'),
+      watchLifecycle: false,
+      socketUri: Uri.parse('ws://127.0.0.1:${server.port}/v1/sync'),
+    )..start();
+
+    Future<String?> meta(String key) async => (await (db.select(
+      db.syncMeta,
+    )..where((m) => m.key.equals(key))).getSingleOrNull())?.value;
+
+    setUp(() async {
+      server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    });
+    tearDown(() async {
+      await engine?.dispose();
+      engine = null;
+      await server.close(force: true);
+    });
+
+    test(
+      'rows the older version dropped come back with one full download',
+      () async {
+        // Synced up to 50 by a version that didn't know the practice meeting
+        // (a table or field it dropped), before downloadedAtSchema existed.
+        for (final (key, value) in [('lastVersion', '50'), ('dataset', 'd')]) {
+          await db
+              .into(db.syncMeta)
+              .insert(SyncMetaCompanion.insert(key: key, value: value));
+        }
+        final sinces = <Object?>[];
+        final caughtUp = StreamController<void>.broadcast();
+        server.listen((request) async {
+          final socket = await WebSocketTransformer.upgrade(request);
+          socket.listen((data) async {
+            final message = jsonDecode(data as String) as Map<String, Object?>;
+            if (message['t'] != 'hello') return; // Pushes stay unanswered.
+            final since = message['since'];
+            sinces.add(since);
+            // The first full download is cut short; the second finishes.
+            final cut = since == 0 && sinces.where((s) => s == 0).length == 1;
+            socket.add(
+              jsonEncode({
+                't': 'changes',
+                'rows': [
+                  if (since == 0)
+                    {
+                      'tbl': 'meetings',
+                      'id': 'm2',
+                      'data': _row(practice.toRow()),
+                    },
+                ],
+                'upto': cut ? 10 : 50,
+                'more': cut,
+                'clock': null,
+                'catchUp': true,
+                'dataset': 'd',
+              }),
+            );
+            if (!cut) caughtUp.add(null);
+          });
+        });
+        Future<void> waitFor(bool Function() done) async {
+          for (var i = 0; i < 100 && !done(); i++) {
+            await Future<void>.delayed(const Duration(milliseconds: 20));
+          }
+        }
+
+        // Cut short: nothing is remembered, so the next start begins again.
+        final first = start();
+        await waitFor(() => sinces.isNotEmpty);
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        await first.dispose();
+        expect(await meta('downloadedAtSchema'), isNull);
+
+        // Complete: the dropped meeting is here, and that's remembered.
+        final done = caughtUp.stream.first;
+        final second = start();
+        await done.timeout(const Duration(seconds: 5));
+        await waitFor(() => false); // Let the catch-up's writes finish.
+        await second.dispose();
+        expect((await meetingRow('m2')).courseId, 'c1');
+        expect(
+          await meta('downloadedAtSchema'),
+          '${AppDatabase.currentVersion}',
+        );
+        expect(await meta('lastVersion'), '50');
+
+        // From then on, catch-up starts at the cursor again.
+        start();
+        await waitFor(() => sinces.length == 3);
+        expect(sinces, [0, 0, 50]);
+        await caughtUp.close();
+      },
+    );
+  });
+
   group('sessions that don\'t count (database v4)', () {
     // A marked session as v2.0.0-beta.10 and older store and send it.
     Map<String, Object?> older(String date) => _row(
