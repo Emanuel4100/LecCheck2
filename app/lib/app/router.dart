@@ -17,6 +17,7 @@ import '../features/semester/semester_choice_page.dart';
 import '../features/semester/semester_form_page.dart';
 import '../features/sessions/all_sessions_page.dart';
 import '../features/developer/panopto_debug_page.dart';
+import '../features/settings/newer_data_page.dart';
 import '../features/settings/panopto_found_page.dart';
 import '../features/settings/panopto_section.dart';
 import '../features/settings/report_page.dart';
@@ -36,6 +37,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   // Re-run redirects when the semester list loads or changes.
   final refresh = ValueNotifier(0);
   ref.listen(semestersProvider, (_, _) => refresh.value++);
+  ref.listen(databaseCheckProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -46,6 +48,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     // normally instead of showing go_router's error page.
     onException: (_, _, router) => router.go('/'),
     redirect: (context, state) {
+      // Data from a newer LecCheck: only the page that asks to update.
+      if (ref.read(databaseCheckProvider).value == DatabaseCheck.newer) {
+        return state.matchedLocation == '/newer-data' ? null : '/newer-data';
+      }
       final semesters = ref.read(semestersProvider);
       if (!semesters.hasValue) return null;
       final location = state.matchedLocation;
@@ -66,6 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/', builder: (_, _) => const _Splash()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomePage()),
+      GoRoute(path: '/newer-data', builder: (_, _) => const NewerDataPage()),
       GoRoute(
         path: '/setup',
         parentNavigatorKey: _rootKey,

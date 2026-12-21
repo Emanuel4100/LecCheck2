@@ -5071,6 +5071,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get panoptoIntroLater;
+
+  /// No description provided for @newerDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update LecCheck to open your data'**
+  String get newerDataTitle;
+
+  /// No description provided for @newerDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was last opened by a newer LecCheck than this one ({version}). It\'s safe, and nothing in it was changed: update LecCheck and it opens as you left it.'**
+  String newerDataBody(String version);
+
+  /// No description provided for @newerDataAltStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Update LecCheck in AltStore or SideStore.'**
+  String get newerDataAltStore;
+
+  /// No description provided for @newerDataNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No newer LecCheck was found. Install the newest one from the download page.'**
+  String get newerDataNotFound;
+
+  /// No description provided for @newerDataDownloadPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Download page'**
+  String get newerDataDownloadPage;
 }
 
 class _AppLocalizationsDelegate

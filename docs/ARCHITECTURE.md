@@ -154,6 +154,12 @@ minuteClockProvider (ticks on minute boundaries) → todayProvider
   `backup_rules.xml`). iCloud backup includes Application Support on iPhone.
 - `watchSemesterData` is a Drift `customSelect(..., readsFrom: {...}).watch()` mapped to
   a loader: one emission per transaction, and it cancels cleanly.
+- A database written by a newer LecCheck (an older build installed over a newer one) is
+  refused before any step runs (`NewerDatabase` in `app_database.dart`): drift then
+  leaves the file's version, and the file, as they were. Drift's isolate hands the app
+  its own exception, so `databaseCheckProvider` reads the file's version read-only
+  (`AppDatabase.storedVersion`) to tell; the router then shows only `NewerDataPage`, and
+  the sync engine isn't started.
 - Schema upgrades are drift `stepByStep` migrations, each written against the schema of
   its own version (`app_database.steps.dart`) and tested from every earlier version
   (`test/drift`). Columns added after a release have defaults in the repository's

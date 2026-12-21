@@ -89,6 +89,32 @@ final databaseProvider = Provider<AppDatabase>((ref) {
   return db;
 });
 
+/// How opening the database went.
+enum DatabaseCheck {
+  ok,
+
+  /// A newer LecCheck wrote it ([NewerDatabase]): nothing reads or writes it,
+  /// and the app shows only the page that asks to update.
+  newer,
+}
+
+/// Opens the database (running its upgrade) and says how it went. Other
+/// failures are errors. Drift's isolate hands the app its own exception
+/// instead of a [NewerDatabase], so the file's version is read to tell.
+final databaseCheckProvider = FutureProvider<DatabaseCheck>((ref) async {
+  final db = ref.watch(databaseProvider);
+  try {
+    await db.customSelect('SELECT 1').get();
+    return DatabaseCheck.ok;
+  } on Object {
+    final stored = await AppDatabase.storedVersion();
+    if (stored != null && stored > AppDatabase.currentVersion) {
+      return DatabaseCheck.newer;
+    }
+    rethrow;
+  }
+}, retry: (_, _) => null);
+
 final repositoryProvider = Provider<ScheduleRepository>((ref) {
   final repo = ScheduleRepository(ref.watch(databaseProvider));
   // Record changes for sync whenever an account is attached to this device.

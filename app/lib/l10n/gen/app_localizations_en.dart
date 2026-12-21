@@ -3071,4 +3071,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panoptoIntroLater => 'Later';
+
+  @override
+  String get newerDataTitle => 'Update LecCheck to open your data';
+
+  @override
+  String newerDataBody(String version) {
+    return 'Your data was last opened by a newer LecCheck than this one ($version). It\'s safe, and nothing in it was changed: update LecCheck and it opens as you left it.';
+  }
+
+  @override
+  String get newerDataAltStore => 'Update LecCheck in AltStore or SideStore.';
+
+  @override
+  String get newerDataNotFound =>
+      'No newer LecCheck was found. Install the newest one from the download page.';
+
+  @override
+  String get newerDataDownloadPage => 'Download page';
 }

@@ -1405,5 +1405,17 @@
   "panoptoPutBack": "Put it back",
   "panoptoIntroTitle": "Recordings from Panopto",
   "panoptoIntroSetUp": "Set it up",
-  "panoptoIntroLater": "Later"
+  "panoptoIntroLater": "Later",
+  "newerDataTitle": "Update LecCheck to open your data",
+  "newerDataBody": "Your data was last opened by a newer LecCheck than this one ({version}). It's safe, and nothing in it was changed: update LecCheck and it opens as you left it.",
+  "@newerDataBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "newerDataAltStore": "Update LecCheck in AltStore or SideStore.",
+  "newerDataNotFound": "No newer LecCheck was found. Install the newest one from the download page.",
+  "newerDataDownloadPage": "Download page"
 }

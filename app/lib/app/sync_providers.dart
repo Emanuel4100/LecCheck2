@@ -464,6 +464,9 @@ final syncEngineProvider = Provider<SyncEngine?>((ref) {
   final session = ref.read(authProvider).value;
   final recorder = ref.watch(syncRecorderProvider);
   if (userId == null || session == null || recorder == null) return null;
+  // Not before the database opened: with data from a newer LecCheck, every
+  // connection would fail after reaching the server.
+  if (ref.watch(databaseCheckProvider).value != DatabaseCheck.ok) return null;
   final engine = SyncEngine(
     db: ref.watch(databaseProvider),
     repo: ref.watch(repositoryProvider),
