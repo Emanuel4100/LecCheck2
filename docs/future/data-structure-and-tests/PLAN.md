@@ -1,18 +1,27 @@
 # A better data structure and test suite
 
-**Status:** idea, from the roadmap's "Not planned yet" list. **Research:** none yet. Ask
-the owner before building.
+**Status:** building (2.4.0-beta), decided 2026-12-21. **Research:** 2026-12-21, in
+[RESEARCH.md](RESEARCH.md). Ask the owner before building anything beyond the steps below.
 
-## The idea
+## In simple words
 
-A better data structure and test suite.
+The data structure is sound and stays. Before new kinds of data arrive (a subject for each
+class in 2.4.0, assignments in 2.5.0), two things make adding them safe: an older LecCheck
+refuses a newer database instead of risking it, and a device that dropped data it didn't
+know yet downloads everything again once after updating. A test helper checks that every
+per-class field survives moving a class, and the rules for adding data are written down.
 
-## Related
+## Steps (2.4.0-beta, in the roadmap's order)
 
-- The tables: `app/lib/core/db/tables.dart`; the design in
-  [ARCHITECTURE.md](../../ARCHITECTURE.md) ("Data model", "Testing").
-- The tests: `app/test/`, `server/test/`.
+1. The older-app guard (ROADMAP "Still open": an older LecCheck opening a newer database).
+   Built 2026-12-21.
+2. The full download after the schema grows (RESEARCH.md, option 1; the "data shape"
+   number is the schema version). Built 2026-12-21.
+3. The test helper for per-class fields and moves.
+4. The rules in ARCHITECTURE.md (RESEARCH.md, "Adding things later").
 
-## Open questions
+## Not now
 
-To fill in when it's researched.
+- Keeping unknown fields in an extras column (RESEARCH.md, option 2).
+- Moving links and contacts to a row per item.
+- Removing old tombstones.

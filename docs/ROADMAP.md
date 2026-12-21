@@ -233,7 +233,7 @@ These are built and compile, but have only been exercised in tests so far:
   it has been tried on GNOME and KDE. After the next Flutter upgrade, run `scripts/check_linux_frame_pacing.sh`
   (DEVELOPMENT.md "Smoothness (Linux)"). Commit `01db051` (two fixes, ships in 2.3.0-beta)
   was tried by the owner on 2026-12-08: the test app loses nothing, Week still loses
-  about 9%; no 2.2.2-beta, the rest is planned for 2.4.0-beta ([future/linux-frame-pacing](future/linux-frame-pacing/PLAN.md)).
+  about 9%; no 2.2.2-beta; the rest is planned but on hold since 2026-12-21 ([future/linux-frame-pacing](future/linux-frame-pacing/PLAN.md)).
 - **2.2.0-beta** (planned and built 2026-12-07): `REPORTS_GITHUB_TOKEN` is on the Worker
   since 2026-12-07 (the health check says `"reports":"ok"`); it expires 2027-03-07, with a
   reminder in the owner's calendar on 2027-02-28. Its Hebrew and 2.1.1's were reviewed the
@@ -260,7 +260,7 @@ These are built and compile, but have only been exercised in tests so far:
   updates to it (Testing on Windows, step 8): the first real Windows update. Its Hebrew
   was reviewed for beta.24.
 - **An older LecCheck opening a newer database** (fix before the next schema change;
-  found 2026-11-18):
+  found 2026-11-18; built 2026-12-21 for 2.4.0-beta, see "Next"):
   `app_database.dart` (schemaVersion 6) doesn't guard against a database whose version is
   higher than the app's. It can happen: the Windows setup installs an older build over a
   newer one without a word (build 29 went over build 901 in the update test), and so can a
@@ -289,28 +289,63 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Next: 2.4.0-beta, the database release (schema v7)
 
-Left from 2.3.0-beta (skipped by the owner on 2026-12-20; ask before building):
+Decided with the owner on 2026-12-21 (option B of three: the safe base first, assignments
+next). In simple words: 2.4.0 makes adding new kinds of data safe (an older LecCheck
+refuses a newer database, and a device that dropped data it didn't know yet downloads it
+again after updating), adds the three small features already decided, and fixes how days
+off look in Week. Assignments, the first new table, follow in 2.5.0.
 
-- **Show in Week** from a session: Week moves to its week and hour and the tile pulses.
-  When it comes back: a ring pulses 3 times around the tile (about 2 s), steady with
-  "remove animations"; big windows also select it in the side panel (the owner's choice).
-- **What a restore will change**: one page for importing a file and restoring an automatic
-  backup (which shows nothing today): new, changed and removed courses and meetings, and how
-  many marks differ per course.
+In this order:
 
-Planned:
+1. **An older LecCheck opening a newer database** (above; built 2026-12-21): the
+   migration refuses a newer file before writing anything (`NewerDatabase`; drift leaves
+   its version as it was), `databaseCheckProvider` reads the file's version read-only
+   when opening fails, and the router shows only `NewerDataPage` (Update, the download
+   page); sync doesn't start. Its 5 `newerData*` strings' Hebrew is drafted for the
+   owner's review. Not done: a raw copy of the file to save, and the Windows setup
+   warning before a downgrade (ask the owner).
+2. **Download everything again after a data-shape change** (researched 2026-12-21,
+   [data structure](future/data-structure-and-tests/RESEARCH.md)): a version that doesn't
+   know a table or a field drops it from the rows the server sends, and its cursor moves
+   past them, so after updating it doesn't get them until they change again. Built
+   2026-12-21: the number is the database's schema version (nothing to remember to
+   raise). `downloadedAtSchema` in `sync_meta` holds the schema of the last complete
+   download from 0; below `AppDatabase.currentVersion`, the next WebSocket catch-up
+   starts from 0 (pending patches stay on top, as in the first sync), and it's saved once
+   the catch-up is complete. Background HTTP syncs keep the cursor. 2.3.0-beta devices do
+   it once after updating to 2.4.0-beta.
+3. A test helper that checks every per-class field survives the changes that move classes.
+4. **The data rules, written down** in ARCHITECTURE.md: anything added many times gets one
+   row per item (no JSON lists for new things); a new table goes into the server's
+   `SYNCED_TABLES` and is deployed before the app; which settings sync (looks and
+   per-device behavior stay on the device, anything about the schedule syncs).
+5. **Days off in Week** (the owner's note of 2026-12-08, decided 2026-12-21): the day's box
+   on top is square like its column, for a day off and for a day with every class
+   canceled; the holiday icon only at the top of the column, not by the day's name; a thin
+   line between the days on top, like the grid's below. Today's circle stays round.
+6. **A subject for each class**.
+7. **"Count as attended"** on a Watched or Read the summary class, for courses whose
+   requirement doesn't count recordings (the default).
+8. **Show in Week** from a session (left from 2.3.0-beta): Week moves to its week and hour
+   and the tile pulses. When it comes back: a ring pulses 3 times around the tile (about
+   2 s), steady with "remove animations"; big windows also select it in the side panel
+   (the owner's choice).
 
-- **Linux frame pacing, part 2** ([plan](future/linux-frame-pacing/PLAN.md), researched
-  2026-12-08): busy screens lose frames (Week: 8.8% on the owner's 100 Hz monitor) because
-  nothing waits for the compositor. Confirm with the diagnostics' discarded count, then
-  wait for Wayland's frame callback before each frame, stop GTK's extra wait, and count
-  lost frames from the compositor's own report.
+## Then: 2.5.0-beta, assignments (schema v8)
 
-- **An older LecCheck opening a newer database** (above): first, before any column is added.
-- **A subject for each class**.
-- **"Count as attended"** on a Watched or Read the summary class, for courses whose requirement
-  doesn't count recordings (the default).
-- A test helper that checks every per-class field survives the changes that move classes.
+- **Assignments** ([plan](future/exams-and-assignments/PLAN.md), chosen 2026-12-21): the
+  first new table since 2.0, one row per assignment. To ask the owner before planning:
+  homework only or exams too (Moed A and B), which details, a reminder the day before.
+- **What a restore will change** (left from 2.3.0-beta; moved here on 2026-12-21, so it's
+  built once, knowing assignments): one page for importing a file and restoring an
+  automatic backup (which shows nothing today): new, changed and removed courses and
+  meetings, and how many marks differ per course.
+
+Taken out of 2.4.0-beta on 2026-12-21 (the owner skipped Windows and Linux work for now):
+**Linux frame pacing, part 2** ([plan](future/linux-frame-pacing/PLAN.md), on hold). Also
+researched on 2026-12-21 and not now, at the owner's choice: [automatic
+updates](future/auto-updates/PLAN.md) and [Windows and Linux
+improvements](future/desktop-improvements/PLAN.md).
 
 Not planned yet (ask before building), on hold, or for later: each has a folder in
 [future/](future/README.md), with its status, research and plan. Google Calendar was

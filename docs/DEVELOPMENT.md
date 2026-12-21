@@ -555,7 +555,7 @@ the next start. Turned off, the runner only answers that channel (no vsync, no
   reach Settings with it on: `flatpak override --user --env=LECCHECK_FRAME_PACING=flutter
   com.leccheck.app` (`--unset-env=LECCHECK_FRAME_PACING` undoes it).
 
-**Known problem, planned for 2.4.0-beta:** busy screens (Week) lose about 1 frame in 11,
+**Known problem, planned (on hold):** busy screens (Week) lose about 1 frame in 11,
 because nothing makes LecCheck wait for the compositor to take a frame before starting the
 next. The plan is in [future/linux-frame-pacing/PLAN.md](future/linux-frame-pacing/PLAN.md)
 and the research and measurements in

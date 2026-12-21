@@ -87,7 +87,7 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
   count frames made at GTK's paint, not per tick. Headless sway's presented times aren't
   refresh times (no `VSYNC`/`HW_CLOCK` flags): phasing by them made ticks bunch up.
   Busy screens still lose frames (nothing waits for the compositor): see
-  docs/future/linux-frame-pacing/, planned for 2.4.0; test with slow frames
+  docs/future/linux-frame-pacing/, on hold; test with slow frames
   (`LECCHECK_CHECK_BUILD_MS`), not only the trivial test app. Stop a headless test copy
   by killing its `leccheck`, not `run.sh`, or its D-Bus helpers stay with fuse mounts.
 - Flutter builds Windows only on Windows: CI's `windows` job builds the setup and

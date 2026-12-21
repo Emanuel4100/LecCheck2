@@ -27,12 +27,14 @@ the next releases and links here for the details.
 
 | Feature | Status | Release | In one line |
 |---|---|---|---|
-| [Linux frame pacing, part 2](linux-frame-pacing/PLAN.md) | planned | 2.4.0-beta | Busy screens lose about 1 frame in 11 at 100 Hz; wait for the compositor before each frame. |
+| [A better data structure and test suite](data-structure-and-tests/PLAN.md) | building | 2.4.0-beta | The older-app guard, a full download after a data-shape change, a test helper, the rules written down. |
+| [Exams and assignments](exams-and-assignments/PLAN.md) | planned | 2.5.0-beta | Homework (and maybe exams) for each course: due this week, reminders. |
+| [Automatic updates](auto-updates/PLAN.md) | researched 2026-12-21 | | Off / Ask me / Automatic; not now. |
+| [Windows and Linux improvements](desktop-improvements/PLAN.md) | researched 2026-12-21 | | Reminders without the window, a tray, start at login, signing on Windows; not now. |
 | [Google Calendar](google-calendar/PLAN.md) | researched 2026-12-11 | | Classes in Google Calendar: a direct connection, a calendar link, or the phone's calendar. |
 | [Server hardening](server-hardening/PLAN.md) | researched 2026-12-12 | | What deploys keeping connections means, value checks, rate limits, a compatibility flag. |
 | [Build a course from its syllabus](syllabus-upload/PLAN.md) | idea | | Upload a syllabus and start the course builder from it. |
 | [Stable names for everything](bedrock-naming/PLAN.md) | idea | | "Bedrock naming". |
-| [A better data structure and test suite](data-structure-and-tests/PLAN.md) | idea | | |
 | [Panopto matching beyond HUJI](panopto-matching/PLAN.md) | idea | | Match recordings at universities with other naming conventions. |
 | [Remove what's left from the first LecCheck](v1-leftovers/PLAN.md) | idea | | |
 | [A donation page](donation-page/PLAN.md) | idea | | Off the app. |
@@ -41,12 +43,12 @@ the next releases and links here for the details.
 | [A translation platform](translation-platform/PLAN.md) | idea | | Weblate reads the ARB files; worth it once others translate. |
 | [A backup server](backup-server/PLAN.md) | idea | | |
 | [A more desktop-like Linux layout](desktop-linux-layout/PLAN.md) | idea | | Beyond the sidebar; ask what feels mobile. |
-| [Exams and assignments](exams-and-assignments/PLAN.md) | idea | | |
 | [Grades and GPA](grades-gpa/PLAN.md) | idea | | |
 | [Holidays of other calendars](other-holidays/PLAN.md) | idea | | Muslim, Christian and Druze holidays. |
 | [Partial no-class days](partial-no-class-days/PLAN.md) | idea | | "No classes after 13:00". |
 | [Share a course with classmates](share-course/PLAN.md) | idea | | By a link or a QR code. |
 | [Crash reporting](crash-reporting/PLAN.md) | on hold | | |
+| [Linux frame pacing, part 2](linux-frame-pacing/PLAN.md) | on hold | | Busy screens lose about 1 frame in 11 at 100 Hz; taken out of 2.4.0-beta on 2026-12-21. |
 
 The roadmap's "Later (M4)" list and Panopto's follow-ups (in [ROADMAP.md](../ROADMAP.md)
 and [PANOPTO.md](../PANOPTO.md)) haven't moved here yet.

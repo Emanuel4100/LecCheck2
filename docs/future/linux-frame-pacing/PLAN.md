@@ -1,6 +1,6 @@
 # Linux frame pacing, part 2: the plan for 2.4.0-beta
 
-**Status:** planned for 2.4.0-beta. **Research:** 2026-12-08, in [RESEARCH.md](RESEARCH.md)
+**Status:** on hold since 2026-12-21 (taken out of 2.4.0-beta at the owner's choice; it was planned there). **Research:** 2026-12-08, in [RESEARCH.md](RESEARCH.md)
 (how a frame reaches the screen, what was measured, the alternatives and the sources).
 
 How LecCheck reaches the display's refresh rate on Linux, why busy screens still lose
