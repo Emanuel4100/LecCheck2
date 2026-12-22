@@ -158,6 +158,16 @@ After the restore, sign in again (the sign-in token isn't backed up).
 
 ## A separate test copy on Linux
 
+**On made-up data**, with nothing of yours: `scripts/fake_data_copy.sh [FOLDER]
+[--english] [--reset]` builds this checkout (versioned `X.Y.Z-dev.<commit>`) into
+`~/.local/share/leccheck-fake` with a new database from `app/test_fake_data/seed.dart`: a
+semester that started 9 weeks ago, five courses, marks (the last 4 left for Needs
+marking), subjects, notes, links (example.com), a day off, and a canceled and a moved
+class, in Hebrew with LecCheck in Hebrew unless `--english`. The build has no sync server
+and no update check. Start it with its `run.sh` (below); run the script again to update
+the bundle and keep the data, `--reset` for new data around today (the old data stays as
+`data.old-<time>`).
+
 To try a build with your own schedule without touching the installed LecCheck, its
 sign-ins or your account (how Panopto recordings were first tried, 2026-11-16):
 
