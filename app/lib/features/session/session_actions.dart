@@ -6,9 +6,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/last_undo.dart';
 import '../../app/labels.dart';
 import '../../app/providers.dart';
+import '../../app/router.dart';
 import '../../domain/occurrence.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../week/week_page.dart';
 
 /// Marks one session with haptic feedback and an undo snackbar.
 Future<void> markSession(
@@ -37,6 +39,18 @@ Future<void> markSession(
         action: SnackBarAction(label: l.undo, onPressed: undo),
       ),
     );
+}
+
+/// Show in Week: Week at [session]'s week and hour, with its tile pulsing.
+/// Read before closing what it's opened from (a sheet's `ref` goes with it);
+/// call the result once it's closed.
+VoidCallback showInWeek(WidgetRef ref, Occurrence session) {
+  final commands = ref.read(weekCommandsProvider);
+  final router = ref.read(routerProvider);
+  return () {
+    commands.showSession(session);
+    router.go('/week');
+  };
 }
 
 /// Marks several sessions at once (e.g. "mark all attended").

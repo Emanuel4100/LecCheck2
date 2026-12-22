@@ -76,6 +76,9 @@ class WeekCommands {
   /// A date to open on, asked for before Week was first shown.
   LocalDate? _pending;
 
+  /// A class to point at once Week is first shown ([showSession]).
+  Occurrence? _pendingSession;
+
   void step(int weeks) => _page?._step(weeks);
   void thisWeek() => _page?._thisWeek();
 
@@ -91,6 +94,18 @@ class WeekCommands {
 
   /// Multiplies the hour height by [factor]; 0 resets to the default.
   void zoom(double factor) => _page?._zoomBy(factor);
+
+  /// Show in Week: the week and hour of [session], with a ring that pulses
+  /// around its tile; big windows also show it in the side panel.
+  void showSession(Occurrence session) {
+    final page = _page;
+    if (page == null) {
+      _pending = session.date;
+      _pendingSession = session;
+    } else {
+      unawaited(page._showSession(session));
+    }
+  }
 }
 
 final weekCommandsProvider = Provider<WeekCommands>((ref) => WeekCommands());
@@ -106,6 +121,47 @@ class ShownWeekController extends Notifier<LocalDate?> {
 
 final shownWeekProvider = NotifierProvider<ShownWeekController, LocalDate?>(
   ShownWeekController.new,
+);
+
+/// The class Show in Week points at ([WeekCommands.showSession]): its tile
+/// pulses ([WeekPulseRing]) and its week's grid scrolls to it. [token]
+/// tells one Show in Week from the next.
+typedef _Highlight = ({
+  String id,
+  LocalDate date,
+  int startMin,
+  int endMin,
+  int token,
+});
+
+class _HighlightController extends Notifier<_Highlight?> {
+  Timer? _timer;
+  var _token = 0;
+
+  @override
+  _Highlight? build() {
+    ref.onDispose(() => _timer?.cancel());
+    return null;
+  }
+
+  void show(Occurrence session) {
+    _timer?.cancel();
+    state = (
+      id: session.id,
+      date: session.date,
+      startMin: session.startMin,
+      endMin: session.endMin,
+      token: ++_token,
+    );
+    _timer = Timer(
+      WeekPulseRing.duration + const Duration(milliseconds: 300),
+      () => state = null,
+    );
+  }
+}
+
+final _highlightProvider = NotifierProvider<_HighlightController, _Highlight?>(
+  _HighlightController.new,
 );
 
 /// The session shown in the details panel of the large-window layout.
@@ -199,13 +255,16 @@ class _WeekPageState extends ConsumerState<WeekPage> {
     return math.max(1, math.max(calendar.weekCount, lastWeek));
   }
 
-  void _goToWeek(int week) {
+  /// Done once the page has turned.
+  Future<void> _goToWeek(int week) async {
+    final controller = _controller;
+    if (controller == null || !controller.hasClients) return;
     // Reduced motion: no page turn (it can't take a zero duration).
     if (AppMotion.of(context).reduced) {
-      _controller?.jumpToPage(week - 1);
+      controller.jumpToPage(week - 1);
       return;
     }
-    _controller?.animateToPage(
+    await controller.animateToPage(
       week - 1,
       duration: const Duration(milliseconds: 450),
       curve: Curves.easeOutCubic,
@@ -233,6 +292,24 @@ class _WeekPageState extends ConsumerState<WeekPage> {
     final calendar = ref.read(calendarProvider);
     if (calendar == null) return;
     _goToWeek(calendar.weekNumberOf(date).clamp(1, _weekCountCache));
+  }
+
+  Future<void> _showSession(Occurrence session) async {
+    final calendar = ref.read(calendarProvider);
+    if (calendar == null) return;
+    await _goToWeek(
+      calendar.weekNumberOf(session.date).clamp(1, _weekCountCache),
+    );
+    if (mounted) _pointAt(session);
+  }
+
+  /// The week shows [session]'s week: its grid scrolls to it and its tile
+  /// pulses; big windows also select it into the side panel.
+  void _pointAt(Occurrence session) {
+    if (WindowSize.of(context) == WindowSize.large) {
+      ref.read(_selectedSessionProvider.notifier).select(session.id);
+    }
+    ref.read(_highlightProvider.notifier).show(session);
   }
 
   /// Tells the sidebar's calendar which week is shown.
@@ -278,7 +355,9 @@ class _WeekPageState extends ConsumerState<WeekPage> {
     _currentWeekCache = currentWeek;
     if (_controller == null) {
       final pending = _commands._pending;
+      final pointAt = _commands._pendingSession;
       _commands._pending = null;
+      _commands._pendingSession = null;
       _page = pending == null
           ? currentWeek - 1
           : calendar.weekNumberOf(pending).clamp(1, weekCount) - 1;
@@ -286,7 +365,9 @@ class _WeekPageState extends ConsumerState<WeekPage> {
       _controller = PageController(initialPage: _page);
       final page = _page;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _announce(page);
+        if (!mounted) return;
+        _announce(page);
+        if (pointAt != null) _pointAt(pointAt);
       });
     }
     final size = WindowSize.of(context);
@@ -544,6 +625,7 @@ class _SessionPanel extends ConsumerWidget {
           child: SessionSheet(
             key: ValueKey(session.id),
             sessionId: session.id,
+            inWeek: true,
             onClose: () =>
                 ref.read(_selectedSessionProvider.notifier).select(null),
           ),
@@ -757,6 +839,37 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
 
   ValueNotifier<String?> get dragging => drag.dragging;
 
+  /// Show in Week: brings the class into view, in the middle when it fits.
+  void _scrollTo(_Highlight to) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final (startHour, _) = ref.read(hourRangeProvider);
+      // The grid starts 8 below the scroll view's top.
+      double y(int minutes) =>
+          8 + (minutes - startHour * 60) / 60 * widget.hourHeight;
+      final top = y(to.startMin);
+      final bottom = y(to.endMin);
+      final position = _scroll.position;
+      final view = position.viewportDimension;
+      final target =
+          (bottom - top < view ? (top + bottom - view) / 2 : top - 16).clamp(
+            position.minScrollExtent,
+            position.maxScrollExtent,
+          );
+      if (AppMotion.of(context).reduced) {
+        position.jumpTo(target);
+      } else {
+        unawaited(
+          _scroll.animateTo(
+            target,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+          ),
+        );
+      }
+    });
+  }
+
   /// The end of a move or resize: asks how to apply it, then clears the
   /// ghost.
   Future<void> drop(Occurrence session) async {
@@ -830,6 +943,9 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
     final (startHour, endHour) = ref.watch(hourRangeProvider);
     final today = ref.watch(todayProvider);
     final dates = _dates = calendar.visibleDatesOfWeek(weekStart);
+    ref.listen(_highlightProvider, (_, to) {
+      if (to != null && _dates.contains(to.date)) _scrollTo(to);
+    });
     final theme = Theme.of(context);
     final fmt = Fmt.of(context);
     final height = (endHour - startHour) * hourHeight;
@@ -1644,6 +1760,9 @@ class _GridTile extends ConsumerWidget {
     final selected =
         panel &&
         ref.watch(_selectedSessionProvider.select((id) => id == sessionId));
+    final pulse = ref.watch(
+      _highlightProvider.select((h) => h?.id == sessionId ? h!.token : null),
+    );
 
     final tile = Material(
       color: tone.container,
@@ -1657,10 +1776,15 @@ class _GridTile extends ConsumerWidget {
       child: InkWell(
         onTap: () => panel
             ? ref.read(_selectedSessionProvider.notifier).select(session.id)
-            : showSessionSheet(context, session.id),
+            : showSessionSheet(context, session.id, inWeek: true),
         onLongPress: () => showStatusPicker(context, ref, session),
-        onSecondaryTapUp: (d) =>
-            showSessionMenu(context, ref, session, d.globalPosition),
+        onSecondaryTapUp: (d) => showSessionMenu(
+          context,
+          ref,
+          session,
+          d.globalPosition,
+          inWeek: true,
+        ),
         child: CustomPaint(
           painter: canceled
               ? CanceledStripes(tone.accent.withValues(alpha: 0.16))
@@ -1786,7 +1910,25 @@ class _GridTile extends ConsumerWidget {
         ),
       ),
     );
-    if (!AppIdiom.isDesktop) return tile;
+    final shown = pulse == null
+        ? tile
+        : Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(child: tile),
+              Positioned.fill(
+                left: -3,
+                top: -3,
+                right: -3,
+                bottom: -3,
+                child: WeekPulseRing(
+                  key: ValueKey(pulse),
+                  sessionId: sessionId,
+                ),
+              ),
+            ],
+          );
+    if (!AppIdiom.isDesktop) return shown;
     // Small tiles cut text off; the full details show on hover.
     final l = AppLocalizations.of(context);
     return Tooltip(
@@ -1802,7 +1944,64 @@ class _GridTile extends ConsumerWidget {
         if (session.recordingUrl?.isNotEmpty ?? false) l.hasRecordingLink,
         if (session.notes.trim().isNotEmpty) l.hasNote,
       ].join('\n'),
-      child: tile,
+      child: shown,
+    );
+  }
+}
+
+/// Show in Week's ring around a tile: it pulses 3 times, then goes; with
+/// "remove animations" it stays for as long, without pulsing.
+class WeekPulseRing extends StatefulWidget {
+  const WeekPulseRing({super.key, required this.sessionId});
+
+  static const duration = Duration(milliseconds: 2100);
+  static const pulses = 3;
+
+  /// The class it's around (for tests).
+  final String sessionId;
+
+  @override
+  State<WeekPulseRing> createState() => _WeekPulseRingState();
+}
+
+class _WeekPulseRingState extends State<WeekPulseRing>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: WeekPulseRing.duration,
+  )..forward();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.primary;
+    final reduced = AppMotion.of(context).reduced;
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final t = _controller.value;
+          if (_controller.isCompleted) return const SizedBox.shrink();
+          // 0 → 1 → 0, [WeekPulseRing.pulses] times.
+          final opacity = reduced
+              ? 1.0
+              : 0.5 - 0.5 * math.cos(2 * math.pi * WeekPulseRing.pulses * t);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(
+                color: color.withValues(alpha: opacity),
+                width: 3,
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

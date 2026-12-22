@@ -260,6 +260,17 @@ Future<void> _seed(
     (o) => o.start.isAfter(_now) && o.start.day == _now.day,
   );
   await repo.setStatus(canceled, AttendanceStatus.canceled);
+  // Subjects: the class now (Home's card and its details) and one waiting
+  // under Needs marking (a class card).
+  for (final (meeting, date, en, he) in [
+    ('ds-l', '2026-11-10', 'Midterm review', 'חזרה למבחן'),
+    ('phys-l', '2026-11-02', 'Chapter 3', 'פרק 3'),
+  ]) {
+    final lecture = index.all.firstWhere(
+      (o) => o.meetingId == meeting && o.date == LocalDate.parse(date),
+    );
+    await repo.setSessionSubject(lecture, hebrew ? he : en);
+  }
 }
 
 Future<ProviderContainer> _pumpApp(
@@ -641,6 +652,23 @@ void main() {
     );
     await _settle(tester);
     await _shot(tester, 'en_light_panopto_allow');
+  });
+
+  testWidgets('Show in Week', (tester) async {
+    await _pumpApp(tester, locale: 'en', mode: ThemeMode.light);
+    await tester.tap(find.text('Data Structures').first);
+    await _settle(tester);
+    await tester.tap(find.text('Show in Week'));
+    // Week opens; then the ring at its brightest, a sixth of the way in.
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 30)),
+      );
+      await tester.pump();
+    }
+    await tester.pump(WeekPulseRing.duration ~/ (2 * WeekPulseRing.pulses));
+    await _shot(tester, 'en_light_show_in_week');
+    await tester.pump(const Duration(seconds: 3)); // the ring goes
   });
 
   testWidgets('English · light', (tester) async {

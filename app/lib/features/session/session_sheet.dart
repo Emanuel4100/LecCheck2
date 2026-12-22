@@ -24,8 +24,13 @@ import 'session_actions.dart';
 import 'status_buttons.dart';
 
 /// Opens session details: a draggable bottom sheet on phones, a dialog on
-/// wider windows and on desktop.
-Future<void> showSessionSheet(BuildContext context, String sessionId) {
+/// wider windows and on desktop. [inWeek]: opened from Week, so there's no
+/// Show in Week.
+Future<void> showSessionSheet(
+  BuildContext context,
+  String sessionId, {
+  bool inWeek = false,
+}) {
   if (AppIdiom.isDesktop || WindowSize.of(context) != WindowSize.compact) {
     return showDialog<void>(
       context: context,
@@ -33,7 +38,7 @@ Future<void> showSessionSheet(BuildContext context, String sessionId) {
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560, maxHeight: 760),
-          child: SessionSheet(sessionId: sessionId),
+          child: SessionSheet(sessionId: sessionId, inWeek: inWeek),
         ),
       ),
     );
@@ -48,8 +53,11 @@ Future<void> showSessionSheet(BuildContext context, String sessionId) {
       initialChildSize: 0.72,
       minChildSize: 0.4,
       maxChildSize: 0.95,
-      builder: (context, controller) =>
-          SessionSheet(sessionId: sessionId, scrollController: controller),
+      builder: (context, controller) => SessionSheet(
+        sessionId: sessionId,
+        scrollController: controller,
+        inWeek: inWeek,
+      ),
     ),
   );
 }
@@ -60,10 +68,15 @@ class SessionSheet extends ConsumerStatefulWidget {
     required this.sessionId,
     this.scrollController,
     this.onClose,
+    this.inWeek = false,
   });
 
   final String sessionId;
   final ScrollController? scrollController;
+
+  /// Shown in Week (a sheet opened there, or its side panel): no Show in
+  /// Week.
+  final bool inWeek;
 
   /// Closes the details (e.g. after removing the session). Defaults to
   /// popping the sheet or dialog; the week side panel deselects instead.
@@ -325,6 +338,20 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
           icon: LecIcons.date,
           text:
               '${fmt.relativeDay(session.date, today, l)} · ${fmt.timeRange(session.startMin, session.endMin)}',
+          trailing: widget.inWeek
+              ? null
+              : TextButton.icon(
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  onPressed: () {
+                    final show = showInWeek(ref, session);
+                    (widget.onClose ?? () => Navigator.pop(context))();
+                    show();
+                  },
+                  icon: const Icon(LecIcons.week, size: 18),
+                  label: Text(l.showInWeek),
+                ),
         ),
         if (session.location.isNotEmpty)
           _InfoRow(icon: LecIcons.location, text: session.location),
@@ -585,11 +612,19 @@ const _digitKeys = [
 ];
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.text, this.color});
+  const _InfoRow({
+    required this.icon,
+    required this.text,
+    this.color,
+    this.trailing,
+  });
 
   final IconData icon;
   final String text;
   final Color? color;
+
+  /// At the row's end (the date row's Show in Week).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -607,6 +642,7 @@ class _InfoRow extends StatelessWidget {
               style: theme.textTheme.bodyMedium?.copyWith(color: c),
             ),
           ),
+          ?trailing,
         ],
       ),
     );

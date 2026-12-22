@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show CupertinoAlertDialog, CupertinoDatePicker;
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -15,8 +17,11 @@ import 'package:leccheck/core/db/schedule_repository.dart';
 import 'package:leccheck/domain/local_date.dart';
 import 'package:leccheck/domain/schedule_types.dart';
 import 'package:leccheck/features/courses/course_page.dart';
+import 'package:leccheck/features/session/session_sheet.dart';
 import 'package:leccheck/features/session/session_tile.dart';
+import 'package:leccheck/features/today/today_page.dart';
 import 'package:leccheck/features/week/mini_calendar.dart';
+import 'package:leccheck/features/week/week_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -102,6 +107,27 @@ Future<String?> _statusOf(WidgetTester tester, AppDatabase db) async {
   return rows!.isEmpty ? null : rows.single.status;
 }
 
+Future<void> _rightClick(WidgetTester tester, Finder target) async {
+  final gesture = await tester.startGesture(
+    tester.getCenter(target),
+    kind: PointerDeviceKind.mouse,
+    buttons: kSecondaryMouseButton,
+  );
+  await gesture.up();
+  await _settle(tester);
+}
+
+/// [text] in the open right-click menu.
+Finder _inMenu(String text) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is PopupMenuItem),
+  matching: find.text(text),
+);
+
+/// Show in Week's ring around the class of 2026-10-20.
+final _ring = find.byWidgetPredicate(
+  (w) => w is WeekPulseRing && w.sessionId == 'm1_20261020',
+);
+
 Future<void> _ctrl(WidgetTester tester, LogicalKeyboardKey key) async {
   await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
   await tester.sendKeyEvent(key);
@@ -168,33 +194,47 @@ void main() {
       expect(find.text('Keyboard shortcuts'), findsOneWidget);
     }, variant: _desktopPlatforms);
 
-    testWidgets('right-click a session to mark it; no swipe gestures', (
+    testWidgets('right-click a session: no statuses, but Show in Week', (
       tester,
     ) async {
-      final (_, db) = await _start(tester);
+      final (container, _) = await _start(tester);
       expect(find.byType(Dismissible), findsNothing);
 
       final tile = find.descendant(
         of: find.byType(SessionTile),
         matching: find.text('Calculus'),
       );
-      final gesture = await tester.startGesture(
-        tester.getCenter(tile.first),
-        kind: PointerDeviceKind.mouse,
-        buttons: kSecondaryMouseButton,
-      );
-      await gesture.up();
-      await _settle(tester);
-      expect(find.text('Go to course'), findsOneWidget);
+      await _rightClick(tester, tile.first);
+      expect(_inMenu('Go to course'), findsOneWidget);
+      expect(_inMenu('Counts toward attendance'), findsOneWidget);
+      for (final status in [
+        'Attended',
+        'Missed',
+        'Watched',
+        'Read summary',
+        'Skipped',
+        'Canceled',
+        'Clear status',
+      ]) {
+        expect(_inMenu(status), findsNothing, reason: status);
+      }
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(PopupMenuItem<Object>),
-          matching: find.text('Attended'),
-        ),
-      );
+      // Week at its week, the class in the side panel, a ring around it.
+      await tester.tap(_inMenu('Show in Week'));
       await _settle(tester);
-      expect(await _statusOf(tester, db), 'attended');
+      expect(container.read(routerProvider).state.matchedLocation, '/week');
+      expect(find.text('Week 1'), findsOneWidget);
+      expect(find.text('Details'), findsOneWidget); // the side panel
+      expect(_ring, findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      expect(_ring, findsNothing);
+
+      // In Week itself, neither the menu nor the panel offers it.
+      expect(find.text('Show in Week'), findsNothing);
+      // The tile (the panel's heading comes after it).
+      await _rightClick(tester, find.text('Calculus').first);
+      expect(_inMenu('Go to course'), findsOneWidget);
+      expect(_inMenu('Show in Week'), findsNothing);
     }, variant: _desktopPlatforms);
 
     testWidgets('number keys mark the open session, but not while typing', (
@@ -287,5 +327,41 @@ void main() {
     await tester.drag(find.byType(Dismissible).first, const Offset(300, 0));
     await _settle(tester);
     expect(await _statusOf(tester, db), 'attended');
+  });
+
+  group('Show in Week on a phone', () {
+    testWidgets("from a class's details: its week, a ring, then gone", (
+      tester,
+    ) async {
+      final (container, _) = await _start(tester, size: _phone);
+      // Lecture #3, two weeks on.
+      unawaited(
+        showSessionSheet(tester.element(find.byType(TodayPage)), 'm1_20261103'),
+      );
+      await _settle(tester);
+      await tester.tap(find.text('Show in Week'));
+      await _settle(tester);
+      expect(find.byType(SessionSheet), findsNothing);
+      expect(container.read(routerProvider).state.matchedLocation, '/week');
+      expect(find.text('Week 3'), findsOneWidget);
+      final ring = find.byWidgetPredicate(
+        (w) => w is WeekPulseRing && w.sessionId == 'm1_20261103',
+      );
+      expect(ring, findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      expect(ring, findsNothing);
+    });
+
+    testWidgets("a class's details opened in Week don't offer it", (
+      tester,
+    ) async {
+      final (container, _) = await _start(tester, size: _phone);
+      container.read(routerProvider).go('/week');
+      await _settle(tester);
+      await tester.tap(find.text('Calc.')); // the tile's short name
+      await _settle(tester);
+      expect(find.byType(SessionSheet), findsOneWidget);
+      expect(find.text('Show in Week'), findsNothing);
+    });
   });
 }

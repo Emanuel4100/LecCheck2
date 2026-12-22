@@ -1,9 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/labels.dart';
 import '../../app/providers.dart';
-import '../../app/theme/colors.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../domain/occurrence.dart';
 import '../../domain/schedule_types.dart';
@@ -11,9 +9,8 @@ import '../../l10n/gen/app_localizations.dart';
 import '../courses/course_actions.dart';
 import 'session_actions.dart';
 import 'session_sheet.dart';
-import 'status_buttons.dart';
 
-enum _Extra { clear, counts, details, link, course }
+enum _Choice { counts, details, link, week, course }
 
 /// The link a session's Open link opens ([classLink]).
 String? sessionLink(WidgetRef ref, Occurrence session) => classLink(
@@ -21,31 +18,31 @@ String? sessionLink(WidgetRef ref, Occurrence session) => classLink(
   ref.read(courseProvider(session.courseId)),
 );
 
-/// Right-click menu for a session (pointer devices): mark, details, link,
-/// course.
+/// Right-click menu for a session (pointer devices): whether it counts,
+/// details, link, Show in Week (not from Week itself: [inWeek]), course.
+/// Marking is the hover ✓ / ✗, long-press and the details (the owner's
+/// choice, 2026-12-22: the menu had every status).
 Future<void> showSessionMenu(
   BuildContext context,
   WidgetRef ref,
   Occurrence session,
-  Offset globalPosition,
-) async {
+  Offset globalPosition, {
+  bool inWeek = false,
+}) async {
   final l = AppLocalizations.of(context);
-  final colors = StatusColors.of(context);
   final overlay = Overlay.of(context).context.findRenderObject()! as RenderBox;
   final link = sessionLink(ref, session);
-  final current = session.explicitStatus;
 
-  PopupMenuItem<Object> item(
-    Object value,
+  PopupMenuItem<_Choice> item(
+    _Choice value,
     IconData icon,
     String label, {
-    Color? color,
     bool checked = false,
-  }) => PopupMenuItem<Object>(
+  }) => PopupMenuItem<_Choice>(
     value: value,
     child: Row(
       children: [
-        Icon(icon, size: 20, color: color),
+        Icon(icon, size: 20),
         const SizedBox(width: 12),
         Expanded(child: Text(label)),
         if (checked) const Icon(LecIcons.check, size: 18),
@@ -53,50 +50,39 @@ Future<void> showSessionMenu(
     ),
   );
 
-  final choice = await showMenu<Object>(
+  final choice = await showMenu<_Choice>(
     context: context,
     position: RelativeRect.fromRect(
       globalPosition & const Size(1, 1),
       Offset.zero & overlay.size,
     ),
     items: [
-      for (final status in markableStatuses)
-        item(
-          status,
-          status.icon,
-          status.action(l),
-          color: colors[status].accent,
-          checked: status == current,
-        ),
-      if (current != null) item(_Extra.clear, LecIcons.pending, l.clearStatus),
-      const PopupMenuDivider(),
       if (!session.isCanceled)
         item(
-          _Extra.counts,
+          _Choice.counts,
           LecIcons.target,
           l.countsTowardAttendance,
           checked: !session.excluded,
         ),
-      item(_Extra.details, LecIcons.info, l.details),
-      if (link != null) item(_Extra.link, LecIcons.openLink, l.openLink),
-      item(_Extra.course, LecIcons.courses, l.goToCourse),
+      item(_Choice.details, LecIcons.info, l.details),
+      if (link != null) item(_Choice.link, LecIcons.openLink, l.openLink),
+      if (!inWeek) item(_Choice.week, LecIcons.week, l.showInWeek),
+      item(_Choice.course, LecIcons.courses, l.goToCourse),
     ],
   );
   if (choice == null || !context.mounted) return;
   switch (choice) {
-    case AttendanceStatus status:
-      await markSession(context, ref, session, status);
-    case _Extra.clear:
-      await ref.read(repositoryProvider).setStatus(session, null);
-    case _Extra.counts:
+    case _Choice.counts:
       await ref
           .read(repositoryProvider)
           .setExcluded(session, excluded: !session.excluded);
-    case _Extra.details:
-      await showSessionSheet(context, session.id);
-    case _Extra.link:
+    case _Choice.details:
+      await showSessionSheet(context, session.id, inWeek: inWeek);
+    case _Choice.link:
       await openUrl(link!, context: context);
-    case _Extra.course:
+    case _Choice.week:
+      showInWeek(ref, session)();
+    case _Choice.course:
       openCourse(context, ref, session.courseId);
   }
 }
