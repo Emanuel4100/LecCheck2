@@ -25,7 +25,7 @@
   hover, long-press, or the class's details.
 - **Attended, before the class**: marking Attended on a class that hasn't started yet asks
   first ("This class hasn't started yet. Mark it as attended anyway?"), wherever you mark
-  it: its details, a swipe, long-press or right-click. Skipping or canceling a class ahead
+  it: its details, a swipe, the ✓ button or long-press. Skipping or canceling a class ahead
   of time doesn't ask.
 - **The marks in Hebrew** say what you did: the buttons are נכחתי, פספסתי, צפיתי בהקלטה,
   קראתי סיכום, דילגתי and בוטל, and a marked class says נוכח, נעדר, נצפתה הקלטה, נקרא
