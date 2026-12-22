@@ -297,10 +297,12 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
       ...?meeting?.links,
     ].where((link) => link.url.isNotEmpty).toList();
 
-    void setStatus(AttendanceStatus status) => repo.setStatus(
-      session,
-      status == session.explicitStatus ? null : status,
-    );
+    // Tapping the current status takes it away.
+    Future<void> setStatus(AttendanceStatus status) async {
+      final next = status == session.explicitStatus ? null : status;
+      if (!await confirmEarlyAttended(context, ref, session, next)) return;
+      await repo.setStatus(session, next);
+    }
 
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

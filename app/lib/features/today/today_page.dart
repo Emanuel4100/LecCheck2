@@ -446,15 +446,16 @@ class _NeedsMarkingSectionState extends ConsumerState<_NeedsMarkingSection> {
     await markSessions(context, ref, sessions, AttendanceStatus.attended);
   }
 
-  void _swiped(Occurrence session, AttendanceStatus status) {
+  Future<void> _swiped(Occurrence session, AttendanceStatus status) async {
     setState(() => _hidden.add(session.id));
-    markSession(
+    final marked = await markSession(
       context,
       ref,
       session,
       status,
       onUndo: () => setState(() => _hidden.remove(session.id)),
     );
+    if (!marked && mounted) setState(() => _hidden.remove(session.id));
   }
 
   @override

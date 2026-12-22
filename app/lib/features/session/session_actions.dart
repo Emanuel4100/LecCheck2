@@ -3,23 +3,68 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/adaptive.dart';
+import '../../app/format.dart';
 import '../../app/last_undo.dart';
 import '../../app/labels.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../domain/local_date.dart';
 import '../../domain/occurrence.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../week/week_page.dart';
 
-/// Marks one session with haptic feedback and an undo snackbar.
-Future<void> markSession(
+/// Whether marking [session] [status] can go ahead: Attended on a class that
+/// hasn't started yet asks first, since it's almost always the wrong class
+/// (another day in Week, the next class on Home). Every other mark, and a
+/// class already Attended, goes ahead without asking.
+Future<bool> confirmEarlyAttended(
+  BuildContext context,
+  WidgetRef ref,
+  Occurrence session,
+  AttendanceStatus? status,
+) async {
+  // The screens' clock (the minute clock), so a class shown as not started
+  // yet asks.
+  final now =
+      ref.read(minuteClockProvider).value ?? ref.read(wallClockProvider)();
+  if (status != AttendanceStatus.attended ||
+      session.explicitStatus == AttendanceStatus.attended ||
+      session.hasStarted(now)) {
+    return true;
+  }
+  final l = AppLocalizations.of(context);
+  final fmt = Fmt.of(context);
+  final days = LocalDate.fromDateTime(now).daysUntil(session.date);
+  return confirmDialog(
+    context,
+    title: l.earlyAttendedTitle,
+    body: l.earlyAttendedBody(
+      switch (days) {
+        0 => 'today',
+        1 => 'tomorrow',
+        _ => 'other',
+      },
+      fmt.weekdayDayMonth(session.date),
+      fmt.time(session.startMin),
+    ),
+    confirmLabel: l.earlyAttendedConfirm,
+  );
+}
+
+/// Marks one session with haptic feedback and an undo snackbar (Attended on
+/// a class that hasn't started asks first: [confirmEarlyAttended]). False
+/// when it was left as it was.
+Future<bool> markSession(
   BuildContext context,
   WidgetRef ref,
   Occurrence session,
   AttendanceStatus status, {
   VoidCallback? onUndo,
 }) async {
+  if (!await confirmEarlyAttended(context, ref, session, status)) return false;
+  if (!context.mounted) return false;
   final repo = ref.read(repositoryProvider);
   final previous = session.explicitStatus;
   final messenger = ScaffoldMessenger.maybeOf(context);
@@ -39,6 +84,7 @@ Future<void> markSession(
         action: SnackBarAction(label: l.undo, onPressed: undo),
       ),
     );
+  return true;
 }
 
 /// Show in Week: Week at [session]'s week and hour, with its tile pulsing.
