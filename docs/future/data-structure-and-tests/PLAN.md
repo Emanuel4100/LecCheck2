@@ -1,6 +1,6 @@
 # A better data structure and test suite
 
-**Status:** built (2.4.0-beta), decided 2026-12-21, done 2026-12-22. **Research:** 2026-12-21, in
+**Status:** building (2.4.0-beta), decided 2026-12-21; every step done 2026-12-22. **Research:** 2026-12-21, in
 [RESEARCH.md](RESEARCH.md). Ask the owner before building anything beyond the steps below.
 
 ## In simple words

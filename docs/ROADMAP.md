@@ -328,9 +328,15 @@ In this order:
    canceled; the holiday icon only at the top of the column, not by the day's name; a thin
    line between the days on top, like the grid's below. Today's circle stays round.
    Built 2026-12-22.
-6. **A subject for each class**.
-7. **"Count as attended"** on a Watched or Read the summary class, for courses whose
-   requirement doesn't count recordings (the default).
+6. **A subject for each class** ([plan](future/class-subject/PLAN.md), decided
+   2026-12-22): typed in the class's sheet above Notes; shown on Home's card, the class
+   cards and Week's desktop tooltip, and found by search; not on Week's tiles or in
+   reminders.
+7. **"Count as attended"** on a Watched or Read the summary class
+   ([plan](future/count-as-attended/PLAN.md), decided 2026-12-22): a switch under the
+   status buttons ("The lecturer accepted it"); it counts as attended in the main number,
+   the rings and requirements, and keeps its recording color in Stats. Items 6 and 7 are
+   one database change (schema v7).
 8. **Show in Week** from a session (left from 2.3.0-beta): Week moves to its week and hour
    and the tile pulses. When it comes back: a ring pulses 3 times around the tile (about
    2 s), steady with "remove animations"; big windows also select it in the side panel
