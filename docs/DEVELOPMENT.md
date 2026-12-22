@@ -89,7 +89,14 @@ Server (from `server/`): `npm test`, `npm run typecheck`, `npx wrangler dev`.
    `schedule_repository.dart`. Rows synced by older app versions, and older backups and
    automatic backups, don't have it and must still load. Older app versions ignore fields
    they don't know.
-6. A new synced table: add it to `SYNCED_TABLES` in `server/src/protocol.ts` and to the
+6. A new column in `session_overrides` (a per-class field): give it two sample values in
+   `_samples` of `test/core/class_fields_test.dart`, which fails until it has them. Its
+   tests then check the field survives every change that moves classes (the course
+   editor's "All weeks" and "From this week on", dragging on Week and Undo, a move onto a
+   record that's empty or has its own values, a one-week move) and reaches another device.
+   A column whose default isn't `null` or `''` (a bool, a number) needs its own case in
+   the merge of `_moveHistory`, as `excluded` has.
+7. A new synced table: add it to `SYNCED_TABLES` in `server/src/protocol.ts` and to the
    repository's adapters. The server stores rows as JSON, so new columns need no server
    change.
 

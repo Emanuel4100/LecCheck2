@@ -315,6 +315,9 @@ In this order:
    the catch-up is complete. Background HTTP syncs keep the cursor. 2.3.0-beta devices do
    it once after updating to 2.4.0-beta.
 3. A test helper that checks every per-class field survives the changes that move classes.
+   Built 2026-12-22 (`test/core/class_fields_test.dart`): the fields are read from a
+   record the app makes, so a new column fails until it has two sample values, and then
+   every move checks it, on this device and on another one through sync.
 4. **The data rules, written down** in ARCHITECTURE.md: anything added many times gets one
    row per item (no JSON lists for new things); a new table goes into the server's
    `SYNCED_TABLES` and is deployed before the app; which settings sync (looks and

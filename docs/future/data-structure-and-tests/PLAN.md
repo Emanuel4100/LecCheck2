@@ -17,7 +17,8 @@ per-class field survives moving a class, and the rules for adding data are writt
    Built 2026-12-21.
 2. The full download after the schema grows (RESEARCH.md, option 1; the "data shape"
    number is the schema version). Built 2026-12-21.
-3. The test helper for per-class fields and moves.
+3. The test helper for per-class fields and moves. Built 2026-12-22
+   (`test/core/class_fields_test.dart`).
 4. The rules in ARCHITECTURE.md (RESEARCH.md, "Adding things later").
 
 ## Not now
