@@ -59,6 +59,7 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
         c?.code,
         c?.lecturer,
         o.location,
+        o.subject,
         o.notes,
         o.recordingUrl,
       ].any((s) => s != null && s.toLowerCase().contains(query));

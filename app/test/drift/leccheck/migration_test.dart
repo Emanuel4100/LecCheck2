@@ -12,6 +12,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
+import 'generated/schema_v7.dart' as v7;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -34,10 +35,11 @@ void main() {
   });
 
   // What the upgraded database must hold: everything as before, courses
-  // without a short name, contacts or Panopto folders, unsynced changes still waiting.
-  Future<void> expectKept(v6.DatabaseAtV6 db) async {
+  // without a short name, contacts or Panopto folders, unsynced changes still
+  // waiting.
+  Future<void> expectKept(v7.DatabaseAtV7 db) async {
     expect(await db.select(db.semesters).get(), [
-      const v6.SemestersData(
+      const v7.SemestersData(
         id: 'sem',
         deleted: 0,
         updatedAt: 1,
@@ -49,7 +51,7 @@ void main() {
       ),
     ]);
     expect(await db.select(db.courses).get(), [
-      const v6.CoursesData(
+      const v7.CoursesData(
         id: 'c1',
         deleted: 0,
         updatedAt: 1,
@@ -68,7 +70,7 @@ void main() {
       ),
     ]);
     expect(await db.select(db.outbox).get(), [
-      const v6.OutboxData(
+      const v7.OutboxData(
         seq: 1,
         tbl: 'courses',
         rowId: 'c1',
@@ -78,16 +80,16 @@ void main() {
       ),
     ]);
     expect(await db.select(db.syncMeta).get(), [
-      const v6.SyncMetaData(key: 'lastVersion', value: '42'),
+      const v7.SyncMetaData(key: 'lastVersion', value: '42'),
     ]);
   }
 
   test('data from v2.0.0-beta.2 (v1) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 1,
-      newVersion: 6,
+      newVersion: 7,
       createOld: v1.DatabaseAtV1.new,
-      createNew: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch
@@ -143,9 +145,9 @@ void main() {
   test('data from v2.0.0-beta.3 (v2) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 2,
-      newVersion: 6,
+      newVersion: 7,
       createOld: v2.DatabaseAtV2.new,
-      createNew: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch
@@ -202,9 +204,9 @@ void main() {
   test('data from v2.0.0-beta.10 (v3) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 3,
-      newVersion: 6,
+      newVersion: 7,
       createOld: v3.DatabaseAtV3.new,
-      createNew: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch
@@ -271,7 +273,7 @@ void main() {
         await expectKept(db);
         // Marked sessions still count.
         expect(await db.select(db.sessionOverrides).get(), [
-          const v6.SessionOverridesData(
+          const v7.SessionOverridesData(
             id: 'm1_20261018',
             deleted: 0,
             updatedAt: 1,
@@ -280,6 +282,7 @@ void main() {
             status: 'attended',
             notes: '',
             excluded: 0,
+            subject: '',
           ),
         ]);
       },
@@ -289,9 +292,9 @@ void main() {
   test('data from v2.0.0-beta.19 (v5) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 5,
-      newVersion: 6,
+      newVersion: 7,
       createOld: v5.DatabaseAtV5.new,
-      createNew: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch
@@ -332,7 +335,7 @@ void main() {
         // Links pasted before stay the user's; nothing found yet, no group
         // chosen yet.
         expect(await db.select(db.meetings).get(), [
-          const v6.MeetingsData(
+          const v7.MeetingsData(
             id: 'm1',
             deleted: 0,
             updatedAt: 1,
@@ -349,7 +352,7 @@ void main() {
           ),
         ]);
         expect(await db.select(db.sessionOverrides).get(), [
-          const v6.SessionOverridesData(
+          const v7.SessionOverridesData(
             id: 'm1_20261105',
             deleted: 0,
             updatedAt: 1,
@@ -360,6 +363,62 @@ void main() {
             recordingUrl:
                 'https://example.panopto.eu/Panopto/Pages/Viewer.aspx?id=1',
             excluded: 0,
+            subject: '',
+          ),
+        ]);
+      },
+    );
+  });
+
+  test('data from 2.3.0-beta (v6) survives the upgrade', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 6,
+      newVersion: 7,
+      createOld: v6.DatabaseAtV6.new,
+      createNew: v7.DatabaseAtV7.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, db) {
+        batch.insert(
+          db.sessionOverrides,
+          const v6.SessionOverridesData(
+            id: 'm1_20261105',
+            deleted: 0,
+            updatedAt: 1,
+            meetingId: 'm1',
+            originalDate: '2026-11-05',
+            status: 'watched',
+            notes: 'Chapter 3',
+            recordingUrl: '',
+            movedDate: '2026-11-06',
+            movedStartMin: 615,
+            movedEndMin: 705,
+            movedLocation: 'Room 2',
+            excluded: 1,
+            recordingFound:
+                'https://example.panopto.eu/Panopto/Pages/Viewer.aspx?id=2',
+          ),
+        );
+      },
+      validateItems: (db) async {
+        // Every field of the class as it was, and no subject yet.
+        expect(await db.select(db.sessionOverrides).get(), [
+          const v7.SessionOverridesData(
+            id: 'm1_20261105',
+            deleted: 0,
+            updatedAt: 1,
+            meetingId: 'm1',
+            originalDate: '2026-11-05',
+            status: 'watched',
+            notes: 'Chapter 3',
+            recordingUrl: '',
+            movedDate: '2026-11-06',
+            movedStartMin: 615,
+            movedEndMin: 705,
+            movedLocation: 'Room 2',
+            excluded: 1,
+            recordingFound:
+                'https://example.panopto.eu/Panopto/Pages/Viewer.aspx?id=2',
+            subject: '',
           ),
         ]);
       },

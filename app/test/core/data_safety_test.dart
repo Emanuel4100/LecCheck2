@@ -908,18 +908,22 @@ void main() {
 
   group('sessions that don\'t count (database v4)', () {
     // A marked session as v2.0.0-beta.10 and older store and send it.
-    Map<String, Object?> older(String date) => _row(
-      SessionOverrideRow(
-        id: sessionId('m1', LocalDate.parse(date)),
-        deleted: false,
-        updatedAt: 0,
-        meetingId: 'm1',
-        originalDate: date,
-        status: 'attended',
-        notes: '',
-        excluded: false,
-      ),
-    )..remove('excluded');
+    Map<String, Object?> older(String date) =>
+        _row(
+            SessionOverrideRow(
+              id: sessionId('m1', LocalDate.parse(date)),
+              deleted: false,
+              updatedAt: 0,
+              meetingId: 'm1',
+              originalDate: date,
+              status: 'attended',
+              notes: '',
+              excluded: false,
+              subject: '',
+            ),
+          )
+          ..remove('excluded')
+          ..remove('subject');
 
     Future<SessionOverrideRow> overrideRow(String date) =>
         (db.select(db.sessionOverrides)..where(

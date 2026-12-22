@@ -370,6 +370,7 @@ class SessionOverride {
     this.movedLocation,
     this.excluded = false,
     this.recordingFound,
+    this.subject = '',
   });
 
   final String meetingId;
@@ -387,6 +388,9 @@ class SessionOverride {
 
   /// A link found in Panopto; [recordingUrl] (the user's) wins over it.
   final String? recordingFound;
+
+  /// What the class was about, one line, or ''.
+  final String subject;
 
   /// The link the session shows: the user's, or else the one found.
   String? get recordingLink => recordingUrl ?? recordingFound;

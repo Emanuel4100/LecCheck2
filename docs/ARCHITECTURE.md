@@ -55,7 +55,7 @@ arriving already deleted get 0).
 | `semesters` | name, startDate, endDate, weekStart (ISO weekday), visibleDays (bitmask) |
 | `courses` | semesterId, name, code, lecturer, colorKey, website, notes, links (JSON), sortOrder, panoptoFolders |
 | `meetings` | courseId, type, kind (`weekly`/`once`), weekday or date, startMin, endMin, location, intervalWeeks (1/2), validFrom, validUntil, links, panoptoGroup |
-| `session_overrides` | **id = `{meetingId}_{yyyymmdd}`** of the original date; status, notes, recordingUrl (the user's; `''` = removed), recordingFound (from Panopto, shown only while recordingUrl is null), moved date/start/end/location, excluded (left out of attendance) |
+| `session_overrides` | **id = `{meetingId}_{yyyymmdd}`** of the original date; status, notes, recordingUrl (the user's; `''` = removed), recordingFound (from Panopto, shown only while recordingUrl is null), moved date/start/end/location, excluded (left out of attendance), subject (one line on what it was about; v7) |
 | `no_class_ranges` | semesterId, start, end, label |
 | `requirements` | courseId, type (null = all), minPercent, recordingsCount |
 | `user_settings` | single row `me`: use24h (null = follow device), meetingNumbers |

@@ -74,13 +74,16 @@ class SessionSheet extends ConsumerStatefulWidget {
 }
 
 class _SessionSheetState extends ConsumerState<SessionSheet> {
+  final _subject = TextEditingController();
   final _notes = TextEditingController();
   final _recording = TextEditingController();
 
   /// What the last Find in Panopto said.
   String? _findNote;
+  final _subjectFocus = FocusNode();
   final _notesFocus = FocusNode();
   final _recordingFocus = FocusNode();
+  Timer? _subjectTimer;
   Timer? _notesTimer;
   Timer? _recordingTimer;
   Occurrence? _last;
@@ -179,8 +182,10 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
   @override
   void dispose() {
     _flush();
+    _subject.dispose();
     _notes.dispose();
     _recording.dispose();
+    _subjectFocus.dispose();
     _notesFocus.dispose();
     _recordingFocus.dispose();
     super.dispose();
@@ -189,6 +194,10 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
   void _flush() {
     final session = _last;
     if (session == null) return;
+    if (_subjectTimer?.isActive ?? false) {
+      _subjectTimer!.cancel();
+      _repo.setSessionSubject(session, _subject.text);
+    }
     if (_notesTimer?.isActive ?? false) {
       _notesTimer!.cancel();
       _repo.setSessionNotes(session, _notes.text);
@@ -202,6 +211,9 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
   /// Keeps the text fields in sync with the database without clobbering what
   /// the user is typing.
   void _syncControllers(Occurrence session) {
+    if (!_subjectFocus.hasFocus && _subject.text != session.subject) {
+      _subject.text = session.subject;
+    }
     if (!_notesFocus.hasFocus && _notes.text != session.notes) {
       _notes.text = session.notes;
     }
@@ -372,6 +384,28 @@ class _SessionSheetState extends ConsumerState<SessionSheet> {
               ),
             ],
             const SizedBox(height: 20),
+            TextField(
+              controller: _subject,
+              focusNode: _subjectFocus,
+              maxLength: subjectMaxLength,
+              buildCounter: notesCounter,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: l.sessionSubject,
+                hintText: l.sessionSubjectHint,
+                prefixIcon: const Icon(LecIcons.subject),
+              ),
+              onChanged: (text) {
+                _subjectTimer?.cancel();
+                _subjectTimer = Timer(
+                  const Duration(milliseconds: 600),
+                  () => repo.setSessionSubject(session, text),
+                );
+              },
+              onSubmitted: (_) => _flush(),
+            ),
+            const SizedBox(height: 12),
             TextField(
               controller: _notes,
               focusNode: _notesFocus,

@@ -244,7 +244,7 @@ class ScheduleRepository {
   late final _overrides = _Adapter<SessionOverrideRow>(
     db.sessionOverrides,
     SessionOverrideRow.fromJson,
-    added: const {'excluded': false},
+    added: const {'excluded': false, 'subject': ''},
     check: (r) => r.toDomain(),
   );
   late final _noClass = _Adapter<NoClassRangeRow>(
@@ -627,6 +627,10 @@ class ScheduleRepository {
 
   Future<void> setSessionNotes(Occurrence session, String notes) =>
       db.transaction(() => _patchOverride(session, {'notes': notes}));
+
+  /// Sets what [session] was about (one line, trimmed; `''` clears it).
+  Future<void> setSessionSubject(Occurrence session, String subject) => db
+      .transaction(() => _patchOverride(session, {'subject': subject.trim()}));
 
   /// Sets the link typed or pasted into a session: the user's own, shown
   /// instead of one found in Panopto. Clearing the field stores `''` (no
@@ -1299,6 +1303,7 @@ class ScheduleRepository {
       originalDate: originalDate.toIso(),
       notes: '',
       excluded: false,
+      subject: '',
     ).toJson()..remove('updatedAt');
     final full = {...fresh, ...patch};
     await _write(_overrides, full, full);

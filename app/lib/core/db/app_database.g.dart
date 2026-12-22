@@ -2420,6 +2420,18 @@ class $SessionOverridesTable extends SessionOverrides
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _subjectMeta = const VerificationMeta(
+    'subject',
+  );
+  @override
+  late final GeneratedColumn<String> subject = GeneratedColumn<String>(
+    'subject',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2436,6 +2448,7 @@ class $SessionOverridesTable extends SessionOverrides
     movedLocation,
     excluded,
     recordingFound,
+    subject,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2554,6 +2567,12 @@ class $SessionOverridesTable extends SessionOverrides
         ),
       );
     }
+    if (data.containsKey('subject')) {
+      context.handle(
+        _subjectMeta,
+        subject.isAcceptableOrUnknown(data['subject']!, _subjectMeta),
+      );
+    }
     return context;
   }
 
@@ -2619,6 +2638,10 @@ class $SessionOverridesTable extends SessionOverrides
         DriftSqlType.string,
         data['${effectivePrefix}recording_found'],
       ),
+      subject: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject'],
+      )!,
     );
   }
 
@@ -2657,6 +2680,9 @@ class SessionOverrideRow extends DataClass
   /// columns, so a found link never overwrites a pasted one in sync, even
   /// when the paste reaches the server later.
   final String? recordingFound;
+
+  /// What the class was about, one line ("Hash tables"; schema v7).
+  final String subject;
   const SessionOverrideRow({
     required this.id,
     required this.deleted,
@@ -2672,6 +2698,7 @@ class SessionOverrideRow extends DataClass
     this.movedLocation,
     required this.excluded,
     this.recordingFound,
+    required this.subject,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2704,6 +2731,7 @@ class SessionOverrideRow extends DataClass
     if (!nullToAbsent || recordingFound != null) {
       map['recording_found'] = Variable<String>(recordingFound);
     }
+    map['subject'] = Variable<String>(subject);
     return map;
   }
 
@@ -2737,6 +2765,7 @@ class SessionOverrideRow extends DataClass
       recordingFound: recordingFound == null && nullToAbsent
           ? const Value.absent()
           : Value(recordingFound),
+      subject: Value(subject),
     );
   }
 
@@ -2760,6 +2789,7 @@ class SessionOverrideRow extends DataClass
       movedLocation: serializer.fromJson<String?>(json['movedLocation']),
       excluded: serializer.fromJson<bool>(json['excluded']),
       recordingFound: serializer.fromJson<String?>(json['recordingFound']),
+      subject: serializer.fromJson<String>(json['subject']),
     );
   }
   @override
@@ -2780,6 +2810,7 @@ class SessionOverrideRow extends DataClass
       'movedLocation': serializer.toJson<String?>(movedLocation),
       'excluded': serializer.toJson<bool>(excluded),
       'recordingFound': serializer.toJson<String?>(recordingFound),
+      'subject': serializer.toJson<String>(subject),
     };
   }
 
@@ -2798,6 +2829,7 @@ class SessionOverrideRow extends DataClass
     Value<String?> movedLocation = const Value.absent(),
     bool? excluded,
     Value<String?> recordingFound = const Value.absent(),
+    String? subject,
   }) => SessionOverrideRow(
     id: id ?? this.id,
     deleted: deleted ?? this.deleted,
@@ -2819,6 +2851,7 @@ class SessionOverrideRow extends DataClass
     recordingFound: recordingFound.present
         ? recordingFound.value
         : this.recordingFound,
+    subject: subject ?? this.subject,
   );
   SessionOverrideRow copyWithCompanion(SessionOverridesCompanion data) {
     return SessionOverrideRow(
@@ -2848,6 +2881,7 @@ class SessionOverrideRow extends DataClass
       recordingFound: data.recordingFound.present
           ? data.recordingFound.value
           : this.recordingFound,
+      subject: data.subject.present ? data.subject.value : this.subject,
     );
   }
 
@@ -2867,7 +2901,8 @@ class SessionOverrideRow extends DataClass
           ..write('movedEndMin: $movedEndMin, ')
           ..write('movedLocation: $movedLocation, ')
           ..write('excluded: $excluded, ')
-          ..write('recordingFound: $recordingFound')
+          ..write('recordingFound: $recordingFound, ')
+          ..write('subject: $subject')
           ..write(')'))
         .toString();
   }
@@ -2888,6 +2923,7 @@ class SessionOverrideRow extends DataClass
     movedLocation,
     excluded,
     recordingFound,
+    subject,
   );
   @override
   bool operator ==(Object other) =>
@@ -2906,7 +2942,8 @@ class SessionOverrideRow extends DataClass
           other.movedEndMin == this.movedEndMin &&
           other.movedLocation == this.movedLocation &&
           other.excluded == this.excluded &&
-          other.recordingFound == this.recordingFound);
+          other.recordingFound == this.recordingFound &&
+          other.subject == this.subject);
 }
 
 class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
@@ -2924,6 +2961,7 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
   final Value<String?> movedLocation;
   final Value<bool> excluded;
   final Value<String?> recordingFound;
+  final Value<String> subject;
   final Value<int> rowid;
   const SessionOverridesCompanion({
     this.id = const Value.absent(),
@@ -2940,6 +2978,7 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
     this.movedLocation = const Value.absent(),
     this.excluded = const Value.absent(),
     this.recordingFound = const Value.absent(),
+    this.subject = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SessionOverridesCompanion.insert({
@@ -2957,6 +2996,7 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
     this.movedLocation = const Value.absent(),
     this.excluded = const Value.absent(),
     this.recordingFound = const Value.absent(),
+    this.subject = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        meetingId = Value(meetingId),
@@ -2976,6 +3016,7 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
     Expression<String>? movedLocation,
     Expression<bool>? excluded,
     Expression<String>? recordingFound,
+    Expression<String>? subject,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2993,6 +3034,7 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
       if (movedLocation != null) 'moved_location': movedLocation,
       if (excluded != null) 'excluded': excluded,
       if (recordingFound != null) 'recording_found': recordingFound,
+      if (subject != null) 'subject': subject,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3012,6 +3054,7 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
     Value<String?>? movedLocation,
     Value<bool>? excluded,
     Value<String?>? recordingFound,
+    Value<String>? subject,
     Value<int>? rowid,
   }) {
     return SessionOverridesCompanion(
@@ -3029,6 +3072,7 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
       movedLocation: movedLocation ?? this.movedLocation,
       excluded: excluded ?? this.excluded,
       recordingFound: recordingFound ?? this.recordingFound,
+      subject: subject ?? this.subject,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3078,6 +3122,9 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
     if (recordingFound.present) {
       map['recording_found'] = Variable<String>(recordingFound.value);
     }
+    if (subject.present) {
+      map['subject'] = Variable<String>(subject.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3101,6 +3148,7 @@ class SessionOverridesCompanion extends UpdateCompanion<SessionOverrideRow> {
           ..write('movedLocation: $movedLocation, ')
           ..write('excluded: $excluded, ')
           ..write('recordingFound: $recordingFound, ')
+          ..write('subject: $subject, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6236,6 +6284,7 @@ typedef $$SessionOverridesTableCreateCompanionBuilder =
       Value<String?> movedLocation,
       Value<bool> excluded,
       Value<String?> recordingFound,
+      Value<String> subject,
       Value<int> rowid,
     });
 typedef $$SessionOverridesTableUpdateCompanionBuilder =
@@ -6254,6 +6303,7 @@ typedef $$SessionOverridesTableUpdateCompanionBuilder =
       Value<String?> movedLocation,
       Value<bool> excluded,
       Value<String?> recordingFound,
+      Value<String> subject,
       Value<int> rowid,
     });
 
@@ -6333,6 +6383,11 @@ class $$SessionOverridesTableFilterComposer
 
   ColumnFilters<String> get recordingFound => $composableBuilder(
     column: $table.recordingFound,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subject => $composableBuilder(
+    column: $table.subject,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6415,6 +6470,11 @@ class $$SessionOverridesTableOrderingComposer
     column: $table.recordingFound,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SessionOverridesTableAnnotationComposer
@@ -6479,6 +6539,9 @@ class $$SessionOverridesTableAnnotationComposer
     column: $table.recordingFound,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => column);
 }
 
 class $$SessionOverridesTableTableManager
@@ -6532,6 +6595,7 @@ class $$SessionOverridesTableTableManager
                 Value<String?> movedLocation = const Value.absent(),
                 Value<bool> excluded = const Value.absent(),
                 Value<String?> recordingFound = const Value.absent(),
+                Value<String> subject = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SessionOverridesCompanion(
                 id: id,
@@ -6548,6 +6612,7 @@ class $$SessionOverridesTableTableManager
                 movedLocation: movedLocation,
                 excluded: excluded,
                 recordingFound: recordingFound,
+                subject: subject,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6566,6 +6631,7 @@ class $$SessionOverridesTableTableManager
                 Value<String?> movedLocation = const Value.absent(),
                 Value<bool> excluded = const Value.absent(),
                 Value<String?> recordingFound = const Value.absent(),
+                Value<String> subject = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SessionOverridesCompanion.insert(
                 id: id,
@@ -6582,6 +6648,7 @@ class $$SessionOverridesTableTableManager
                 movedLocation: movedLocation,
                 excluded: excluded,
                 recordingFound: recordingFound,
+                subject: subject,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

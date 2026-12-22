@@ -1793,6 +1793,7 @@ class _GridTile extends ConsumerWidget {
       waitDuration: const Duration(milliseconds: 500),
       message: [
         course?.name ?? '',
+        if (session.subject.isNotEmpty) session.subject,
         '${sessionTitle(session, l, numbers: false)} · '
             '${fmt.timeRange(session.startMin, session.endMin)}',
         if (session.location.isNotEmpty) session.location,

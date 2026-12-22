@@ -24,6 +24,7 @@ class Occurrence {
     required this.recordingUrl,
     this.excluded = false,
     this.recordingAuto = false,
+    this.subject = '',
   });
 
   final String id;
@@ -63,6 +64,9 @@ class Occurrence {
   /// course doesn't take attendance in (e.g. the first lecture).
   final bool excluded;
 
+  /// What the class was about, one line ("Chapter 3"), or ''.
+  final String subject;
+
   DateTime get start => date.at(startMin);
   DateTime get end => date.at(endMin);
 
@@ -94,7 +98,8 @@ class Occurrence {
       other.notes == notes &&
       other.recordingUrl == recordingUrl &&
       other.recordingAuto == recordingAuto &&
-      other.excluded == excluded;
+      other.excluded == excluded &&
+      other.subject == subject;
 
   @override
   int get hashCode => Object.hash(
@@ -111,6 +116,7 @@ class Occurrence {
     recordingUrl,
     recordingAuto,
     excluded,
+    subject,
   );
 
   @override

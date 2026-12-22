@@ -106,7 +106,10 @@ class SessionTile extends ConsumerWidget {
             padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 8, 12),
             child: Row(
               children: [
-                ColorBar(color: tone.accent, height: 44),
+                ColorBar(
+                  color: tone.accent,
+                  height: session.subject.isEmpty ? 44 : 62,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -175,6 +178,13 @@ class SessionTile extends ConsumerWidget {
                           ],
                         ],
                       ),
+                      if (session.subject.isNotEmpty)
+                        Text(
+                          session.subject,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodyMedium,
+                        ),
                       const SizedBox(height: 2),
                       _SessionDetails(
                         lead: lead,

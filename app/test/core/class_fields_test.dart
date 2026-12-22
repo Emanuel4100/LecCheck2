@@ -36,6 +36,7 @@ const _samples = <String, (Object, Object)>{
   'movedEndMin': (540, 960),
   'movedLocation': ('Room 2', 'Room 3'),
   'excluded': (true, true),
+  'subject': ('Limits', 'Derivatives'),
 };
 
 /// Fields a one-week move (Week's "This week only", the session's Move)

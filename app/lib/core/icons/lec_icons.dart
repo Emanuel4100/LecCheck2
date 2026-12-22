@@ -52,6 +52,7 @@ abstract final class LecIcons {
   static const date = Icons.event_outlined;
   static const addDate = Icons.more_time_rounded;
   static const notes = Icons.sticky_note_2_outlined;
+  static const subject = Icons.subject_rounded;
   static const lecturer = Icons.person_outline_rounded;
   static const contacts = Icons.contacts_outlined;
   static const email = Icons.mail_outline_rounded;

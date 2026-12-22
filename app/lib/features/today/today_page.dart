@@ -347,6 +347,17 @@ class _HeroSession extends ConsumerWidget {
                     color: tone.onContainer,
                   ),
                 ),
+                if (session.subject.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    session.subject,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: tone.onContainer,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 4),
                 Text(
                   joinDetails([

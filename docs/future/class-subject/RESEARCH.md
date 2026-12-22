@@ -5,7 +5,7 @@ November version of this feature (below).
 
 ## In simple words
 
-Each class gets one short line saying what it was about ("Hash tables", "Midterm
+Each class gets one short line saying what it was about ("Chapter 3", "Midterm
 review"). You type it in the class's sheet, before or after the class, and it shows
 wherever the class shows. Today the only place for that is the class's note, which is
 hidden behind an icon and meant for longer text.
@@ -59,7 +59,7 @@ did:
 | Class cards (course page, All sessions, Needs marking) | 1 line under the name | |
 | Week's tiles | little: name, room, time | something has to give way on short tiles |
 | Week's desktop tooltip and side panel | plenty | |
-| Before-class reminder | the notification's text | "Data Structures · Hash tables, in Taub 2" |
+| Before-class reminder | the notification's text | "Data Structures · Chapter 3, in Taub 2" |
 | Android home-screen widget | 1 short line | `core/home_widget/today_widget.dart` |
 | All sessions' search | none needed | |
 

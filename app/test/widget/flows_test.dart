@@ -496,7 +496,8 @@ void main() {
     await tester.ensureVisible(find.text('Recording link'));
     await _settle(tester);
     expect(find.text('Recording link'), findsOneWidget);
-    expect(find.byType(TextField), findsOneWidget); // only the notes
+    // Only the subject and the notes: no field for the link.
+    expect(find.byType(TextField), findsNWidgets(2));
     expect(find.text('https://example.com/rec'), findsNothing);
 
     await tester.tap(find.byTooltip('Edit'));

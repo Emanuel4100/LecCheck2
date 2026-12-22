@@ -232,6 +232,7 @@ class _LegacyTables {
             notes: notes,
             recordingUrl: recording?.isEmpty ?? true ? null : recording,
             excluded: false,
+            subject: '',
           ),
         );
       }

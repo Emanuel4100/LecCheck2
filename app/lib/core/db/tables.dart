@@ -105,6 +105,9 @@ class SessionOverrides extends Table with SyncedRow {
   /// columns, so a found link never overwrites a pasted one in sync, even
   /// when the paste reaches the server later.
   TextColumn get recordingFound => text().nullable()();
+
+  /// What the class was about, one line ("Chapter 3"; schema v7).
+  TextColumn get subject => text().withDefault(const Constant(''))();
 }
 
 @DataClassName('NoClassRangeRow')

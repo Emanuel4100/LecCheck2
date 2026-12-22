@@ -162,6 +162,7 @@ extension SessionOverrideRowMapping on SessionOverrideRow {
     movedLocation: movedLocation,
     excluded: excluded,
     recordingFound: recordingFound,
+    subject: subject,
   );
 }
 

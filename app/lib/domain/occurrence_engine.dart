@@ -64,6 +64,7 @@ abstract final class OccurrenceEngine {
                 override?.recordingUrl == null &&
                 override?.recordingFound != null,
             excluded: override?.excluded ?? false,
+            subject: override?.subject ?? '',
           ),
         );
       }
@@ -188,5 +189,6 @@ abstract final class OccurrenceEngine {
     recordingUrl: o.recordingUrl,
     recordingAuto: o.recordingAuto,
     excluded: o.excluded,
+    subject: o.subject,
   );
 }

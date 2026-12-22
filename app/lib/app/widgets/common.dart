@@ -259,12 +259,16 @@ class Centered extends StatelessWidget {
 /// 32 KB, and a longer note would be refused by the server every time.
 const notesMaxLength = 10000;
 
-/// The character count of a notes field, shown only near [notesMaxLength].
+/// A class's subject is one line.
+const subjectMaxLength = 120;
+
+/// The character count of a notes or subject field, shown only near its
+/// `maxLength`.
 Widget? notesCounter(
   BuildContext context, {
   required int currentLength,
   required int? maxLength,
   required bool isFocused,
-}) => currentLength < notesMaxLength * 0.9
+}) => currentLength < (maxLength ?? notesMaxLength) * 0.9
     ? null
     : Text('$currentLength / $maxLength');
