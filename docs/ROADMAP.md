@@ -358,6 +358,8 @@ In this order:
 
 The Hebrew of every 2.4.0-beta string (11) was reviewed by the owner on 2026-12-22
 (review page, round 2026-12-22, all marked OK; Show in Week is "הצג בלוח השבועי").
+On 2026-12-23 the owner reworded the marks (round 2026-12-23, 27 strings, all OK): the
+buttons say what you did ("נכחתי", "פספסתי"), a marked class "נוכח", "נעדר".
 
 Taken out of 2.4.0-beta on 2026-12-22 (the owner's choice): **"Count as attended"**
 ([plan](future/count-as-attended/PLAN.md), on hold, decided and kept as it is), a switch

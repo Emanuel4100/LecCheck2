@@ -27,6 +27,9 @@
   first ("This class hasn't started yet. Mark it as attended anyway?"), wherever you mark
   it: its details, a swipe, long-press or right-click. Skipping or canceling a class ahead
   of time doesn't ask.
+- **The marks in Hebrew** say what you did: the buttons are נכחתי, פספסתי, צפיתי בהקלטה,
+  קראתי סיכום, דילגתי and בוטל, and a marked class says נוכח, נעדר, נצפתה הקלטה, נקרא
+  סיכום, דולג or בוטל; the sentences that name a mark follow (the owner's wording).
 - **A smooth light/dark switch**: switching between light and dark, or to another color
   theme, no longer stutters (about half of its frames were lost on a 100 Hz screen). The
   new colors are drawn once and the old ones fade out. With "remove animations" it

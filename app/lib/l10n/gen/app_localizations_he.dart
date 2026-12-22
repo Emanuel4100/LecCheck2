@@ -99,56 +99,56 @@ class AppLocalizationsHe extends AppLocalizations {
   String get typeOther => 'אחר';
 
   @override
-  String get statusPending => 'טרם סומן';
+  String get statusPending => 'ממתין לסימון';
 
   @override
-  String get statusAttended => 'נוכחות';
+  String get statusAttended => 'נוכח';
 
   @override
-  String get statusWatched => 'נצפה בהקלטה';
+  String get statusWatched => 'נצפתה הקלטה';
 
   @override
-  String get statusSummary => 'נקרא הסיכום';
+  String get statusSummary => 'נקרא סיכום';
 
   @override
-  String get statusMissed => 'היעדרות';
+  String get statusMissed => 'נעדר';
 
   @override
-  String get statusSkipped => 'דילוג';
+  String get statusSkipped => 'דולג';
 
   @override
-  String get statusCanceled => 'מבוטל';
+  String get statusCanceled => 'בוטל';
 
   @override
   String get statusCanceledHoliday => 'אין שיעור';
 
   @override
-  String get markAttended => 'נוכחות';
+  String get markAttended => 'נכחתי';
 
   @override
-  String get markMissed => 'היעדרות';
+  String get markMissed => 'פספסתי';
 
   @override
-  String get markWatched => 'צפייה בהקלטה';
+  String get markWatched => 'צפיתי בהקלטה';
 
   @override
-  String get markSummary => 'קריאת סיכום';
+  String get markSummary => 'קראתי סיכום';
 
   @override
-  String get markSkipped => 'דילוג';
+  String get markSkipped => 'דילגתי';
 
   @override
-  String get markCanceled => 'מבוטל';
+  String get markCanceled => 'בוטל';
 
   @override
-  String get clearStatus => 'הסרת הסימון';
+  String get clearStatus => 'נקה סימון';
 
   @override
   String get clearText => 'ניקוי';
 
   @override
   String markedAs(String status) {
-    return 'סומן: $status';
+    return 'סומן כ-$status';
   }
 
   @override
@@ -156,9 +156,8 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count מפגשים סומנו: $status',
-      two: 'שני מפגשים סומנו: $status',
-      one: 'מפגש אחד סומן: $status',
+      other: '$count מפגשים סומנו כ-$status',
+      one: 'מפגש אחד סומן כ-$status',
     );
     return '$_temp0';
   }
@@ -427,7 +426,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get allCaughtUpSubtitle => 'לכל מפגש שעבר יש סטטוס.';
 
   @override
-  String get markAllAttended => 'סימון הכול כנוכחות';
+  String get markAllAttended => 'סמן הכול כנכחתי';
 
   @override
   String get allCourses => 'כל הקורסים';
@@ -437,16 +436,15 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'לסמן $count מפגשים כנוכחות?',
-      two: 'לסמן שני מפגשים כנוכחות?',
-      one: 'לסמן מפגש אחד כנוכחות?',
+      other: 'לסמן $count מפגשים כנכחתי?',
+      one: 'לסמן מפגש אחד כנכחתי?',
     );
     return '$_temp0';
   }
 
   @override
   String get markAllConfirmBody =>
-      'כל המפגשים שממתינים לסימון, בכל הקורסים, יסומנו כנוכחות. אפשר לבטל מיד אחרי.';
+      'כל השיעורים שממתינים לסימון בכל הקורסים יסומנו כנכחתי. אפשר לבטל מיד אחר כך.';
 
   @override
   String get earlyAttendedTitle => 'המפגש עוד לא התחיל';
@@ -454,19 +452,19 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String earlyAttendedBody(String when, String date, String time) {
     String _temp0 = intl.Intl.selectLogic(when, {
-      'today': 'הוא מתחיל היום ב-$time.',
-      'tomorrow': 'הוא מתחיל מחר ב-$time.',
-      'other': 'הוא מתחיל ב$date, ב-$time.',
+      'today': 'השיעור מתחיל היום ב-$time.',
+      'tomorrow': 'השיעור מתחיל מחר ב-$time.',
+      'other': 'השיעור מתחיל ב-$date ב-$time.',
     });
-    return '$_temp0 לסמן אותו כנוכחות בכל זאת?';
+    return '$_temp0 לסמן כנכחתי בכל זאת?';
   }
 
   @override
-  String get earlyAttendedConfirm => 'סמן כנוכחות';
+  String get earlyAttendedConfirm => 'סמן כנכחתי';
 
   @override
   String markAllConfirmCourseBody(String course) {
-    return 'כל המפגשים של $course שממתינים לסימון יסומנו כנוכחות. אפשר לבטל מיד אחרי.';
+    return 'כל השיעורים של $course שממתינים לסימון יסומנו כנכחתי. אפשר לבטל מיד אחר כך.';
   }
 
   @override
@@ -600,7 +598,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get allSessions => 'כל המפגשים';
 
   @override
-  String get swipeHint => 'החלקה ימינה לנוכחות, שמאלה להיעדרות';
+  String get swipeHint => 'החלק ימינה — נכחתי, שמאלה — פספסתי';
 
   @override
   String get openLink => 'פתיחת קישור';
@@ -1109,7 +1107,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get statsNotMarked => 'טרם סומן';
+  String get statsNotMarked => 'לא סומן';
 
   @override
   String get statsToCome => 'עוד לא התקיימו';
@@ -1704,7 +1702,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get shortcutMark =>
-      'סימון המפגש הפתוח: נוכחות, היעדרות, צפייה בהקלטה, קריאת סיכום, דילוג, מבוטל';
+      'סמן מפגש פתוח: נכחתי, פספסתי, צפיתי, קראתי סיכום, דילגתי, ביטלתי';
 
   @override
   String get shortcutBack => 'סגירה / חזרה';
