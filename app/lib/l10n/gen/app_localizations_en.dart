@@ -449,6 +449,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every class waiting under Needs marking, in all your courses, will be marked Attended. You can undo right after.';
 
   @override
+  String get earlyAttendedTitle => 'This class hasn\'t started yet';
+
+  @override
+  String earlyAttendedBody(String when, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(when, {
+      'today': 'It starts today at $time.',
+      'tomorrow': 'It starts tomorrow at $time.',
+      'other': 'It starts on $date at $time.',
+    });
+    return '$_temp0 Mark it as attended anyway?';
+  }
+
+  @override
+  String get earlyAttendedConfirm => 'Mark attended';
+
+  @override
   String markAllConfirmCourseBody(String course) {
     return 'Every $course class waiting under Needs marking will be marked Attended. You can undo right after.';
   }
@@ -994,6 +1010,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get status => 'Status';
+
+  @override
+  String get sessionSubject => 'Subject';
+
+  @override
+  String get sessionSubjectHint => 'What was it about? e.g. Chapter 3';
 
   @override
   String get sessionNotes => 'Notes for this session';
@@ -1665,6 +1687,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goToCourse => 'Go to course';
+
+  @override
+  String get showInWeek => 'Show in Week';
 
   @override
   String get selectSessionHint => 'Select a session to see its details here';

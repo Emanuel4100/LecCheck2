@@ -233,6 +233,9 @@
   "allCourses": "כל הקורסים",
   "markAllConfirmTitle": "{count, plural, =1{לסמן מפגש אחד כנוכחות?} =2{לסמן שני מפגשים כנוכחות?} other{לסמן {count} מפגשים כנוכחות?}}",
   "markAllConfirmBody": "כל המפגשים שממתינים לסימון, בכל הקורסים, יסומנו כנוכחות. אפשר לבטל מיד אחרי.",
+  "earlyAttendedTitle": "המפגש עוד לא התחיל",
+  "earlyAttendedBody": "{when, select, today{הוא מתחיל היום ב-{time}.} tomorrow{הוא מתחיל מחר ב-{time}.} other{הוא מתחיל ב{date}, ב-{time}.}} לסמן אותו כנוכחות בכל זאת?",
+  "earlyAttendedConfirm": "סמן כנוכחות",
   "markAllConfirmCourseBody": "כל המפגשים של {course} שממתינים לסימון יסומנו כנוכחות. אפשר לבטל מיד אחרי.",
   "pastClassesTitle": "{count, plural, =1{שיעור אחד כבר התקיים} =2{שני שיעורים כבר התקיימו} other{{count} שיעורים כבר התקיימו}}",
   "@pastClassesTitle": {"placeholders": {"count": {"type": "int"}}},
@@ -413,6 +416,8 @@
   "applyFromThisWeek": "מהשבוע הזה והלאה",
   "sessionDetails": "מפגש",
   "status": "סטטוס",
+  "sessionSubject": "נושא",
+  "sessionSubjectHint": "על מה היה השיעור?",
   "sessionNotes": "הערות למפגש זה",
   "sessionNotesHint": "נושאים, שיעורי בית, תזכורות…",
   "recordingLink": "קישור להקלטה",
@@ -688,6 +693,7 @@
   "rightClickHint": "לחיצה ימנית על מפגש פותחת אפשרויות נוספות",
   "details": "פרטים",
   "goToCourse": "מעבר לקורס",
+  "showInWeek": "הצג בלוח השבועי",
   "selectSessionHint": "בחרו מפגש כדי לראות כאן את הפרטים שלו",
   "keyboardShortcuts": "קיצורי מקלדת",
   "keyboardShortcutsSubtitle": "אפשר להציג אותם בכל רגע עם F1",
@@ -1071,6 +1077,6 @@
   "newerDataTitle": "יש לעדכן את LecCheck כדי לפתוח את הנתונים",
   "newerDataBody": "הנתונים נפתחו לאחרונה בגרסה חדשה יותר של LecCheck מזו ({version}). הם בטוחים ולא שונה בהם דבר: אחרי עדכון של LecCheck הם ייפתחו כפי שהיו.",
   "newerDataAltStore": "אפשר לעדכן את LecCheck ב-AltStore או ב-SideStore.",
-  "newerDataNotFound": "לא נמצאה גרסה חדשה יותר של LecCheck. אפשר להתקין את החדשה ביותר מדף ההורדה.",
-  "newerDataDownloadPage": "דף ההורדה"
+  "newerDataNotFound": "לא נמצאה גרסה חדשה יותר של LecCheck. אפשר להתקין את החדשה ביותר מדף ההורדות.",
+  "newerDataDownloadPage": "דף ההורדות"
 }

@@ -247,6 +247,23 @@
     }
   },
   "markAllConfirmBody": "Every class waiting under Needs marking, in all your courses, will be marked Attended. You can undo right after.",
+  "earlyAttendedTitle": "This class hasn't started yet",
+  "earlyAttendedBody": "{when, select, today{It starts today at {time}.} tomorrow{It starts tomorrow at {time}.} other{It starts on {date} at {time}.}} Mark it as attended anyway?",
+  "@earlyAttendedBody": {
+    "description": "Asked before marking Attended a class that hasn't started. when: today, tomorrow or other (then date is the weekday and date).",
+    "placeholders": {
+      "when": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "earlyAttendedConfirm": "Mark attended",
   "markAllConfirmCourseBody": "Every {course} class waiting under Needs marking will be marked Attended. You can undo right after.",
   "@markAllConfirmCourseBody": {
     "placeholders": {
@@ -500,6 +517,8 @@
   "applyFromThisWeek": "From this week on",
   "sessionDetails": "Session",
   "status": "Status",
+  "sessionSubject": "Subject",
+  "sessionSubjectHint": "What was it about? e.g. Chapter 3",
   "sessionNotes": "Notes for this session",
   "sessionNotesHint": "Topics, homework, reminders…",
   "recordingLink": "Recording link",
@@ -831,6 +850,7 @@
   "rightClickHint": "Right-click a session for more options",
   "details": "Details",
   "goToCourse": "Go to course",
+  "showInWeek": "Show in Week",
   "selectSessionHint": "Select a session to see its details here",
   "keyboardShortcuts": "Keyboard shortcuts",
   "keyboardShortcutsSubtitle": "Press F1 to see them anytime",

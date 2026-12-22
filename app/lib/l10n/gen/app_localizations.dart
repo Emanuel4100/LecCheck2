@@ -812,6 +812,24 @@ abstract class AppLocalizations {
   /// **'Every class waiting under Needs marking, in all your courses, will be marked Attended. You can undo right after.'**
   String get markAllConfirmBody;
 
+  /// No description provided for @earlyAttendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This class hasn\'t started yet'**
+  String get earlyAttendedTitle;
+
+  /// Asked before marking Attended a class that hasn't started. when: today, tomorrow or other (then date is the weekday and date).
+  ///
+  /// In en, this message translates to:
+  /// **'{when, select, today{It starts today at {time}.} tomorrow{It starts tomorrow at {time}.} other{It starts on {date} at {time}.}} Mark it as attended anyway?'**
+  String earlyAttendedBody(String when, String date, String time);
+
+  /// No description provided for @earlyAttendedConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark attended'**
+  String get earlyAttendedConfirm;
+
   /// No description provided for @markAllConfirmCourseBody.
   ///
   /// In en, this message translates to:
@@ -1735,6 +1753,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get status;
+
+  /// No description provided for @sessionSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get sessionSubject;
+
+  /// No description provided for @sessionSubjectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What was it about? e.g. Chapter 3'**
+  String get sessionSubjectHint;
 
   /// No description provided for @sessionNotes.
   ///
@@ -2797,6 +2827,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to course'**
   String get goToCourse;
+
+  /// No description provided for @showInWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in Week'**
+  String get showInWeek;
 
   /// No description provided for @selectSessionHint.
   ///

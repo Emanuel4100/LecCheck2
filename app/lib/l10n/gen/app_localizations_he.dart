@@ -449,6 +449,22 @@ class AppLocalizationsHe extends AppLocalizations {
       'כל המפגשים שממתינים לסימון, בכל הקורסים, יסומנו כנוכחות. אפשר לבטל מיד אחרי.';
 
   @override
+  String get earlyAttendedTitle => 'המפגש עוד לא התחיל';
+
+  @override
+  String earlyAttendedBody(String when, String date, String time) {
+    String _temp0 = intl.Intl.selectLogic(when, {
+      'today': 'הוא מתחיל היום ב-$time.',
+      'tomorrow': 'הוא מתחיל מחר ב-$time.',
+      'other': 'הוא מתחיל ב$date, ב-$time.',
+    });
+    return '$_temp0 לסמן אותו כנוכחות בכל זאת?';
+  }
+
+  @override
+  String get earlyAttendedConfirm => 'סמן כנוכחות';
+
+  @override
   String markAllConfirmCourseBody(String course) {
     return 'כל המפגשים של $course שממתינים לסימון יסומנו כנוכחות. אפשר לבטל מיד אחרי.';
   }
@@ -990,6 +1006,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get status => 'סטטוס';
+
+  @override
+  String get sessionSubject => 'נושא';
+
+  @override
+  String get sessionSubjectHint => 'על מה היה השיעור?';
 
   @override
   String get sessionNotes => 'הערות למפגש זה';
@@ -1655,6 +1677,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get goToCourse => 'מעבר לקורס';
+
+  @override
+  String get showInWeek => 'הצג בלוח השבועי';
 
   @override
   String get selectSessionHint => 'בחרו מפגש כדי לראות כאן את הפרטים שלו';
@@ -3074,8 +3099,8 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get newerDataNotFound =>
-      'לא נמצאה גרסה חדשה יותר של LecCheck. אפשר להתקין את החדשה ביותר מדף ההורדה.';
+      'לא נמצאה גרסה חדשה יותר של LecCheck. אפשר להתקין את החדשה ביותר מדף ההורדות.';
 
   @override
-  String get newerDataDownloadPage => 'דף ההורדה';
+  String get newerDataDownloadPage => 'דף ההורדות';
 }
