@@ -454,7 +454,7 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.selectLogic(when, {
       'today': 'השיעור מתחיל היום ב-$time.',
       'tomorrow': 'השיעור מתחיל מחר ב-$time.',
-      'other': 'השיעור מתחיל ב-$date ב-$time.',
+      'other': 'השיעור מתחיל ב$date, ב-$time.',
     });
     return '$_temp0 לסמן כנכחתי בכל זאת?';
   }
@@ -1702,7 +1702,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get shortcutMark =>
-      'סמן מפגש פתוח: נכחתי, פספסתי, צפיתי, קראתי סיכום, דילגתי, ביטלתי';
+      'סמן מפגש פתוח: נכחתי, פספסתי, צפיתי, קראתי סיכום, דילגתי, בוטל';
 
   @override
   String get shortcutBack => 'סגירה / חזרה';
