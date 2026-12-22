@@ -67,7 +67,11 @@ class _LogoPainter extends CustomPainter {
         );
         canvas.drawRRect(
           RRect.fromRectAndRadius(
-            Rect.fromCenter(center: center, width: 40 * unit, height: 40 * unit),
+            Rect.fromCenter(
+              center: center,
+              width: 40 * unit,
+              height: 40 * unit,
+            ),
             Radius.circular(10 * unit),
           ),
           _check.contains((col, row)) ? on : faint,

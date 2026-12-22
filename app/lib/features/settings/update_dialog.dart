@@ -405,8 +405,7 @@ class ReleaseNotes extends StatefulWidget {
   /// Several releases' sections, newest first, in the same box: each under
   /// its version, a heading above the sections' own `### `, with a line
   /// between them. One with no notes is left out.
-  const ReleaseNotes.since(this.releases, {super.key})
-    : markdown = '';
+  const ReleaseNotes.since(this.releases, {super.key}) : markdown = '';
 
   final String markdown;
 

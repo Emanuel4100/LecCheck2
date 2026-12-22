@@ -20,14 +20,7 @@ abstract final class AppTheme {
   /// 24-hour time, a repeated accent-color event) reuse it.
   static final _themes =
       <
-        (
-          ThemePreset,
-          Brightness,
-          ColorScheme?,
-          Color?,
-          bool,
-          TargetPlatform,
-        ),
+        (ThemePreset, Brightness, ColorScheme?, Color?, bool, TargetPlatform),
         ThemeData
       >{};
 
