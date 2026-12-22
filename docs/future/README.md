@@ -27,7 +27,7 @@ the next releases and links here for the details.
 
 | Feature | Status | Release | In one line |
 |---|---|---|---|
-| [A better data structure and test suite](data-structure-and-tests/PLAN.md) | building | 2.4.0-beta | The older-app guard, a full download after a data-shape change, a test helper, the rules written down. |
+| [A better data structure and test suite](data-structure-and-tests/PLAN.md) | built | 2.4.0-beta | The older-app guard, a full download after a data-shape change, a test helper, the rules written down. |
 | [Exams and assignments](exams-and-assignments/PLAN.md) | planned | 2.5.0-beta | Homework (and maybe exams) for each course: due this week, reminders. |
 | [Automatic updates](auto-updates/PLAN.md) | researched 2026-12-21 | | Off / Ask me / Automatic; not now. |
 | [Windows and Linux improvements](desktop-improvements/PLAN.md) | researched 2026-12-21 | | Reminders without the window, a tray, start at login, signing on Windows; not now. |

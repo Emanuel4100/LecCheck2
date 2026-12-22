@@ -322,6 +322,7 @@ In this order:
    row per item (no JSON lists for new things); a new table goes into the server's
    `SYNCED_TABLES` and is deployed before the app; which settings sync (looks and
    per-device behavior stay on the device, anything about the schedule syncs).
+   Written 2026-12-22 (ARCHITECTURE.md, "Adding data: the rules").
 5. **Days off in Week** (the owner's note of 2026-12-08, decided 2026-12-21): the day's box
    on top is square like its column, for a day off and for a day with every class
    canceled; the holiday icon only at the top of the column, not by the day's name; a thin

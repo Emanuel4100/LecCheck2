@@ -1,6 +1,6 @@
 # A better data structure and test suite
 
-**Status:** building (2.4.0-beta), decided 2026-12-21. **Research:** 2026-12-21, in
+**Status:** built (2.4.0-beta), decided 2026-12-21, done 2026-12-22. **Research:** 2026-12-21, in
 [RESEARCH.md](RESEARCH.md). Ask the owner before building anything beyond the steps below.
 
 ## In simple words
@@ -19,7 +19,8 @@ per-class field survives moving a class, and the rules for adding data are writt
    number is the schema version). Built 2026-12-21.
 3. The test helper for per-class fields and moves. Built 2026-12-22
    (`test/core/class_fields_test.dart`).
-4. The rules in ARCHITECTURE.md (RESEARCH.md, "Adding things later").
+4. The rules in ARCHITECTURE.md (RESEARCH.md, "Adding things later"). Written
+   2026-12-22 ("Adding data: the rules").
 
 ## Not now
 

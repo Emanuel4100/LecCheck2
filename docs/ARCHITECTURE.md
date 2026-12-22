@@ -55,7 +55,7 @@ arriving already deleted get 0).
 | `semesters` | name, startDate, endDate, weekStart (ISO weekday), visibleDays (bitmask) |
 | `courses` | semesterId, name, code, lecturer, colorKey, website, notes, links (JSON), sortOrder, panoptoFolders |
 | `meetings` | courseId, type, kind (`weekly`/`once`), weekday or date, startMin, endMin, location, intervalWeeks (1/2), validFrom, validUntil, links, panoptoGroup |
-| `session_overrides` | **id = `{meetingId}_{yyyymmdd}`** of the original date; status, notes, recordingUrl (the user's; `''` = removed), recordingFound (from Panopto, shown only while recordingUrl is null), moved date/start/end/location |
+| `session_overrides` | **id = `{meetingId}_{yyyymmdd}`** of the original date; status, notes, recordingUrl (the user's; `''` = removed), recordingFound (from Panopto, shown only while recordingUrl is null), moved date/start/end/location, excluded (left out of attendance) |
 | `no_class_ranges` | semesterId, start, end, label |
 | `requirements` | courseId, type (null = all), minPercent, recordingsCount |
 | `user_settings` | single row `me`: use24h (null = follow device), meetingNumbers |
@@ -70,6 +70,40 @@ can't duplicate or skip days.
 
 The override id is deterministic so that two devices editing the same session write the
 same row and the sync merge combines their fields.
+
+### Adding data: the rules
+
+Written down for 2.4.0-beta, before new kinds of data arrive
+([research](future/data-structure-and-tests/RESEARCH.md)).
+
+- **A field** is a column with a default, at the end of its table: a `stepByStep` step and
+  a test in `test/drift`, and its default in the adapter's `added` (rows from older
+  versions, backups and automatic backups don't have it). The server needs no change.
+  The schema version is also the data's shape: raising it makes every device download
+  everything once after updating (`downloadedAtSchema`, see Sync), so what an older
+  version dropped comes back. A field of each class (`session_overrides`) also gets two
+  sample values in `test/core/class_fields_test.dart`, which then checks it survives
+  every change that moves classes.
+- **A kind of thing** is its own table with `SyncedRow` and its parent's id (indexed),
+  loaded through its live parent so rows of a deleted parent never show; it's tombstoned
+  with its parent's tree and restored with it (`_deleteCourseTree`,
+  `_restoreCourseTree`), and has an adapter. It goes into the server's `SYNCED_TABLES`
+  (`server/src/protocol.ts`), **deployed before the app** that writes it: the server
+  refuses rows of a table it doesn't know (`unknown_table`), and they wait in the outbox
+  as refused.
+- **Anything added many times** (assignments, materials) gets one row per item, never a
+  JSON list in a column: the merge sees a list as one value, so two devices adding to it
+  before they sync keep only one device's list. The lists there are (`links`, `contacts`,
+  `panoptoFolders`) stay, since they're rarely edited on two devices at once.
+- **Something with a lifetime of its own** gets its own table, not more columns in
+  `session_overrides`: that row is one class, keyed by its original date and moved by
+  `HistoryMove`.
+- No generic "custom fields" box: the same whole-value conflict, and no type checks.
+- **Which settings sync**: anything about the schedule and its data syncs, as a column
+  of the single `user_settings` row (`use24h`, `meetingNumbers`). Looks and how this
+  device behaves stay on it, in SharedPreferences or `rendering.ini`: theme and language
+  (`appearance.*`), Week's direction and hour height (`week.*`), the semester shown,
+  Panopto's looks after class, update checks, smooth rendering on fast screens.
 
 ## Occurrence engine (`domain/occurrence_engine.dart`)
 
@@ -379,7 +413,7 @@ semester?". The semester list is re-read from the database there, not from the
 | Suite | What it covers |
 |---|---|
 | `app/test/domain` | Engine (DST weeks, biweekly, ranges, holidays, moves, numbering), stats, requirements, reminder planning |
-| `app/test/core` | Repository (history kept, null clearing, cascade + undo), HLC, backup import/export; data safety: editor saves, import merge/replace, trash, snapshots, refused and corrected changes, sync pausing when the server is over its limit, rows from older app versions, test notification buttons |
+| `app/test/core` | Repository (history kept, null clearing, cascade + undo), HLC, backup import/export; data safety: editor saves, import merge/replace, trash, snapshots, refused and corrected changes, sync pausing when the server is over its limit, rows from older app versions, test notification buttons; every per-class field through every move, here and on another device (`class_fields_test.dart`) |
 | `app/test/drift` | Database upgrades from every earlier schema (`drift_schemas/`): the result matches a fresh database and existing rows survive |
 | `app/test/widget` | Mark + undo, editor validation, unsaved-changes guard, empty state, developer mode; week tile layout; adaptive behavior per platform (desktop sidebar, shortcuts, right-click, list + details; iPhone dialogs and pickers; phone swipe) |
 | `app/test_screenshots` | Renders every main screen offscreen to PNG (English/Hebrew, light/dark; phone, desktop 1440×900, iPhone) |
