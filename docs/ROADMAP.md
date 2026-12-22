@@ -327,6 +327,7 @@ In this order:
    on top is square like its column, for a day off and for a day with every class
    canceled; the holiday icon only at the top of the column, not by the day's name; a thin
    line between the days on top, like the grid's below. Today's circle stays round.
+   Built 2026-12-22.
 6. **A subject for each class**.
 7. **"Count as attended"** on a Watched or Read the summary class, for courses whose
    requirement doesn't count recordings (the default).

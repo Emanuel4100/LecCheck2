@@ -834,6 +834,7 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
     final fmt = Fmt.of(context);
     final height = (endHour - startHour) * hourHeight;
     final todayIndex = dates.indexOf(today);
+    final gridLine = theme.colorScheme.outlineVariant.withValues(alpha: 0.5);
 
     return Column(
       children: [
@@ -844,12 +845,28 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
             child: Row(
               children: [
                 const SizedBox(width: _timeColumnWidth),
-                for (final date in dates)
-                  Expanded(
-                    child: InLanguageDirection(
-                      child: _DayHeader(date: date, isToday: date == today),
+                Expanded(
+                  // The grid's lines between the days, continued on top.
+                  child: CustomPaint(
+                    painter: _DayLinesPainter(
+                      columns: dates.length,
+                      line: gridLine,
+                    ),
+                    child: Row(
+                      children: [
+                        for (final date in dates)
+                          Expanded(
+                            child: InLanguageDirection(
+                              child: _DayHeader(
+                                date: date,
+                                isToday: date == today,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
+                ),
               ],
             ),
           ),
@@ -906,9 +923,7 @@ class _WeekGridState extends ConsumerState<_WeekGrid> {
                               hourHeight: hourHeight,
                               columns: dates.length,
                               todayColumn: todayIndex,
-                              line: theme.colorScheme.outlineVariant.withValues(
-                                alpha: 0.5,
-                              ),
+                              line: gridLine,
                               todayTint: theme.colorScheme.primary.withValues(
                                 alpha: 0.05,
                               ),
@@ -970,25 +985,17 @@ class _DayHeader extends ConsumerWidget {
         color: isToday ? scheme.primary : scheme.onSurfaceVariant,
       ),
     );
+    // A day off or a day with every class canceled is square, like its
+    // column below; its icon is only at the column's top.
+    final marked = noClassLabel != null || canceled;
     final header = InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: marked ? BorderRadius.zero : BorderRadius.circular(16),
       onTap: () => showDayOptions(context, ref, date),
       onSecondaryTap: () => showDayOptions(context, ref, date),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // A day off is tinted like its column, with its icon by the name.
-          if (noClassLabel != null)
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(LecIcons.holiday, size: 12, color: scheme.tertiary),
-                const SizedBox(width: 3),
-                Flexible(child: weekday),
-              ],
-            )
-          else
-            weekday,
+          weekday,
           const SizedBox(height: 2),
           Container(
             width: 30,
@@ -1008,21 +1015,15 @@ class _DayHeader extends ConsumerWidget {
         ],
       ),
     );
-    final Widget marked = noClassLabel != null
-        ? DecoratedBox(
-            decoration: BoxDecoration(
-              color: scheme.tertiaryContainer.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(16),
-            ),
+    final Widget box = noClassLabel != null
+        ? ColoredBox(
+            color: scheme.tertiaryContainer.withValues(alpha: 0.4),
             child: header,
           )
         : canceled
-        ? ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: CustomPaint(
-              painter: CanceledStripes(scheme.outline.withValues(alpha: 0.2)),
-              child: header,
-            ),
+        ? CustomPaint(
+            painter: CanceledStripes(scheme.outline.withValues(alpha: 0.2)),
+            child: header,
           )
         : header;
     // The day's name, on hover or a long press.
@@ -1031,7 +1032,7 @@ class _DayHeader extends ConsumerWidget {
         : canceled
         ? l.allClassesCanceled
         : null;
-    return tooltip == null ? marked : Tooltip(message: tooltip, child: marked);
+    return tooltip == null ? box : Tooltip(message: tooltip, child: box);
   }
 }
 
@@ -2122,6 +2123,31 @@ class _GridPainter extends CustomPainter {
       old.line != line ||
       old.todayTint != todayTint ||
       old.rtl != rtl;
+}
+
+/// The lines between the days above the grid, where [_GridPainter] draws
+/// them below.
+class _DayLinesPainter extends CustomPainter {
+  _DayLinesPainter({required this.columns, required this.line});
+
+  final int columns;
+  final Color line;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = line
+      ..strokeWidth = 1;
+    final colWidth = size.width / columns;
+    for (var c = 1; c < columns; c++) {
+      final x = c * colWidth;
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DayLinesPainter old) =>
+      old.columns != columns || old.line != line;
 }
 
 /// Mark / restore a no-class day.

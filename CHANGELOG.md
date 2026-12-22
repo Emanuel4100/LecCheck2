@@ -9,6 +9,9 @@
 - **Nothing missing after an update**: a device that was on an older version while another
   one synced something it didn't know yet now gets it after updating. The first sync after
   an update that adds to the data downloads everything once.
+- **Days off in Week**: a day off, and a day with every class canceled, has a square box on
+  top, like its column below; the holiday icon is only at the column's top, not by the
+  day's name; and a thin line separates the days on top, like the grid's lines.
 
 ## 2.3.0-beta — 2026-12-20
 

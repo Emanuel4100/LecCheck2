@@ -338,7 +338,8 @@ Future<void> _openFirstMeeting(WidgetTester tester) async {
   await _settle(tester);
 }
 
-/// Week with this Wednesday off, for one screenshot.
+/// Week with this Wednesday off and every class of Thursday canceled, for
+/// one screenshot.
 Future<void> _dayOff(
   WidgetTester tester,
   ProviderContainer c,
@@ -346,6 +347,12 @@ Future<void> _dayOff(
   String shot,
 ) async {
   final repo = c.read(repositoryProvider);
+  final thursday = c
+      .read(occurrenceIndexProvider)
+      .onDay(LocalDate.parse('2026-11-12'));
+  await tester.runAsync(
+    () => repo.setStatuses(thursday, AttendanceStatus.canceled),
+  );
   final range = NoClassRange(
     id: 'off',
     semesterId: 'sem',
@@ -356,8 +363,14 @@ Future<void> _dayOff(
   await tester.runAsync(() => repo.saveNoClassRange(range));
   await _settle(tester);
   await _shot(tester, shot);
+  // One write at a time: after a write, the screens' reads hold the
+  // database's lock until the test's clock runs.
   await tester.runAsync(() => repo.deleteNoClassRange(range.id));
   await _settle(tester);
+  for (final o in thursday) {
+    await tester.runAsync(() => repo.setStatus(o, o.explicitStatus));
+    await _settle(tester);
+  }
 }
 
 Future<void> _shot(WidgetTester tester, String name) => expectLater(
