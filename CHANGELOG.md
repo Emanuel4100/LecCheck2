@@ -10,8 +10,8 @@
   one synced something it didn't know yet now gets it after updating. The first sync after
   an update that adds to the data downloads everything once.
 - **Days off in Week**: a day off, and a day with every class canceled, has a square box on
-  top, like its column below; the holiday icon is only at the column's top, not by the
-  day's name; and a thin line separates the days on top, like the grid's lines.
+  top, like its column below; it has no holiday icon any more, only its name at the
+  column's top; and a thin line separates the days on top, like the grid's lines.
 - **A subject for each class**: one line on what a class was about ("Chapter 3",
   "Midterm review"), typed in the class's details above the notes. It shows on Home's card,
   under the course name on the class cards (the course page, All sessions, Needs marking)

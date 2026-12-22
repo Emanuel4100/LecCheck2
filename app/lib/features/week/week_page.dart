@@ -1552,8 +1552,9 @@ class _ReceptionBox extends ConsumerWidget {
   }
 }
 
-/// A day off: the whole column tinted, with the icon and the day's name at
-/// its top. Stripes stay reserved for canceled sessions.
+/// A day off: the whole column tinted, with the day's name at its top (no
+/// icon: the owner's choice of 2026-12-23). Stripes stay reserved for
+/// canceled sessions.
 class _NoClassBackdrop extends StatelessWidget {
   const _NoClassBackdrop(this.label);
 
@@ -1565,26 +1566,23 @@ class _NoClassBackdrop extends StatelessWidget {
     final scheme = theme.colorScheme;
     return ColoredBox(
       color: scheme.tertiaryContainer.withValues(alpha: 0.4),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
-        child: Column(
-          children: [
-            Icon(LecIcons.holiday, size: 18, color: scheme.tertiary),
-            if (label.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.onTertiaryContainer,
+      child: label.isEmpty
+          ? null
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(2, 8, 2, 0),
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onTertiaryContainer,
+                  ),
                 ),
               ),
-            ],
-          ],
-        ),
-      ),
+            ),
     );
   }
 }

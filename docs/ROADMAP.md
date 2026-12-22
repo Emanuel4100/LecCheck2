@@ -328,7 +328,8 @@ In this order:
    on top is square like its column, for a day off and for a day with every class
    canceled; the holiday icon only at the top of the column, not by the day's name; a thin
    line between the days on top, like the grid's below. Today's circle stays round.
-   Built 2026-12-22.
+   Built 2026-12-22. On 2026-12-23 the owner had the icon taken out of the column too: a
+   day off shows only its tint and its name.
 6. **A subject for each class** ([plan](future/class-subject/PLAN.md), decided
    2026-12-22): typed in the class's sheet above Notes; shown on Home's card, the class
    cards and Week's desktop tooltip, and found by search; not on Week's tiles or in
