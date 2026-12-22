@@ -1,8 +1,10 @@
 # Count as attended
 
-**Status:** planned (2.4.0-beta), decided 2026-12-05 and 2026-12-22. **Research:**
-2026-12-22, in [RESEARCH.md](RESEARCH.md). Built together with [a subject for each
-class](../class-subject/PLAN.md): one database change (schema v7) for both.
+**Status:** on hold since 2026-12-22 (taken out of 2.4.0-beta at the owner's choice; what
+to build was decided 2026-12-05 and 2026-12-22 and stays as it is). **Research:**
+2026-12-22, in [RESEARCH.md](RESEARCH.md). [A subject for each
+class](../class-subject/PLAN.md) went ahead alone as schema v7, so this column comes with a
+later schema change.
 
 ## In simple words
 
@@ -41,9 +43,10 @@ in the course's attendance requirement, and Stats still shows it as a recording.
 
 ## Steps
 
-1. **The database (schema v7)**, shared: see [the subject's plan](../class-subject/PLAN.md),
-   step 1. `countsAsAttended` needs its own case in `_moveHistory`'s merge (a bool's
-   `false` isn't empty), as `excluded` has.
+1. **The database** (the next schema version then): `session_overrides.countsAsAttended`
+   (bool, default false), with the steps in [the subject's plan](../class-subject/PLAN.md),
+   step 1. It also needs its own case in `_moveHistory`'s merge (a bool's `false` isn't
+   empty), as `excluded` has.
 2. **The domain**: `countsAsAttended` on `SessionOverride` and `Occurrence`, a getter for
    "counts as attended" (Watched or Read the summary with the switch on, and not left
    out), `ScheduleRepository.setCountsAsAttended`.

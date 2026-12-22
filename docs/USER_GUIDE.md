@@ -137,23 +137,32 @@ Ways to mark:
 - **Needs marking** list: tap ✓ / ✗, or **swipe right** for attended and **left** for
   missed (also in Hebrew). **Mark all attended** marks the whole queue.
 - **Long-press** any session (list or week grid) for all statuses.
-- **With a mouse** (desktop): hover a session that has started to get ✓ / ✗, or
-  **right-click** any session for every status plus Details, Open link and Go to course.
-- **Keyboard**: with session details open, press **1–5** for attended, missed, watched,
-  skipped, canceled.
+- **With a mouse** (desktop): hover a session that has started to get ✓ / ✗. **Right-click**
+  a session for Counts toward attendance, Details, Open link, Show in Week and Go to
+  course (statuses are in its details, or long-press).
+- **Keyboard**: with session details open, press **1–6** for attended, missed, watched,
+  read the summary, skipped, canceled.
 - **Session details** (tap a session): pick a status — tap it again to clear it.
 - **Notifications** and the **home-screen widget** (below).
 
-Every mark shows an **Undo** button for a few seconds.
+Every mark shows an **Undo** button for a few seconds. Marking **Attended** on a session
+that hasn't started yet asks first ("This class hasn't started yet"), since it's usually
+the wrong day; every other status, and a session that has started, is marked right away.
 
 ## Session details
 
 Tap any session to see its date, time, room and lecturer, and to:
 
 - set the status,
+- type its **subject**, one line on what it was about ("Chapter 3"; saved
+  automatically). It shows on Home's card and under the course name in the lists of
+  classes, and All sessions' search finds it,
 - write **notes for this session** (saved automatically),
 - paste a **recording link** (with an open button),
 - open course and meeting links,
+- **Show in Week** (at the end of the date line, also in the right-click menu): Week opens
+  at the session's week and hour, and a ring pulses around it (on big windows it's also
+  shown beside the week). Not offered inside Week, where the session already is,
 - **This week only**: change the date, time or room of just this session (e.g. a room
   change), and undo that later,
 - remove a one-time session.
@@ -236,7 +245,7 @@ Then:
 - **Now / Next** card with a countdown and a link button.
 - **Needs marking** — sessions that started and have no status, newest first.
 - **Today's schedule** and **Coming up** (the next 6 days).
-- **All sessions** — search by course, code, lecturer, room or notes; filter by course,
+- **All sessions** — search by course, code, lecturer, room, subject or notes; filter by course,
   type or status; switch between past (newest first) and upcoming.
 
 ## Week

@@ -292,8 +292,9 @@ These are built and compile, but have only been exercised in tests so far:
 Decided with the owner on 2026-12-21 (option B of three: the safe base first, assignments
 next). In simple words: 2.4.0 makes adding new kinds of data safe (an older LecCheck
 refuses a newer database, and a device that dropped data it didn't know yet downloads it
-again after updating), adds the three small features already decided, and fixes how days
-off look in Week. Assignments, the first new table, follow in 2.5.0.
+again after updating), adds a subject for each class and Show in Week, asks before marking
+a class Attended before it starts, and fixes how days off look in Week. Assignments, the
+first new table, follow in 2.5.0.
 
 In this order:
 
@@ -301,8 +302,8 @@ In this order:
    migration refuses a newer file before writing anything (`NewerDatabase`; drift leaves
    its version as it was), `databaseCheckProvider` reads the file's version read-only
    when opening fails, and the router shows only `NewerDataPage` (Update, the download
-   page); sync doesn't start. Its 5 `newerData*` strings' Hebrew is drafted for the
-   owner's review. Not done: a raw copy of the file to save, and the Windows setup
+   page); sync doesn't start. Its 5 `newerData*` strings' Hebrew was reviewed by the owner
+   on 2026-12-22 ("דף ההורדות"). Not done: a raw copy of the file to save, and the Windows setup
    warning before a downgrade (ask the owner).
 2. **Download everything again after a data-shape change** (researched 2026-12-21,
    [data structure](future/data-structure-and-tests/RESEARCH.md)): a version that doesn't
@@ -331,16 +332,36 @@ In this order:
 6. **A subject for each class** ([plan](future/class-subject/PLAN.md), decided
    2026-12-22): typed in the class's sheet above Notes; shown on Home's card, the class
    cards and Week's desktop tooltip, and found by search; not on Week's tiles or in
-   reminders.
-7. **"Count as attended"** on a Watched or Read the summary class
-   ([plan](future/count-as-attended/PLAN.md), decided 2026-12-22): a switch under the
-   status buttons ("The lecturer accepted it"); it counts as attended in the main number,
-   the rings and requirements, and keeps its recording color in Stats. Items 6 and 7 are
-   one database change (schema v7).
-8. **Show in Week** from a session (left from 2.3.0-beta): Week moves to its week and hour
+   reminders. The database change (schema v7) is this column alone. Built 2026-12-22,
+   with the example "e.g. Chapter 3" instead of "Hash tables" (the owner: more generic).
+7. **Show in Week** from a session (left from 2.3.0-beta): Week moves to its week and hour
    and the tile pulses. When it comes back: a ring pulses 3 times around the tile (about
    2 s), steady with "remove animations"; big windows also select it in the side panel
-   (the owner's choice).
+   (the owner's choice). Offered (the owner, 2026-12-22) in the class's details, at the
+   end of its date row, and in the right-click menu; not inside Week, where the class
+   already is. The right-click menu loses its statuses at the owner's request (Counts
+   toward attendance, Details, Open link, Go to course and Show in Week stay): marking
+   is through the hover ✓ / ✗, long-press and the details. Built 2026-12-22.
+8. **Asking before marking a class Attended early** ([plan](future/early-mark-warning/PLAN.md),
+   decided 2026-12-22): marking Attended on a class that hasn't started asks first ("This
+   class hasn't started yet. Mark it as attended anyway?"), from every place a class is
+   marked. The other marks don't ask (skipping or canceling ahead is planned on purpose),
+   nor does a class that has started. Built 2026-12-22.
+9. **A smooth light/dark switch** (the owner's report of 2026-12-22, on 2.3.0-beta):
+   MaterialApp's theme animation rebuilt the whole app on each of its frames (9–17 ms a
+   frame on the owner's PC), so at 100 Hz about half of the switch's 40 frames were lost,
+   and a third or more at 60 Hz. The owner chose a cross-fade: the new look is built once and a
+   picture of the old one fades out over the same 400 ms (`ThemeCrossFade`); now 37–41 of
+   40 frames at 100 Hz and 25 of 25 at 60. With "remove animations" it switches at once.
+   Built 2026-12-22; `scripts/frame_pacing/theme_switch.sh` measures it.
+
+The Hebrew of every 2.4.0-beta string (11) was reviewed by the owner on 2026-12-22
+(review page, round 2026-12-22, all marked OK; Show in Week is "הצג בלוח השבועי").
+
+Taken out of 2.4.0-beta on 2026-12-22 (the owner's choice): **"Count as attended"**
+([plan](future/count-as-attended/PLAN.md), on hold, decided and kept as it is), a switch
+on a Watched or Read the summary class the lecturer accepted. Its column comes with a
+later schema change.
 
 ## Then: 2.5.0-beta, assignments (schema v8)
 

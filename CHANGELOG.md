@@ -12,6 +12,25 @@
 - **Days off in Week**: a day off, and a day with every class canceled, has a square box on
   top, like its column below; the holiday icon is only at the column's top, not by the
   day's name; and a thin line separates the days on top, like the grid's lines.
+- **A subject for each class**: one line on what a class was about ("Chapter 3",
+  "Midterm review"), typed in the class's details above the notes. It shows on Home's card,
+  under the course name on the class cards (the course page, All sessions, Needs marking)
+  and in Week's tooltip on desktop, and All sessions' search finds it.
+- **Show in Week**: a class's details (at the end of its date line) and its right-click
+  menu open Week at that class's week and hour, and a ring pulses around it three times
+  (it stays still with "remove animations"); on big windows its details show beside the
+  week.
+- **A shorter right-click menu**: it no longer lists every status; it has Counts toward
+  attendance, Details, Open link, Show in Week and Go to course. Mark with the ✓ / ✗ on
+  hover, long-press, or the class's details.
+- **Attended, before the class**: marking Attended on a class that hasn't started yet asks
+  first ("This class hasn't started yet. Mark it as attended anyway?"), wherever you mark
+  it: its details, a swipe, long-press or right-click. Skipping or canceling a class ahead
+  of time doesn't ask.
+- **A smooth light/dark switch**: switching between light and dark, or to another color
+  theme, no longer stutters (about half of its frames were lost on a 100 Hz screen). The
+  new colors are drawn once and the old ones fade out. With "remove animations" it
+  switches at once.
 
 ## 2.3.0-beta — 2026-12-20
 
