@@ -1,6 +1,6 @@
 # A subject for each class
 
-**Status:** building (2.4.0-beta), decided 2026-12-22. **Research:** 2026-12-22, in
+**Status:** shipped in 2.4.0-beta ([CHANGELOG](../../CHANGELOG.md#240-beta--2026-12-23)), decided 2026-12-22. **Research:** 2026-12-22, in
 [RESEARCH.md](RESEARCH.md). Schema v7 is this column alone: [Count as
 attended](../count-as-attended/PLAN.md), first planned in the same change, was taken out of
 2.4.0-beta on 2026-12-22.

@@ -164,6 +164,17 @@
   of every version since yours (`previous` in `update.json`, from the tags). A ✕ clears
   the chatbot import's pasted answer. Server: every refusal counted once, and only
   refusals.
+- **A safe base for new data, a subject for each class, Show in Week** (2.4.0-beta): an
+  older LecCheck refuses a newer database before writing anything and asks to update
+  (`NewerDataPage`); a device that dropped data it didn't know yet downloads everything
+  once after updating to a newer schema (`downloadedAtSchema` in `sync_meta`); a test
+  helper checks that every per-class field survives each change that moves classes; the
+  data rules in ARCHITECTURE.md. A subject for each class (schema v7, on Home's card, the
+  class cards and Week's tooltip, found by search); Show in Week from a class's details
+  and its right-click menu, which no longer lists the statuses; a question before marking
+  Attended on a class that hasn't started; theme switches without lost frames
+  (`ThemeCrossFade`, 37–41 of 40 frames at 100 Hz, about 20 before); days off square on
+  top, with no icon; the owner's Hebrew for the marks ("נכחתי", "נוכח").
 - **Smoother, quieter Windows** (2.1.1-beta): the theme picker builds each preset's colors
   once instead of ~10 full themes per frame of the theme animation; screens rebuild when
   the window's size class changes, not on every pixel of a resize; one date formatter per
@@ -218,6 +229,12 @@ These are built and compile, but have only been exercised in tests so far:
 
 ## Still open
 
+- **2.4.0-beta** (released 2026-12-23; tried by the owner in a test copy on made-up data,
+  `scripts/fake_data_copy.sh`): after the release, a 2.3.0-beta device's first sync
+  downloads everything once (its log: "downloading everything once for schema v7"), and a
+  subject typed on one device shows on the others. Not built, to ask the owner: a raw copy
+  of the newer database file to save from the "Update LecCheck" screen, and a warning in
+  the Windows setup before it installs an older version.
 - **2.3.0-beta** (released 2026-12-20; tried by the owner in a separate Linux test copy):
   its 17 Hebrew strings shipped as drafted at the owner's choice (round 2026-12-20 on the
   review page, not marked; a wording fix goes into the next release). After the release:
@@ -287,86 +304,7 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Next: 2.4.0-beta, the database release (schema v7)
-
-Decided with the owner on 2026-12-21 (option B of three: the safe base first, assignments
-next). In simple words: 2.4.0 makes adding new kinds of data safe (an older LecCheck
-refuses a newer database, and a device that dropped data it didn't know yet downloads it
-again after updating), adds a subject for each class and Show in Week, asks before marking
-a class Attended before it starts, and fixes how days off look in Week. Assignments, the
-first new table, follow in 2.5.0.
-
-In this order:
-
-1. **An older LecCheck opening a newer database** (above; built 2026-12-21): the
-   migration refuses a newer file before writing anything (`NewerDatabase`; drift leaves
-   its version as it was), `databaseCheckProvider` reads the file's version read-only
-   when opening fails, and the router shows only `NewerDataPage` (Update, the download
-   page); sync doesn't start. Its 5 `newerData*` strings' Hebrew was reviewed by the owner
-   on 2026-12-22 ("דף ההורדות"). Not done: a raw copy of the file to save, and the Windows setup
-   warning before a downgrade (ask the owner).
-2. **Download everything again after a data-shape change** (researched 2026-12-21,
-   [data structure](future/data-structure-and-tests/RESEARCH.md)): a version that doesn't
-   know a table or a field drops it from the rows the server sends, and its cursor moves
-   past them, so after updating it doesn't get them until they change again. Built
-   2026-12-21: the number is the database's schema version (nothing to remember to
-   raise). `downloadedAtSchema` in `sync_meta` holds the schema of the last complete
-   download from 0; below `AppDatabase.currentVersion`, the next WebSocket catch-up
-   starts from 0 (pending patches stay on top, as in the first sync), and it's saved once
-   the catch-up is complete. Background HTTP syncs keep the cursor. 2.3.0-beta devices do
-   it once after updating to 2.4.0-beta.
-3. A test helper that checks every per-class field survives the changes that move classes.
-   Built 2026-12-22 (`test/core/class_fields_test.dart`): the fields are read from a
-   record the app makes, so a new column fails until it has two sample values, and then
-   every move checks it, on this device and on another one through sync.
-4. **The data rules, written down** in ARCHITECTURE.md: anything added many times gets one
-   row per item (no JSON lists for new things); a new table goes into the server's
-   `SYNCED_TABLES` and is deployed before the app; which settings sync (looks and
-   per-device behavior stay on the device, anything about the schedule syncs).
-   Written 2026-12-22 (ARCHITECTURE.md, "Adding data: the rules").
-5. **Days off in Week** (the owner's note of 2026-12-08, decided 2026-12-21): the day's box
-   on top is square like its column, for a day off and for a day with every class
-   canceled; the holiday icon only at the top of the column, not by the day's name; a thin
-   line between the days on top, like the grid's below. Today's circle stays round.
-   Built 2026-12-22. On 2026-12-23 the owner had the icon taken out of the column too: a
-   day off shows only its tint and its name.
-6. **A subject for each class** ([plan](future/class-subject/PLAN.md), decided
-   2026-12-22): typed in the class's sheet above Notes; shown on Home's card, the class
-   cards and Week's desktop tooltip, and found by search; not on Week's tiles or in
-   reminders. The database change (schema v7) is this column alone. Built 2026-12-22,
-   with the example "e.g. Chapter 3" instead of "Hash tables" (the owner: more generic).
-7. **Show in Week** from a session (left from 2.3.0-beta): Week moves to its week and hour
-   and the tile pulses. When it comes back: a ring pulses 3 times around the tile (about
-   2 s), steady with "remove animations"; big windows also select it in the side panel
-   (the owner's choice). Offered (the owner, 2026-12-22) in the class's details, at the
-   end of its date row, and in the right-click menu; not inside Week, where the class
-   already is. The right-click menu loses its statuses at the owner's request (Counts
-   toward attendance, Details, Open link, Go to course and Show in Week stay): marking
-   is through the hover ✓ / ✗, long-press and the details. Built 2026-12-22.
-8. **Asking before marking a class Attended early** ([plan](future/early-mark-warning/PLAN.md),
-   decided 2026-12-22): marking Attended on a class that hasn't started asks first ("This
-   class hasn't started yet. Mark it as attended anyway?"), from every place a class is
-   marked. The other marks don't ask (skipping or canceling ahead is planned on purpose),
-   nor does a class that has started. Built 2026-12-22.
-9. **A smooth light/dark switch** (the owner's report of 2026-12-22, on 2.3.0-beta):
-   MaterialApp's theme animation rebuilt the whole app on each of its frames (9–17 ms a
-   frame on the owner's PC), so at 100 Hz about half of the switch's 40 frames were lost,
-   and a third or more at 60 Hz. The owner chose a cross-fade: the new look is built once and a
-   picture of the old one fades out over the same 400 ms (`ThemeCrossFade`); now 37–41 of
-   40 frames at 100 Hz and 25 of 25 at 60. With "remove animations" it switches at once.
-   Built 2026-12-22; `scripts/frame_pacing/theme_switch.sh` measures it.
-
-The Hebrew of every 2.4.0-beta string (11) was reviewed by the owner on 2026-12-22
-(review page, round 2026-12-22, all marked OK; Show in Week is "הצג בלוח השבועי").
-On 2026-12-23 the owner reworded the marks (round 2026-12-23, 27 strings, all OK): the
-buttons say what you did ("נכחתי", "פספסתי"), a marked class "נוכח", "נעדר".
-
-Taken out of 2.4.0-beta on 2026-12-22 (the owner's choice): **"Count as attended"**
-([plan](future/count-as-attended/PLAN.md), on hold, decided and kept as it is), a switch
-on a Watched or Read the summary class the lecturer accepted. Its column comes with a
-later schema change.
-
-## Then: 2.5.0-beta, assignments (schema v8)
+## Next: 2.5.0-beta, assignments (schema v8)
 
 - **Assignments** ([plan](future/exams-and-assignments/PLAN.md), chosen 2026-12-21): the
   first new table since 2.0, one row per assignment. To ask the owner before planning:
@@ -375,6 +313,11 @@ later schema change.
   built once, knowing assignments): one page for importing a file and restoring an
   automatic backup (which shows nothing today): new, changed and removed courses and
   meetings, and how many marks differ per course.
+
+Taken out of 2.4.0-beta on 2026-12-22 (the owner's choice): **"Count as attended"**
+([plan](future/count-as-attended/PLAN.md), on hold, decided and kept as it is), a switch
+on a Watched or Read the summary class the lecturer accepted. Its column comes with a
+later schema change.
 
 Taken out of 2.4.0-beta on 2026-12-21 (the owner skipped Windows and Linux work for now):
 **Linux frame pacing, part 2** ([plan](future/linux-frame-pacing/PLAN.md), on hold). Also
@@ -461,6 +404,10 @@ goes once nobody is left on the tarball.
 - Done in 2.3.0-beta: the honest Stats (2026-12-07), the Month icon (2026-12-13), the notes
   of every skipped version (2026-12-10), Add course a question at a time and classes that
   already happened for every course, clearing the chatbot's pasted answer (2026-12-20).
+- Done in 2.4.0-beta: the older-app guard and a full download after a data-shape change
+  (2026-12-21), a subject for each class, Show in Week, asking before an early Attended,
+  days off in Week (the owner's note of 2026-12-08), a smooth light/dark switch
+  (2026-12-22), the marks' Hebrew (2026-12-23).
 
 ## Panopto recordings: after the experimental release
 

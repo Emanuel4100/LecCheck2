@@ -55,6 +55,21 @@
   </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.4.0-beta" date="2026-12-23" type="development">
+      <description>
+        <ul>
+          <li><em>A subject for each class</em>: one line on what a class was about ("Chapter 3", "Midterm review"), typed in the class's details above the notes. It shows on Home's card, under the course name on the class cards (the course page, All sessions, Needs marking) and in Week's tooltip on desktop, and All sessions' search finds it.</li>
+          <li><em>Show in Week</em>: a class's details (at the end of its date line) and its right-click menu open Week at that class's week and hour, and a ring pulses around it three times (it stays still with "remove animations"); on big windows its details show beside the week.</li>
+          <li><em>A shorter right-click menu</em>: it no longer lists every status; it has Counts toward attendance, Details, Open link, Show in Week and Go to course. Mark with the ✓ / ✗ on hover, long-press, or the class's details.</li>
+          <li><em>Attended, before the class</em>: marking Attended on a class that hasn't started yet asks first ("This class hasn't started yet. Mark it as attended anyway?"), wherever you mark it: its details, a swipe, the ✓ button or long-press. Skipping or canceling a class ahead of time doesn't ask.</li>
+          <li><em>A smooth light/dark switch</em>: switching between light and dark, or to another color theme, no longer stutters (about half of its frames were lost on a 100 Hz screen). The new colors are drawn once and the old ones fade out. With "remove animations" it switches at once.</li>
+          <li><em>Days off in Week</em>: a day off, and a day with every class canceled, has a square box on top, like its column below; it has no holiday icon any more, only its name at the column's top; and a thin line separates the days on top, like the grid's lines.</li>
+          <li><em>The marks in Hebrew</em> say what you did: the buttons are נכחתי, פספסתי, צפיתי בהקלטה, קראתי סיכום, דילגתי and בוטל, and a marked class says נוכח, נעדר, נצפתה הקלטה, נקרא סיכום, דולג or בוטל; the sentences that name a mark follow.</li>
+          <li><em>Data from a newer LecCheck</em>: when an older LecCheck is installed over a newer one (an older APK, Flatpak or Windows setup), it no longer stays on an empty screen. It says the data is from a newer LecCheck, leaves it exactly as it is, and offers Update and the download page; after updating, the data opens as it was.</li>
+          <li><em>Nothing missing after an update</em>: a device that was on an older version while another one synced something it didn't know yet now gets it after updating. The first sync after an update that adds to the data downloads everything once.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.3.0-beta" date="2026-12-20" type="development">
       <description>
         <ul>
@@ -129,18 +144,6 @@
           <li><em>The Panopto guide keeps you from losing the secret.</em> Panopto shows a new client's secret only once: the guide now says to keep its window open and copy both before closing it, has Paste buttons in both fields, and says what to do if it's closed already (Generate makes a new secret).</li>
           <li><em>Import into an empty semester.</em> While a semester has no courses, Today offers <em>Import from a screenshot</em> next to <em>Add course</em>; the courses go into that semester instead of a new one.</li>
           <li><em>Fixes</em>: the chatbot import's button on the welcome screen did nothing for a new user (it went back to the welcome screen). Typing the semester's name in the import's "A few things are missing" put the rest of the letters into the chatbot's reply, and the fields there disappeared once filled in.</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.0.0-beta.24" date="2026-11-30" type="development">
-      <description>
-        <ul>
-          <li><em>Panopto finds recordings in sub-folders.</em> A course whose recordings sit in folders inside its own (Lectures and Recitations, each with a folder per week) gets them now. The course page says which folders it reads.</li>
-          <li><em>Lecture or practice, from the closest clue.</em> Recordings named by hand ("Lecture 5", "תרגול 3") or kept in a "Recitations" or "קבוצה 2" folder go to the right class: the recording's description, then its name, then its folder, then the folders above. "תרגול 3" is practice number 3, not group 3.</li>
-          <li><em>Faster looks.</em> Your device remembers what it already read, so the automatic looks ask Panopto only for new recordings, and skip a course whose finished classes all have a link. <em>Look for recordings now</em> still reads everything.</li>
-          <li><em>See what it's doing.</em> While it looks, a bar fills course by course ("2 of 4 courses", "Algorithms · reading "Recitations › Week 5""). Then "Found 3 new links" opens <em>Found recently</em>, the links of the last 7 days; tap one to open its class.</li>
-          <li><em>Recordings right after class.</em> While LecCheck is open, it looks for a class's recording 15 minutes after the class ends, and again later if it isn't there yet. Settings → Panopto recordings → <em>Look after each class</em> turns it off.</li>
-          <li><em>Fixes</em>: on a computer, LecCheck no longer flashes "Looking for recordings…" every time its window gets the focus, and <em>Find in Panopto</em>'s answer shows in the class's window instead of behind it.</li>
         </ul>
       </description>
     </release>

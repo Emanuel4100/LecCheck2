@@ -1,6 +1,6 @@
 # Asking before marking a class Attended early
 
-**Status:** building (2.4.0-beta), decided 2026-12-22. **Research:** 2026-12-22, in
+**Status:** shipped in 2.4.0-beta ([CHANGELOG](../../CHANGELOG.md#240-beta--2026-12-23)), decided 2026-12-22. **Research:** 2026-12-22, in
 [RESEARCH.md](RESEARCH.md).
 
 ## In simple words

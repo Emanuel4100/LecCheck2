@@ -1,17 +1,7 @@
 # Changelog
 
-## Unreleased
+## 2.4.0-beta — 2026-12-23
 
-- **Data from a newer LecCheck**: when an older LecCheck is installed over a newer one (an
-  older APK, Flatpak or Windows setup), it no longer stays on an empty screen. It says the
-  data is from a newer LecCheck, leaves it exactly as it is, and offers Update and the
-  download page; after updating, the data opens as it was.
-- **Nothing missing after an update**: a device that was on an older version while another
-  one synced something it didn't know yet now gets it after updating. The first sync after
-  an update that adds to the data downloads everything once.
-- **Days off in Week**: a day off, and a day with every class canceled, has a square box on
-  top, like its column below; it has no holiday icon any more, only its name at the
-  column's top; and a thin line separates the days on top, like the grid's lines.
 - **A subject for each class**: one line on what a class was about ("Chapter 3",
   "Midterm review"), typed in the class's details above the notes. It shows on Home's card,
   under the course name on the class cards (the course page, All sessions, Needs marking)
@@ -27,13 +17,23 @@
   first ("This class hasn't started yet. Mark it as attended anyway?"), wherever you mark
   it: its details, a swipe, the ✓ button or long-press. Skipping or canceling a class ahead
   of time doesn't ask.
-- **The marks in Hebrew** say what you did: the buttons are נכחתי, פספסתי, צפיתי בהקלטה,
-  קראתי סיכום, דילגתי and בוטל, and a marked class says נוכח, נעדר, נצפתה הקלטה, נקרא
-  סיכום, דולג or בוטל; the sentences that name a mark follow (the owner's wording).
 - **A smooth light/dark switch**: switching between light and dark, or to another color
   theme, no longer stutters (about half of its frames were lost on a 100 Hz screen). The
   new colors are drawn once and the old ones fade out. With "remove animations" it
   switches at once.
+- **Days off in Week**: a day off, and a day with every class canceled, has a square box on
+  top, like its column below; it has no holiday icon any more, only its name at the
+  column's top; and a thin line separates the days on top, like the grid's lines.
+- **The marks in Hebrew** say what you did: the buttons are נכחתי, פספסתי, צפיתי בהקלטה,
+  קראתי סיכום, דילגתי and בוטל, and a marked class says נוכח, נעדר, נצפתה הקלטה, נקרא
+  סיכום, דולג or בוטל; the sentences that name a mark follow.
+- **Data from a newer LecCheck**: when an older LecCheck is installed over a newer one (an
+  older APK, Flatpak or Windows setup), it no longer stays on an empty screen. It says the
+  data is from a newer LecCheck, leaves it exactly as it is, and offers Update and the
+  download page; after updating, the data opens as it was.
+- **Nothing missing after an update**: a device that was on an older version while another
+  one synced something it didn't know yet now gets it after updating. The first sync after
+  an update that adds to the data downloads everything once.
 
 ## 2.3.0-beta — 2026-12-20
 

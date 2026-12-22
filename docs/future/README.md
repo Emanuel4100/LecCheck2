@@ -27,9 +27,9 @@ the next releases and links here for the details.
 
 | Feature | Status | Release | In one line |
 |---|---|---|---|
-| [A better data structure and test suite](data-structure-and-tests/PLAN.md) | building | 2.4.0-beta | The older-app guard, a full download after a data-shape change, a test helper, the rules written down. |
-| [A subject for each class](class-subject/PLAN.md) | building | 2.4.0-beta | One line on what a class was about, on Home's card and in the class lists, found by search. |
-| [Asking before marking a class Attended early](early-mark-warning/PLAN.md) | building | 2.4.0-beta | Marking Attended on a class that hasn't started asks first. |
+| [A better data structure and test suite](data-structure-and-tests/PLAN.md) | shipped in 2.4.0-beta | 2.4.0-beta | The older-app guard, a full download after a data-shape change, a test helper, the rules written down. |
+| [A subject for each class](class-subject/PLAN.md) | shipped in 2.4.0-beta | 2.4.0-beta | One line on what a class was about, on Home's card and in the class lists, found by search. |
+| [Asking before marking a class Attended early](early-mark-warning/PLAN.md) | shipped in 2.4.0-beta | 2.4.0-beta | Marking Attended on a class that hasn't started asks first. |
 | [Exams and assignments](exams-and-assignments/PLAN.md) | planned | 2.5.0-beta | Homework (and maybe exams) for each course: due this week, reminders. |
 | [Count as attended](count-as-attended/PLAN.md) | on hold | | A switch on one Watched or Read the summary class the lecturer accepted; out of 2.4.0-beta. |
 | [Automatic updates](auto-updates/PLAN.md) | researched 2026-12-21 | | Off / Ask me / Automatic; not now. |
