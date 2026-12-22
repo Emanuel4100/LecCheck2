@@ -10,6 +10,7 @@ import 'providers.dart';
 import 'router.dart';
 import 'sync_providers.dart';
 import 'theme/app_theme.dart';
+import 'theme/theme_cross_fade.dart';
 import 'widgets/common.dart';
 import 'window_frame.dart';
 
@@ -49,40 +50,41 @@ class LecCheckApp extends ConsumerWidget {
           pureBlack: appearance.pureBlack,
         ),
         themeMode: appearance.mode,
-        themeAnimationStyle: const AnimationStyle(
-          duration: Duration(milliseconds: 400),
-          curve: Curves.easeOutCubic,
-        ),
+        // ThemeCrossFade fades a theme change: MaterialApp's own animation
+        // rebuilds the whole app on every frame of it (lost frames).
+        themeAnimationStyle: AnimationStyle.noAnimation,
         locale: appearance.locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: const [
           AppLocalizations.delegate,
           ...GlobalMaterialLocalizations.delegates,
         ],
-        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-          // System bar style for screens without an app bar (and the bottom
-          // navigation bar area everywhere).
-          value: Theme.of(context).appBarTheme.systemOverlayStyle!,
-          child: WindowFrameTheme(
-            brightness: Theme.of(context).brightness,
-            child: FmtScope(
-              fmt: Fmt.shared(
-                Localizations.localeOf(context).toLanguageTag(),
-                use24h: use24h ?? MediaQuery.alwaysUse24HourFormatOf(context),
-              ),
-              // Some framework widgets still use package:flutter/material; the
-              // bridge lets them resolve our material_ui theme (without it,
-              // small details change on many screens, e.g. desktop Week).
-              // ignore: deprecated_member_use
-              child: MaterialUiCompatibilityBridge(
-                child: WindowSizeScope(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      child!,
-                      // "Updating LecCheck…" from an update's Restart.
-                      const UpdateClosingCover(),
-                    ],
+        builder: (context, child) => ThemeCrossFade(
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            // System bar style for screens without an app bar (and the bottom
+            // navigation bar area everywhere).
+            value: Theme.of(context).appBarTheme.systemOverlayStyle!,
+            child: WindowFrameTheme(
+              brightness: Theme.of(context).brightness,
+              child: FmtScope(
+                fmt: Fmt.shared(
+                  Localizations.localeOf(context).toLanguageTag(),
+                  use24h: use24h ?? MediaQuery.alwaysUse24HourFormatOf(context),
+                ),
+                // Some framework widgets still use package:flutter/material; the
+                // bridge lets them resolve our material_ui theme (without it,
+                // small details change on many screens, e.g. desktop Week).
+                // ignore: deprecated_member_use
+                child: MaterialUiCompatibilityBridge(
+                  child: WindowSizeScope(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        child!,
+                        // "Updating LecCheck…" from an update's Restart.
+                        const UpdateClosingCover(),
+                      ],
+                    ),
                   ),
                 ),
               ),

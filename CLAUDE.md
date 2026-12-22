@@ -90,6 +90,10 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
   docs/future/linux-frame-pacing/, on hold; test with slow frames
   (`LECCHECK_CHECK_BUILD_MS`), not only the trivial test app. Stop a headless test copy
   by killing its `leccheck`, not `run.sh`, or its D-Bus helpers stay with fuse mounts.
+- MaterialApp's theme animation (`AnimatedTheme`) rebuilds the whole app on every frame of
+  it (half of the frames lost at 100 Hz): `themeAnimationStyle` stays `noAnimation`, and
+  `ThemeCrossFade` fades a picture of the old look. `scripts/frame_pacing/theme_switch.sh`
+  measures a switch.
 - Flutter builds Windows only on Windows: CI's `windows` job builds the setup and
   smoke-tests it. Before pushing runner changes, `scripts/check_windows_runner.sh` (MSVC
   builds with `/W4 /WX`; keep the C++ ASCII-only). `flutter build windows --build-name`

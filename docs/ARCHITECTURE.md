@@ -391,7 +391,10 @@ semester?". The semester list is re-read from the database there, not from the
 - **Theme** (`app/theme`): `material_ui` (the standalone Material package). Presets build
   a `ColorScheme.fromSeed` with a per-preset scheme variant; `StatusColors` and
   `CourseColors` theme extensions compute light/dark tones in HCT and harmonize them with
-  the primary color; `AppMotion` holds Material 3 Expressive spring curves. Rubik is
+  the primary color; `AppMotion` holds Material 3 Expressive spring curves. A theme change
+  (light/dark, preset, pure black) is built in one frame and `ThemeCrossFade` fades a
+  picture of the old look out over 400 ms: MaterialApp's own animation (`AnimatedTheme`)
+  rebuilt the whole app on every frame of it, and lost frames. Rubik is
   bundled as static weights (Flutter doesn't map `FontWeight` onto variable fonts).
 - **Icons**: `LecIcons` maps meanings to glyphs; identity icons come from a custom font
   built from `design/icons/*.svg` ([design/README.md](../design/README.md)).

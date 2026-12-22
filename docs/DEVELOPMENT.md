@@ -621,6 +621,16 @@ Where to look:
   changed size). A layout that no longer matches never crashes, but LecCheck is back at
   60 Hz until it's updated.
 
+**Theme switches**: `scripts/frame_pacing/theme_switch.sh [HZ] [PACING]` builds
+`app/test_frame_pacing/theme_flip.dart` (LecCheck on sample data, into the profile bundle)
+and switches light/dark on Settings → Appearance, Home and Week in a headless sway: each
+switch's frames with their build and raster times, one switch's time by phase (build,
+layout, paint, the accessibility tree, which Linux's engine always turns on) and one by
+widget (Flutter's `debugProfileBuildsEnabled` and `FlutterTimeline.debugCollect`, which
+work in profile builds). `THEME_FLIP_SHOTS=FOLDER` takes screenshots during the fade
+(grim). It's how the whole-app rebuild of MaterialApp's theme animation was found
+(2.4.0-beta, `ThemeCrossFade`); a frame that rebuilds every screen costs about as much.
+
 Other tools: `LECCHECK_UI_THREAD=separate leccheck` runs Dart on its own thread instead of
 GTK's main thread (pacing works there too); profile builds with `flutter run --profile -d
 linux` and DevTools' frame chart.
