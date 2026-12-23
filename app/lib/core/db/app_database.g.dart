@@ -2681,7 +2681,7 @@ class SessionOverrideRow extends DataClass
   /// when the paste reaches the server later.
   final String? recordingFound;
 
-  /// What the class was about, one line ("Hash tables"; schema v7).
+  /// What the class was about, one line ("Chapter 3"; schema v7).
   final String subject;
   const SessionOverrideRow({
     required this.id,
