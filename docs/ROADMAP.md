@@ -290,6 +290,15 @@ These are built and compile, but have only been exercised in tests so far:
   tries it on the phone (Hebrew reviewed for beta.24).
 - **The website** (beta.23, DEVELOPMENT.md "Website"): iPhone isn't offered on it yet;
   it says online sync is a closed beta, invite only (turn the server's whitelist on).
+- **No monitoring from the open beta or the first stable version on, whichever comes
+  first** (owner, 2026-12-23): LecCheck is to be open source in spirit too. Collecting data
+  is fine only in the closed beta, among people the owner knows. Before opening up:
+  - remove the user directory and invitations (`directory.ts`, `/v1/admin`) and the usage
+    events (`stats.ts`, the `STATS` dataset), and delete what's stored;
+  - turn off Cloudflare's request logs (`observability` in `wrangler.jsonc`);
+  - add no analytics, telemetry or automatic crash reports, in the app or on the server.
+    Report a problem stays: the user writes it, sees all of it and sends it;
+  - update the privacy policy (`pages.ts`), which promises this.
 - The semester-dates warning still says "outside the new dates" when it counts
   every-other-week sessions: new wording in English and Hebrew.
 - Check on a phone that Today is current right after unlocking it in the morning.

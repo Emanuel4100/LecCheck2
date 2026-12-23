@@ -47,12 +47,13 @@ available from the <a href="${REPO}/releases">releases page</a>.</p>`,
 const privacy = page(
   "LecCheck privacy policy",
   `<h1>Privacy policy</h1>
-<p class="muted">Last updated: November 17, 2026</p>
+<p class="muted">Last updated: December 23, 2026</p>
 
 <h2>Summary</h2>
 <p>LecCheck works without an account, and then everything stays on your device. If you sign
 in with Google, your schedule is stored on our sync server so your devices can share it.
-We don't sell, share or analyze your data, and there are no ads or trackers.</p>
+We don't sell your data, and there are no ads. During the closed beta of cloud sync we also
+keep a list of accounts and basic usage counts; both end when the closed beta does.</p>
 
 <h2>Data on your device</h2>
 <p>Your semesters, courses, meeting times, attendance marks, notes and settings are stored in
@@ -62,7 +63,8 @@ a database on your device. Backups you export are files you control.</p>
 <p>When you sign in, Google tells us your Google account ID, name, email address and profile
 picture (scopes <code>openid</code>, <code>email</code>, <code>profile</code>). We use the
 account ID to keep your data separate from everyone else's. Your name, email and picture are
-only shown in the app's account settings; the server does not store them in its database.
+shown in the app's account settings. During the closed beta the server also stores your
+account ID, name and email (see below); it never stores your picture.
 We don't receive your Google password or access to any other Google data.</p>
 
 <h2>Synced data</h2>
@@ -72,10 +74,28 @@ It is used only to sync your devices. It is sent over encrypted connections (HTT
 To protect against mistakes, Cloudflare keeps point-in-time copies of your storage for
 30 days.</p>
 
+<h2>During the closed beta</h2>
+<p>Cloud sync is in a closed beta. Until it ends, the developer also keeps:</p>
+<ul>
+<li><b>A list of accounts</b>: Google account ID, name, email, and when you first and last
+signed in, to know who is in the beta. If you sign in without an invitation, your name,
+email and the times you tried are kept so you can be invited.</li>
+<li><b>Invitations</b>: the email addresses allowed to sign in.</li>
+<li><b>Usage counts</b>: when a device connects or syncs, your account ID, the app version
+and platform, how many devices are connected, how much data the account holds, and why a
+sync was refused. Never what you wrote. Cloudflare deletes them after 3 months.</li>
+<li><b>Server logs</b>: Cloudflare's technical logs of requests and errors, kept for a few
+days, to find faults.</li>
+</ul>
+<p>Only the developer can see these. Before cloud sync opens to everyone or the first stable
+version is released, whichever comes first, we will stop collecting them and delete the
+lists.</p>
+
 <h2>Deleting your data</h2>
 <p>In the app, <b>Settings → Account → Delete cloud data</b> removes your data from sync
 immediately and signs out your devices. In case it was a mistake, the deleted data can be
-restored for 30 days; after that it is erased permanently. Signing out lets you also remove
+restored for 30 days; after that it is erased permanently. It doesn't take you off the closed
+beta's lists above: ask us to. Signing out lets you also remove
 the copy on the device.
 Uninstalling the app removes local data.</p>
 

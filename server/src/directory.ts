@@ -13,6 +13,10 @@
  * who already has an account, so nobody using the app is locked out. Removing
  * someone signs out their devices (the admin route bumps their epoch).
  * Sign-ins it refuses are kept as requests, so the owner can let them in.
+ *
+ * For the closed beta only: the directory and the usage events (stats.ts) are
+ * to be removed before the open beta or the first stable release, whichever
+ * comes first, as the privacy policy says (docs/ROADMAP.md).
  */
 
 export const DIRECTORY = "__directory__";
