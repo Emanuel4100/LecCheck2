@@ -54,7 +54,7 @@ class PanoptoApi {
   int requests = 0;
 
   /// Folders whose name matches [query] (a course number finds the course's
-  /// folder at HUJI: `2026-27 -> 80430_1-מבוא להסתברות…`).
+  /// folder at HUJI: `2026-27 -> 10203_1-מבוא לדוגמאות…`).
   Future<List<PanoptoFolderRef>> searchFolders(String query) async {
     final found = <PanoptoFolderRef>[];
     for (var page = 0; page < 5; page++) {

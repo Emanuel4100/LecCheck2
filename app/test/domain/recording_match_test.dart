@@ -11,8 +11,9 @@ import 'package:leccheck/domain/schedule_types.dart';
 
 import 'helpers.dart';
 
-/// Course 80430's Panopto folder on 2026-11-16 (58 recordings; ids and links
-/// replaced): HUJI's automatic recordings plus a few named by hand.
+/// A course's Panopto folder (58 recordings; the course, times, rooms and ids
+/// are made up): automatic recordings as HUJI names them, plus a few named by
+/// hand.
 List<PanoptoRecording> folder() => [
   for (final page in [0, 1])
     for (final json
@@ -25,37 +26,37 @@ List<PanoptoRecording> folder() => [
       PanoptoApi.recordingFromJson(json, site: 'example.cloud.panopto.eu')!,
 ];
 
-/// The owner's 80430 meetings, as imported from HUJI's timetable.
+/// Made-up meetings that fit the folder.
 final _meetings = [
   weekly(
     id: 'tue9',
     type: SessionType.other,
     weekday: DateTime.tuesday,
-    startMin: 9 * 60,
-    endMin: 9 * 60 + 45,
-    location: 'אודיטוריום הנדסה',
+    startMin: 10 * 60,
+    endMin: 10 * 60 + 45,
+    location: 'אולם הגפן',
   ),
   weekly(
     id: 'tue10',
     weekday: DateTime.tuesday,
-    startMin: 10 * 60,
-    endMin: 11 * 60 + 45,
-    location: 'קפלן',
+    startMin: 11 * 60,
+    endMin: 12 * 60 + 45,
+    location: 'אולם האלון',
   ),
   weekly(
     id: 'thuPractice',
     type: SessionType.practice,
     weekday: DateTime.thursday,
-    startMin: 10 * 60,
-    endMin: 11 * 60 + 45,
-    location: 'שפרינצק 27',
+    startMin: 11 * 60,
+    endMin: 12 * 60 + 45,
+    location: 'ארז 12',
   ),
   weekly(
     id: 'thu12',
     weekday: DateTime.thursday,
-    startMin: 12 * 60,
-    endMin: 13 * 60 + 45,
-    location: 'פלדמן ב',
+    startMin: 13 * 60,
+    endMin: 14 * 60 + 45,
+    location: 'תמר ב',
   ),
 ];
 
@@ -82,7 +83,7 @@ RecordingMatchResult match({
   meetings: meetings ?? _meetings,
   groups: groups,
   now: now ?? _now,
-  courseCode: '80430',
+  courseCode: '10203',
 );
 
 /// "meetingId date ← recording name / room".
@@ -99,24 +100,24 @@ PanoptoRecording named(String name, {String? group}) => folder().firstWhere(
 );
 
 void main() {
-  group('the real 80430 folder', () {
+  group('a full course folder', () {
     test('each meeting gets its own recordings by time', () {
       final result = match();
       expect(
         describe(result)..sort(),
         [
-          'thu12 2026-10-15 ← 80430 2026-10-15 שעור א / פלדמן ב',
-          'tue9 2026-10-20 ← 80430 2026-10-20 שעור א / אודיטוריום הנדסה',
-          'tue10 2026-10-13 ← 80430 2026-10-13 שעור א / קפלן',
-          'tue10 2026-10-20 ← 80430 2026-10-20 שעור א / קפלן',
-          'thu12 2026-10-22 ← 80430 2026-10-22 שעור א / פלדמן ב',
-          'thu12 2026-10-29 ← 80430 2026-10-29 שעור א / פלדמן ב',
-          'tue9 2026-11-03 ← 80430 2026-11-03 שעור א / אודיטוריום הנדסה',
-          'tue10 2026-11-03 ← 80430 2026-11-03 שעור א / קפלן',
-          'thu12 2026-11-05 ← 80430 2026-11-05 שעור א / פלדמן ב',
-          'tue9 2026-11-10 ← 80430 2026-11-10 שעור א / אודיטוריום הנדסה',
-          'tue10 2026-11-10 ← 80430 2026-11-10 שעור א / קפלן',
-          'thu12 2026-11-12 ← 80430 2026-11-12 שעור א / פלדמן ב',
+          'thu12 2026-10-15 ← 10203 2026-10-15 שעור א / תמר ב',
+          'tue9 2026-10-20 ← 10203 2026-10-20 שעור א / אולם הגפן',
+          'tue10 2026-10-13 ← 10203 2026-10-13 שעור א / אולם האלון',
+          'tue10 2026-10-20 ← 10203 2026-10-20 שעור א / אולם האלון',
+          'thu12 2026-10-22 ← 10203 2026-10-22 שעור א / תמר ב',
+          'thu12 2026-10-29 ← 10203 2026-10-29 שעור א / תמר ב',
+          'tue9 2026-11-03 ← 10203 2026-11-03 שעור א / אולם הגפן',
+          'tue10 2026-11-03 ← 10203 2026-11-03 שעור א / אולם האלון',
+          'thu12 2026-11-05 ← 10203 2026-11-05 שעור א / תמר ב',
+          'tue9 2026-11-10 ← 10203 2026-11-10 שעור א / אולם הגפן',
+          'tue10 2026-11-10 ← 10203 2026-11-10 שעור א / אולם האלון',
+          'thu12 2026-11-12 ← 10203 2026-11-12 שעור א / תמר ב',
         ]..sort(),
       );
     });
@@ -131,19 +132,15 @@ void main() {
       final q = result.questions.single;
       expect(q.meetingId, 'thuPractice');
       expect(q.options, const [
-        GroupOption(group: 'ד', room: 'שפרינצק 27', type: SessionType.practice),
-        GroupOption(
-          group: 'ו',
-          room: 'שפרינצק 115',
-          type: SessionType.practice,
-        ),
+        GroupOption(group: 'ד', room: 'ארז 12', type: SessionType.practice),
+        GroupOption(group: 'ו', room: 'ארז 210', type: SessionType.practice),
       ]);
       // The meeting's room is ד's.
       expect((q.suggested, q.hint), ('ד', GroupHint.room));
     });
 
     test('links pasted by hand suggest their group over the room', () {
-      final pasted = named('80430 2026-10-29 תרגיל ו');
+      final pasted = named('10203 2026-10-29 תרגיל ו');
       final result = match(
         on: sessions(
           overrides: [
@@ -166,7 +163,7 @@ void main() {
             meetingId: 'thuPractice',
             originalDate: d(date),
             recordingUrl: named(
-              '80430 $date תרגיל $group',
+              '10203 $date תרגיל $group',
               group: group,
             ).viewerUrl,
           ),
@@ -218,18 +215,18 @@ void main() {
             '${f.session.date} ${f.recording.group} ${f.recording.room}',
       ];
       expect(practice, [
-        '2026-10-15 ו שפרינצק 115',
-        '2026-10-22 ו שפרינצק 115',
-        '2026-10-29 ו שפרינצק 115',
-        '2026-11-05 ו שפרינצק 115',
-        '2026-11-12 ו שפרינצק 115',
+        '2026-10-15 ו ארז 210',
+        '2026-10-22 ו ארז 210',
+        '2026-10-29 ו ארז 210',
+        '2026-11-05 ו ארז 210',
+        '2026-11-12 ו ארז 210',
       ]);
     });
   });
 
   group('what is never filled', () {
     test('canceled sessions, cleared links and pasted links stay', () {
-      final pasted = named('80430 2026-11-12 שעור א');
+      final pasted = named('10203 2026-11-12 שעור א');
       final result = match(
         on: sessions(
           overrides: [
@@ -260,16 +257,16 @@ void main() {
     });
 
     test('sessions not over yet, and recordings still processing', () {
-      final during = DateTime(2026, 11, 12, 13); // Thursday's lecture
+      final during = DateTime(2026, 11, 12, 14); // Thursday's lecture
       final processing = PanoptoRecording(
         id: 'p',
-        name: '80430 2026-11-12 שעור א',
-        wallStart: (date: d('2026-11-12'), minute: 12 * 60),
+        name: '10203 2026-11-12 שעור א',
+        wallStart: (date: d('2026-11-12'), minute: 13 * 60),
         durationSec: 3600,
         complete: false,
         viewerUrl: 'https://example/p',
       );
-      final later = DateTime(2026, 11, 12, 15);
+      final later = DateTime(2026, 11, 12, 16);
       final stillProcessing = match(
         recordings: [processing],
         meetings: [_meetings.last],
@@ -284,20 +281,20 @@ void main() {
     });
 
     test('a lecture doesn\'t take a practice recording', () {
-      // The owner's lecture meeting moved to Monday 12:00, when only group
+      // The lecture meeting moved to Monday 13:00, when only group
       // א's practice is recorded.
       final monday = weekly(
         id: 'mon',
         weekday: DateTime.monday,
-        startMin: 12 * 60,
-        endMin: 13 * 60 + 45,
+        startMin: 13 * 60,
+        endMin: 14 * 60 + 45,
       );
       final result = match(meetings: [monday]);
       // Hand-named recordings (no type) still fit: 2026-10-12 has none of
       // those, 2026-11-02 and 2026-11-09 do.
       expect(describe(result), [
-        'mon 2026-11-02 ← 80430 02/11 12-14 / null',
-        'mon 2026-11-09 ← 80430 9.11 12-14 / null',
+        'mon 2026-11-02 ← 10203 02/11 13-15 / null',
+        'mon 2026-11-09 ← 10203 9.11 13-15 / null',
       ]);
     });
   });
@@ -323,7 +320,7 @@ void main() {
     });
 
     test('a found link moves to a better match; a pasted one never', () {
-      final wrong = named('80430 2026-11-12 תרגיל ד');
+      final wrong = named('10203 2026-11-12 תרגיל ד');
       final overrides = [
         SessionOverride(
           meetingId: 'thuPractice',
@@ -368,15 +365,15 @@ void main() {
   });
 
   test('overlapping meetings: each recording goes to the closest one', () {
-    // A long first meeting (9:00–10:45) overlaps the 10:00 lecture; on
-    // 2026-10-13 only the 10:00 lecture was recorded.
+    // A long first meeting (10:00–11:45) overlaps the 11:00 lecture; on
+    // 2026-10-13 only the 11:00 lecture was recorded.
     final long = weekly(
       id: 'tue9',
       type: SessionType.other,
       weekday: DateTime.tuesday,
-      startMin: 9 * 60,
-      endMin: 10 * 60 + 45,
-      location: 'אודיטוריום הנדסה',
+      startMin: 10 * 60,
+      endMin: 11 * 60 + 45,
+      location: 'אולם הגפן',
     );
     final meetings = [long, _meetings[1]];
     final result = match(meetings: meetings);
@@ -385,7 +382,7 @@ void main() {
         if (f.session.date == d('2026-10-13'))
           '${f.session.meetingId} ← ${f.recording.room}',
     ];
-    expect(oct13, ['tue10 ← קפלן']);
+    expect(oct13, ['tue10 ← אולם האלון']);
     final early = result.details.sessions.firstWhere(
       (s) => s.session.meetingId == 'tue9' && s.session.date == d('2026-10-13'),
     );
@@ -396,7 +393,7 @@ void main() {
     PanoptoRecording at(String id, String startTime) =>
         PanoptoApi.recordingFromJson({
           'Id': id,
-          'Name': '80430 x',
+          'Name': '10203 x',
           'StartTime': startTime,
           'Duration': 6000,
           'Status': 4,
@@ -405,30 +402,30 @@ void main() {
     test('HUJI\'s wall-clock times marked UTC are read as local', () {
       final result = match(
         meetings: [_meetings.last],
-        recordings: [at('a', '2026-11-12T12:00:01.3779456Z')],
+        recordings: [at('a', '2026-11-12T13:00:01.3779456Z')],
       );
-      expect(describe(result), ['thu12 2026-11-12 ← 80430 x / null']);
+      expect(describe(result), ['thu12 2026-11-12 ← 10203 x / null']);
     });
 
     test('true UTC times are read as UTC when that fits better', () {
-      // 12:00 in Jerusalem: 09:00Z before October 25, 10:00Z after.
+      // 13:00 in Jerusalem: 10:00Z before October 25, 11:00Z after.
       final result = match(
         meetings: [_meetings.last],
         recordings: [
-          at('a', '2026-10-22T09:00:00Z'),
-          at('b', '2026-11-12T10:00:00Z'),
+          at('a', '2026-10-22T10:00:00Z'),
+          at('b', '2026-11-12T11:00:00Z'),
         ],
       );
       expect(describe(result), [
-        'thu12 2026-10-22 ← 80430 x / null',
-        'thu12 2026-11-12 ← 80430 x / null',
+        'thu12 2026-10-22 ← 10203 x / null',
+        'thu12 2026-11-12 ← 10203 x / null',
       ]);
     });
 
     test('a moved session takes the recording at its new time', () {
       final result = match(
         meetings: [_meetings.last],
-        recordings: [at('a', '2026-11-11T16:00:00Z')],
+        recordings: [at('a', '2026-11-11T17:00:00Z')],
         on: sessions(
           meetings: [_meetings.last],
           overrides: [
@@ -436,19 +433,19 @@ void main() {
               meetingId: 'thu12',
               originalDate: d('2026-11-12'),
               movedDate: d('2026-11-11'),
-              movedStartMin: 16 * 60,
-              movedEndMin: 17 * 60 + 45,
+              movedStartMin: 17 * 60,
+              movedEndMin: 18 * 60 + 45,
             ),
           ],
         ),
       );
-      expect(describe(result), ['thu12 2026-11-11 ← 80430 x / null']);
+      expect(describe(result), ['thu12 2026-11-11 ← 10203 x / null']);
     });
   });
 
   group('matching details', () {
     test('every session up to now gets an outcome, and why', () {
-      final pasted = named('80430 2026-11-05 תרגיל ו');
+      final pasted = named('10203 2026-11-05 תרגיל ו');
       final result = match(
         on: sessions(
           overrides: [
@@ -487,7 +484,7 @@ void main() {
     });
 
     test('every recording gets an outcome, and why', () {
-      final pasted = named('80430 2026-11-05 תרגיל ו');
+      final pasted = named('10203 2026-11-05 תרגיל ו');
       final result = match(
         on: sessions(
           overrides: [
@@ -510,21 +507,21 @@ void main() {
                 r.recording.name == name &&
                 (group == null || r.recording.group == group),
           );
-      expect(of('80430 2026-10-29 שעור א').outcome, RecordingOutcome.linked);
+      expect(of('10203 2026-10-29 שעור א').outcome, RecordingOutcome.linked);
       expect(
-        of('80430 2026-11-05 תרגיל ו').outcome,
+        of('10203 2026-11-05 תרגיל ו').outcome,
         RecordingOutcome.inYourLink,
       );
-      final closed = of('80430 2026-10-15 שעור א');
+      final closed = of('10203 2026-10-15 שעור א');
       expect(closed.outcome, RecordingOutcome.sessionClosed);
       expect(closed.closedAs, SessionOutcome.canceled);
-      expect(of('80430 2026-11-12 תרגיל ד').outcome, RecordingOutcome.askGroup);
+      expect(of('10203 2026-11-12 תרגיל ד').outcome, RecordingOutcome.askGroup);
       // Monday's lectures are another lecture group's: no class then.
-      final monday = of('80430 2026-11-09 שעור ב');
+      final monday = of('10203 2026-11-09 שעור ב');
       expect(monday.outcome, RecordingOutcome.noSession);
       expect(monday.nearest, isNull);
-      // Tuesday 14:00 practice ב: the owner's Tuesday is 9:00 and 10:00.
-      final tuesday = of('80430 2026-11-10 תרגיל ב');
+      // Tuesday 15:00 practice ב: this timetable's Tuesday is 10:00 and 11:00.
+      final tuesday = of('10203 2026-11-10 תרגיל ב');
       expect(tuesday.nearest?.meetingId, 'tue10');
       expect(result.details.recordings, hasLength(58));
     });
@@ -532,7 +529,7 @@ void main() {
     test('a chosen group drops the other group, which says so', () {
       final result = match(groups: {'thuPractice': 'ו'});
       final other = result.details.recordings.firstWhere(
-        (r) => r.recording.name == '80430 2026-11-12 תרגיל ד',
+        (r) => r.recording.name == '10203 2026-11-12 תרגיל ד',
       );
       expect(other.outcome, RecordingOutcome.otherGroup);
     });
@@ -542,8 +539,8 @@ void main() {
       final text = lookReportText([
         CourseLook(
           courseId: 'c',
-          courseName: 'Probability',
-          code: '80430',
+          courseName: 'Examples',
+          code: '10203',
           recordingsRead: 58,
           details: result.details,
           written: result.links.length,
@@ -555,7 +552,7 @@ void main() {
           skipped: 'no course number to find its folder by',
         ),
       ]);
-      expect(text, contains('== 80430 Probability'));
+      expect(text, contains('== 10203 Examples'));
       expect(text, contains('read as wall clock'));
       expect(text, contains('waiting for the group question'));
       expect(text, contains('Not looked at: no course number'));
@@ -564,17 +561,17 @@ void main() {
 
   group('details', () {
     test('an automatic recording\'s description', () {
-      final r = named('80430 2026-11-16 תרגיל א');
+      final r = named('10203 2026-11-16 תרגיל א');
       expect(
         (r.type, r.group, r.room, r.scheduled),
-        (SessionType.practice, 'א', 'ספרייה 44', true),
+        (SessionType.practice, 'א', 'זית 31', true),
       );
     });
 
     test('a recording named by hand', () {
       // Its "(יום ד)" has a no-break space.
       final r = folder().firstWhere(
-        (r) => r.name.startsWith('80430 13-14 on 11/11/2026'),
+        (r) => r.name.startsWith('10203 14-15 on 11/11/2026'),
       );
       expect((r.type, r.group, r.room, r.scheduled), (null, null, null, false));
     });
@@ -584,7 +581,7 @@ void main() {
       expect(details.type, isNull);
       // An automatic name: whatever follows the type is the group.
       expect(
-        RecordingDetails.parse('80430 2026-11-16 תרגול 02', '').group,
+        RecordingDetails.parse('10203 2026-11-16 תרגול 02', '').group,
         '2',
       );
     });
@@ -600,7 +597,7 @@ void main() {
       final other = PanoptoApi.recordingFromJson({
         'Id': 'x',
         'Name': '67010 2026-11-12 שעור א',
-        'StartTime': '2026-11-12T12:00:00Z',
+        'StartTime': '2026-11-12T13:00:00Z',
         'Duration': 6000,
         'Status': 4,
       }, site: 'example')!;
@@ -613,9 +610,9 @@ void main() {
     test('recording ids in links', () {
       expect(
         RecordingMatcher.recordingIdOf(
-          'https://huji.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=AB040E1E-9C68-410E-B8B6-B4650147C6F8&start=12',
+          'https://huji.cloud.panopto.eu/Panopto/Pages/Viewer.aspx?id=ABCDEF01-2345-4678-89AB-CDEF01234567&start=12',
         ),
-        'ab040e1e-9c68-410e-b8b6-b4650147c6f8',
+        'abcdef01-2345-4678-89ab-cdef01234567',
       );
       expect(RecordingMatcher.recordingIdOf('https://youtu.be/x'), isNull);
       expect(RecordingMatcher.recordingIdOf(''), isNull);
@@ -699,7 +696,7 @@ void main() {
         clues('Lecture 7', folders: ['Recitations']).$1,
         SessionType.lecture,
       );
-      final r = named('80430 2026-11-16 תרגיל א');
+      final r = named('10203 2026-11-16 תרגיל א');
       final moved = r.inFolder('f', ['Lectures', 'קבוצה ג']);
       expect((moved.type, moved.group), (SessionType.practice, 'א'));
       expect(moved.typeFrom.toString(), 'description');
@@ -708,11 +705,11 @@ void main() {
     test(
       'a hand-named recording in a practices folder fits a practice only',
       () {
-        final lectureOnly = [_meetings.last]; // Thursday 12:00 lecture
+        final lectureOnly = [_meetings.last]; // Thursday 13:00 lecture
         final r = PanoptoRecording(
           id: 'h',
-          name: '80430 12.11 12-14',
-          wallStart: (date: d('2026-11-12'), minute: 12 * 60),
+          name: '10203 12.11 13-15',
+          wallStart: (date: d('2026-11-12'), minute: 13 * 60),
           durationSec: 6000,
           complete: true,
           viewerUrl: 'https://example/h',
@@ -732,13 +729,13 @@ void main() {
         id: 'p',
         type: SessionType.practice,
         weekday: DateTime.thursday,
-        startMin: 12 * 60,
-        endMin: 13 * 60 + 45,
+        startMin: 13 * 60,
+        endMin: 14 * 60 + 45,
       );
       PanoptoRecording rec(String id, String group) => PanoptoRecording(
         id: id,
-        name: '80430 2026-11-12 תרגיל $group',
-        wallStart: (date: d('2026-11-12'), minute: 12 * 60),
+        name: '10203 2026-11-12 תרגיל $group',
+        wallStart: (date: d('2026-11-12'), minute: 13 * 60),
         durationSec: 6000,
         complete: true,
         viewerUrl: 'https://example/$id',

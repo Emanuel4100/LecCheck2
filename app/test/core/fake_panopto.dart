@@ -61,7 +61,7 @@ class FakePanopto {
     final page = int.tryParse(request.url.queryParameters['pageNumber'] ?? '');
     if (path == '/Panopto/api/v1/folders/search') {
       final query = request.url.queryParameters['searchQuery'] ?? '';
-      if (tree.isEmpty || query == '80430') {
+      if (tree.isEmpty || query == '10203') {
         return page == 0
             ? _fixture('folders_search.json')
             : _json({'Results': []});
@@ -97,7 +97,7 @@ class FakePanopto {
     return http.Response('{"Error":"not found"}', 404);
   });
 
-  /// Folders other than the 80430 fixture's, by id (see [addFolder]).
+  /// Folders other than the 10203 fixture's, by id (see [addFolder]).
   final tree = <String, FakeFolder>{};
   var _ids = 0;
 

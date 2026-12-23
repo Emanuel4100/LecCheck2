@@ -158,7 +158,7 @@ class Clue {
 /// description, then the name, then the folder it's in, then the folders
 /// above it.
 ///
-/// HUJI's automatic recordings are named `80430 2026-11-16 תרגיל א`, and
+/// HUJI's automatic recordings are named `10203 2026-11-16 תרגיל א`, and
 /// their description lines are the course number, its English and Hebrew
 /// names, the slot (`יום ב 12:00 - 13:45`), the room and the type with the
 /// group. Other recordings are named by hand (`Lecture 5`, `תרגול 3`) and

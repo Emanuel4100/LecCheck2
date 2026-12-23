@@ -81,7 +81,7 @@ Code:
 | `app/lib/app/background_reminders.dart` | Android's daily look |
 | `server/src/panopto.ts` | The redirect page, the vault and pairing routes |
 | `server/src/panopto-vault.ts` | The vault and pairing in the user's Durable Object |
-| `app/test/fixtures/panopto/` | The real 80430 folder of 2026-11-16 (ids and links replaced) |
+| `app/test/fixtures/panopto/` | A course folder as Panopto returns it (made-up course, times, rooms and ids) |
 | `app/test/core/fake_panopto.dart` | A fake Panopto that behaves like HUJI's site, with folder trees like 67504's |
 | `app/test/core/fake_vault.dart` | A fake of the server's vault endpoints, and per-device secure storage |
 
@@ -134,7 +134,7 @@ on the session's date (its moved date and time, if moved). Then, in this order:
    its own:
    1. its description: the line `<type> <X>` (X is the group, whatever it is);
    2. its name: a type word as a whole word anywhere (`Lecture 5`, `תרגול 3`); a group
-      only from an automatic name (`80430 2026-11-16 תרגיל א`: whatever follows the
+      only from an automatic name (`10203 2026-11-16 תרגיל א`: whatever follows the
       type), a type word followed by one Hebrew letter (`תרגול ב`), or `קבוצה X` /
       `Group X`. A number after the type in a hand-made name is the class's number;
    3. the folder it's in, then each folder above (not the course's own folder): a name
@@ -239,7 +239,7 @@ Each with what it means for a user, and the likely fix.
 2. **The chosen group's recording is missing that day** → the session stays empty, even
    when another group's exists (unless a hand-named one fits). *Fix: offer the other
    group's recording, marked, or ask.*
-3. **Hand-named recordings have no group or type** (`80430 9.11 12-14`), so at the user's
+3. **Hand-named recordings have no group or type** (`10203 9.11 12-14`), so at the user's
    class time one can be taken even if another group made it; they never cause a group
    question. *Fix: parse more name patterns; prefer automatic recordings of the chosen
    group; read the folder's recorder or room if the API gives it.*
@@ -387,14 +387,14 @@ Requirements from the owner:
   Hybrid Web Application, Server Application, User Based Server Application, **Mobile or
   Desktop Application**. Fields: name, optional URL, CORS origin, redirect URL, post-logout
   redirect URL.
-- **Recording names are structured**: `80430 2026-11-16 תרגיל א`: course number, date,
+- **Recording names are structured**: `10203 2026-11-16 תרגיל א`: course number, date,
   type (`שעור` lecture, `תרגיל` practice), group letter. Descriptions carry the weekday and
   time: `יום ב 12:00 - 13:45`. HUJI records automatically, and a recording in progress
   shows "Recording right now".
 - A course folder's address carries its id:
-  `…/Sessions/List.aspx#folderID="ab040e1e-9c68-410e-b8b6-b4650147c6f8"`.
+  `…/Sessions/List.aspx#folderID="abcdef01-2345-4678-89ab-cdef01234567"`.
 
-### Step 0 results (owner's client, course 80430, 2026-11-16)
+### Step 0 results (a real client, 2026-11-16; the course number and name here are made up)
 
 Public, no sign-in: the OAuth settings at `/Panopto/oauth2/.well-known/openid-configuration`
 (IdentityServer: PKCE `S256`, scopes `openid profile email api offline_access`, secret as
@@ -417,11 +417,11 @@ Signing in:
   lasts is still unknown.
 
 Reading recordings:
-- `GET /api/v1/folders/search?searchQuery=80430` finds exactly the course folder,
-  `2026-27 -&gt; 80430_1-מבוא להסתברות ולסטטיסטיקה`. Names come **HTML-escaped**
+- `GET /api/v1/folders/search?searchQuery=10203` finds exactly the course folder,
+  `2026-27 -&gt; 10203_1-מבוא לדוגמאות`. Names come **HTML-escaped**
   (`&gt;`), and some contain Moodle language tags
   (`{mlang he}…{mlang}{mlang en}…{mlang}`). `sessions/search` is a loose text search
-  across all courses (not useful). Each of the owner's four courses had one folder.
+  across all courses (not useful). Each course tried had one folder.
 - `GET /api/v1/folders/{id}/sessions?sortField=CreatedDate&sortOrder=Desc&pageNumber=N`:
   **50 per page**, an empty page at the end. 58 recordings by week 6: two pages. No future
   (scheduled) recordings were listed for a student, and the list came out in start order.
@@ -438,9 +438,9 @@ Reading recordings:
 - Automatic recordings run 110 minutes from the full hour (`Duration` ≈ 6599). Their
   description lines: course number, English name, Hebrew name, the slot
   (`יום ב 12:00 - 13:45`), the room, the type with the group (`תרגיל ה`).
-- What the matcher had to handle: parallel groups (practice ד and ו both Thursday 10:00);
-  separate slots for one lecture group (Tuesday 9:00–9:45 and 10:00–11:45, in two rooms:
-  two meetings in the owner's timetable); hand-named recordings without a description;
+- What the matcher had to handle: parallel groups (two practice groups at the same hour);
+  separate slots for one lecture group (back to back, in two rooms: two meetings in the
+  timetable); hand-named recordings without a description;
   rooms that changed early in the semester; a cut-short recording (13 minutes); one with
   `IsWebcast: true`.
 - `PercentCompleted` is the signed-in user's progress (e.g. 89%), and
@@ -635,7 +635,7 @@ only reads; the code comparison stops one that swaps in its own key.
 0. **Check the API with the owner's client.** Done 2026-11-16 (see Step 0 results).
    Still open: several redirect addresses or a `leccheck://` one; the refresh token's
    lifetime.
-1. **Matcher** with unit tests. Done: tests on the real 80430 folder and the owner's
+1. **Matcher** with unit tests. Done: tests on a full course folder and made-up
    meetings (`test/domain/recording_match_test.dart`).
 2. **Panopto client**: connect, refresh, folder sessions, folder search. Done, tested
    against `test/core/fake_panopto.dart`.
@@ -659,7 +659,7 @@ only reads; the code comparison stops one that swaps in its own key.
   folder from search, looks after class not throttled, progress, Found recently.
 - `test/core/after_class_looks_test.dart`: when each check is due, the latest only after
   an absence, a link ending the checks, off, a look already running, midnight.
-- `test/domain/recording_match_test.dart`: the real folder against the owner's meetings
+- `test/domain/recording_match_test.dart`: a full folder against made-up meetings
   (each meeting's recordings, the parallel groups' question, suggestions from links and
   room, a chosen or learned group), canceled, removed and pasted links, not over yet and
   processing, lectures vs practices, wall-clock and true UTC times, a moved session,

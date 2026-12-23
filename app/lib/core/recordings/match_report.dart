@@ -155,12 +155,12 @@ String _hm(int minute) =>
 
 String _day(LocalDate d) => '${_days[d.weekday - 1]} $d';
 
-/// "Tue 2026-11-10 10:00 lecture @ קפלן".
+/// "Tue 2026-11-10 10:00 lecture @ אולם האלון".
 String sessionLabel(Occurrence s) =>
     '${_day(s.date)} ${_hm(s.startMin)} ${s.type.key}'
     '${s.location.isEmpty ? '' : ' @ ${s.location}'}';
 
-/// "Tue 2026-11-10 10:00 110 min "80430 2026-11-10 שעור א" (קפלן, lecture
+/// "Tue 2026-11-10 10:00 110 min "10203 2026-11-10 שעור א" (אולם האלון, lecture
 /// group א)", with its folder below the course's and where its type and
 /// group came from when not its description.
 String recordingLabel(RecordingDetail d) {

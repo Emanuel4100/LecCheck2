@@ -142,7 +142,7 @@ void main() {
         await c.connect(FakePanopto.setup);
         panopto.expireAccess();
         final api = (await c.api())!;
-        final folders = await api.searchFolders('80430');
+        final folders = await api.searchFolders('10203');
         expect(folders, hasLength(1));
         expect(
           [
@@ -185,7 +185,7 @@ void main() {
       final c = connection();
       await c.connect(FakePanopto.setup);
       panopto.apiOffline = 1;
-      expect(await (await c.api())!.searchFolders('80430'), hasLength(1));
+      expect(await (await c.api())!.searchFolders('10203'), hasLength(1));
       // No refresh for a network error.
       expect(
         panopto.requests.where((r) => r.url.path.endsWith('/token')),
@@ -198,7 +198,7 @@ void main() {
       await c.connect(FakePanopto.setup);
       panopto.apiOffline = 2;
       await expectLater(
-        (await c.api())!.searchFolders('80430'),
+        (await c.api())!.searchFolders('10203'),
         throwsA(
           isA<PanoptoException>()
               .having((e) => e.code, 'code', 'network')
@@ -294,10 +294,10 @@ void main() {
     });
 
     test('folder names are cleaned up', () async {
-      expect(await api.searchFolders('80430'), [
+      expect(await api.searchFolders('10203'), [
         const PanoptoFolderRef(
           id: FakePanopto.folderId,
-          name: '2026-27 -> 80430_1-מבוא להסתברות ולסטטיסטיקה',
+          name: '2026-27 -> 10203_1-מבוא לדוגמאות',
         ),
       ]);
     });

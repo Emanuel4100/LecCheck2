@@ -50,10 +50,10 @@ void main() {
     end: LocalDate.parse('2027-01-22'),
   );
   const course = CourseInfo(
-    id: 'c80430',
+    id: 'c10203',
     semesterId: 'sem',
-    name: 'מבוא להסתברות',
-    code: '80430',
+    name: 'מבוא לדוגמאות',
+    code: '10203',
   );
   MeetingRule meeting(
     String id,
@@ -72,15 +72,15 @@ void main() {
     location: room,
   );
   final meetings = [
-    meeting('tue10', SessionType.lecture, DateTime.tuesday, 600, 'קפלן'),
+    meeting('tue10', SessionType.lecture, DateTime.tuesday, 660, 'אולם האלון'),
     meeting(
       'thuPractice',
       SessionType.practice,
       DateTime.thursday,
-      600,
-      'שפרינצק 27',
+      660,
+      'ארז 12',
     ),
-    meeting('thu12', SessionType.lecture, DateTime.thursday, 720, 'פלדמן ב'),
+    meeting('thu12', SessionType.lecture, DateTime.thursday, 780, 'תמר ב'),
   ];
 
   Future<List<Occurrence>> sessions() async {
@@ -140,7 +140,7 @@ void main() {
     await connection.connect(FakePanopto.setup);
     final report = (await linker.run())!;
     expect(report.error, isNull);
-    // Tuesday 10:00 ×4 and Thursday 12:00 ×5; the practice waits for an
+    // Tuesday 11:00 ×4 and Thursday 13:00 ×5; the practice waits for an
     // answer.
     expect(report.written, 9);
     expect(report.questions.single.question.meetingId, 'thuPractice');
@@ -148,7 +148,7 @@ void main() {
     expect((await repo.panoptoFolders())[course.id], const [
       PanoptoFolderRef(
         id: FakePanopto.folderId,
-        name: '2026-27 -> 80430_1-מבוא להסתברות ולסטטיסטיקה',
+        name: '2026-27 -> 10203_1-מבוא לדוגמאות',
       ),
     ]);
     // Written like any edit: they sync.
@@ -201,11 +201,11 @@ void main() {
 
     await repo.setRecordingUrl(
       on('2026-10-29'),
-      viewer('80430 2026-10-29 תרגיל ו', 'ו'),
+      viewer('10203 2026-10-29 תרגיל ו', 'ו'),
     );
     await repo.setRecordingUrl(
       on('2026-11-05'),
-      viewer('80430 2026-11-05 תרגיל ו', 'ו'),
+      viewer('10203 2026-11-05 תרגיל ו', 'ו'),
     );
     final report = (await linker.run())!;
     expect(report.questions, isEmpty);
@@ -308,14 +308,14 @@ void main() {
       await repo.setPanoptoGroup('thuPractice', 'ו');
       final edited = [
         for (final m in meetings)
-          m.id == 'thuPractice' ? m.movedTo(startMin: 615, endMin: 705) : m,
+          m.id == 'thuPractice' ? m.movedTo(startMin: 675, endMin: 765) : m,
       ];
       await repo.saveCourse(
         const CourseInfo(
-          id: 'c80430',
+          id: 'c10203',
           semesterId: 'sem',
           name: 'Probability',
-          code: '80430',
+          code: '10203',
         ),
         meetings: edited,
         requirements: const [],
