@@ -100,7 +100,9 @@ jobs:
     needs: linux
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
+      # Pinned: this job holds the signing key. To update, take the tag's new digest
+      # (`docker buildx imagetools inspect <image>:freedesktop-26.08`).
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08@sha256:da1a416ff36581a49002a90a5c02450b0b402f3c7334a3810e359d845ae293dd
       options: --privileged
     defaults:
       run:
