@@ -36,7 +36,8 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
 - `cd server && npm test && npm run typecheck`
 - E2E sync: `npx wrangler dev --port 8787` in `server/` (with `DEV_AUTH=1` in `.dev.vars`),
   then `flutter test test_sync --dart-define=API_BASE_URL=http://localhost:8787`.
-- Strings: edit `app/lib/l10n/app_en.arb` and `app_he.arb`, then `flutter gen-l10n`.
+- Strings: edit `app/lib/l10n/app_en.arb` and `app_he.arb`, then `flutter gen-l10n`. Hebrew
+  follows the `hebrew-strings` skill (`.claude/skills/`), checker included.
 - Schema changes: `dart run drift_dev make-migrations`, a `stepByStep` step, a test in
   `test/drift`, and defaults in `_Adapter.added` for new synced columns.
 
