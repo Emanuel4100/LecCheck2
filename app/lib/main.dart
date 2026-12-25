@@ -71,27 +71,18 @@ Future<void> main() async {
 }
 
 /// Runs [start] once the database opened ([databaseCheckProvider]): not with
-/// data from a newer LecCheck, where every read fails (and an unawaited one
-/// would be logged as an error to report).
+/// data from a newer LecCheck or a damaged file, where reads fail (and an
+/// unawaited one would be logged as an error to report). After the recovery
+/// page got the data back, it runs then.
 void _whenDatabaseOpens(ProviderContainer container, void Function() start) {
   var done = false;
   ProviderSubscription<AsyncValue<DatabaseCheck>>? subscription;
-  void check(AsyncValue<DatabaseCheck> value) {
-    if (done || !(value.hasValue || value.hasError)) return;
+  subscription = container.listen(databaseCheckProvider, (_, next) {
+    if (done || next.isLoading || next.value != DatabaseCheck.ok) return;
     done = true;
     subscription?.close();
-    if (value.value == DatabaseCheck.ok) {
-      start();
-    } else {
-      debugPrint('Startup tasks not started: the database did not open');
-    }
-  }
-
-  subscription = container.listen(
-    databaseCheckProvider,
-    (_, next) => check(next),
-    fireImmediately: true,
-  );
+    start();
+  }, fireImmediately: true);
   if (done) subscription.close();
 }
 

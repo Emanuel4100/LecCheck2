@@ -5137,6 +5137,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download page'**
   String get newerDataDownloadPage;
+
+  /// No description provided for @recoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LecCheck can\'t open your data'**
+  String get recoveryTitle;
+
+  /// No description provided for @recoveryDamaged.
+  ///
+  /// In en, this message translates to:
+  /// **'The file with your data on this device is damaged. Whatever you choose here, the damaged file is kept.'**
+  String get recoveryDamaged;
+
+  /// No description provided for @recoveryFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Something stopped LecCheck from opening your data. If this device is low on space, free some and try again. Your data is still here.'**
+  String get recoveryFailed;
+
+  /// No description provided for @recoveryCanRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in it can still be read, so LecCheck can repair it without losing anything.'**
+  String get recoveryCanRepair;
+
+  /// No description provided for @recoveryHasBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go back to the automatic backup from {when}. Changes made after it may be missing.'**
+  String recoveryHasBackup(String when);
+
+  /// No description provided for @recoveryAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'What you synced to your account comes back too.'**
+  String get recoveryAccount;
+
+  /// No description provided for @recoveryRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get recoveryRepair;
+
+  /// No description provided for @recoveryRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the backup'**
+  String get recoveryRestore;
+
+  /// No description provided for @recoveryTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get recoveryTryAgain;
+
+  /// No description provided for @recoveryOtherBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup'**
+  String get recoveryOtherBackups;
+
+  /// No description provided for @recoveryStartEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without a backup'**
+  String get recoveryStartEmpty;
+
+  /// No description provided for @recoveryStartEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without a backup?'**
+  String get recoveryStartEmptyTitle;
+
+  /// No description provided for @recoveryStartEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LecCheck starts empty on this device. The old file and the automatic backups are kept.'**
+  String get recoveryStartEmptyBody;
+
+  /// No description provided for @recoverySaveCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy of the file'**
+  String get recoverySaveCopy;
+
+  /// No description provided for @recoveryDidNotWork.
+  ///
+  /// In en, this message translates to:
+  /// **'That didn\'t work. Close LecCheck, open it and try again.'**
+  String get recoveryDidNotWork;
+
+  /// No description provided for @welcomeBackups.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has automatic backups'**
+  String get welcomeBackups;
+
+  /// No description provided for @welcomeRestoreBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore a backup'**
+  String get welcomeRestoreBackup;
 }
 
 class _AppLocalizationsDelegate

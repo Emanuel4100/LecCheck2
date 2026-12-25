@@ -1437,5 +1437,29 @@
   },
   "newerDataAltStore": "Update LecCheck in AltStore or SideStore.",
   "newerDataNotFound": "No newer LecCheck was found. Install the newest one from the download page.",
-  "newerDataDownloadPage": "Download page"
+  "newerDataDownloadPage": "Download page",
+  "recoveryTitle": "LecCheck can't open your data",
+  "recoveryDamaged": "The file with your data on this device is damaged. Whatever you choose here, the damaged file is kept.",
+  "recoveryFailed": "Something stopped LecCheck from opening your data. If this device is low on space, free some and try again. Your data is still here.",
+  "recoveryCanRepair": "Everything in it can still be read, so LecCheck can repair it without losing anything.",
+  "recoveryHasBackup": "You can go back to the automatic backup from {when}. Changes made after it may be missing.",
+  "recoveryAccount": "What you synced to your account comes back too.",
+  "recoveryRepair": "Repair",
+  "recoveryRestore": "Restore the backup",
+  "@recoveryHasBackup": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "recoveryTryAgain": "Try again",
+  "recoveryOtherBackups": "Choose a backup",
+  "recoveryStartEmpty": "Start without a backup",
+  "recoveryStartEmptyTitle": "Start without a backup?",
+  "recoveryStartEmptyBody": "LecCheck starts empty on this device. The old file and the automatic backups are kept.",
+  "recoverySaveCopy": "Save a copy of the file",
+  "recoveryDidNotWork": "That didn't work. Close LecCheck, open it and try again.",
+  "welcomeBackups": "This device has automatic backups",
+  "welcomeRestoreBackup": "Restore a backup"
 }

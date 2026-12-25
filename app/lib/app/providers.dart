@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/backup/snapshot_service.dart';
 import '../core/db/app_database.dart';
+import '../core/db/database_file.dart';
 import '../core/db/schedule_repository.dart';
 import '../domain/attendance_stats.dart';
 import '../domain/local_date.dart';
@@ -96,22 +97,35 @@ enum DatabaseCheck {
   /// A newer LecCheck wrote it ([NewerDatabase]): nothing reads or writes it,
   /// and the app shows only the page that asks to update.
   newer,
+
+  /// SQLite says the file is damaged. The app shows only the recovery page.
+  damaged,
+
+  /// It didn't open for another reason (a full disk, a failed upgrade): the
+  /// recovery page too, starting with Try again.
+  failed,
 }
 
-/// Opens the database (running its upgrade) and says how it went. Other
-/// failures are errors. Drift's isolate hands the app its own exception
-/// instead of a [NewerDatabase], so the file's version is read to tell.
+/// Opens the database (running its upgrade), checks it, and says how it
+/// went. The check reads the whole file at every start: about 1 ms for a
+/// degree's worth of data. Drift's isolate hands the app its own exception,
+/// so the file itself is read to tell why it didn't open.
 final databaseCheckProvider = FutureProvider<DatabaseCheck>((ref) async {
   final db = ref.watch(databaseProvider);
   try {
-    await db.customSelect('SELECT 1').get();
-    return DatabaseCheck.ok;
-  } on Object {
-    final stored = await AppDatabase.storedVersion();
-    if (stored != null && stored > AppDatabase.currentVersion) {
-      return DatabaseCheck.newer;
-    }
-    rethrow;
+    final rows = await db.customSelect('PRAGMA quick_check(1)').get();
+    final result = rows.first.data.values.first;
+    if (result == 'ok') return DatabaseCheck.ok;
+    debugPrint('Database damaged: $result');
+    return DatabaseCheck.damaged;
+  } on Object catch (e) {
+    final fault = await DatabaseFile.diagnose();
+    debugPrint('Database did not open (${fault.name}): $e');
+    return switch (fault) {
+      DatabaseFault.newer => DatabaseCheck.newer,
+      DatabaseFault.damaged => DatabaseCheck.damaged,
+      DatabaseFault.other => DatabaseCheck.failed,
+    };
   }
 }, retry: (_, _) => null);
 

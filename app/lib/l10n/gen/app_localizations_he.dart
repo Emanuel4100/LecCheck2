@@ -3101,4 +3101,62 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get newerDataDownloadPage => 'דף ההורדות';
+
+  @override
+  String get recoveryTitle => 'LecCheck לא מצליח לפתוח את הנתונים';
+
+  @override
+  String get recoveryDamaged =>
+      'קובץ הנתונים במכשיר הזה פגום. בכל אפשרות שתיבחר כאן, הקובץ הפגום נשמר.';
+
+  @override
+  String get recoveryFailed =>
+      'משהו מנע מ-LecCheck לפתוח את הנתונים. אם חסר מקום במכשיר, כדאי לפנות מקום ולנסות שוב. הנתונים עדיין כאן.';
+
+  @override
+  String get recoveryCanRepair =>
+      'עדיין אפשר לקרוא את כל מה שיש בו, ולכן LecCheck יכול לתקן אותו בלי לאבד דבר.';
+
+  @override
+  String recoveryHasBackup(String when) {
+    return 'אפשר לחזור לגיבוי האוטומטי מ$when. ייתכן ששינויים שנעשו אחריו יחסרו.';
+  }
+
+  @override
+  String get recoveryAccount => 'גם מה שסונכרן לחשבון יחזור.';
+
+  @override
+  String get recoveryRepair => 'תיקון';
+
+  @override
+  String get recoveryRestore => 'שחזור הגיבוי';
+
+  @override
+  String get recoveryTryAgain => 'ניסיון חוזר';
+
+  @override
+  String get recoveryOtherBackups => 'בחירת גיבוי';
+
+  @override
+  String get recoveryStartEmpty => 'התחלה בלי גיבוי';
+
+  @override
+  String get recoveryStartEmptyTitle => 'להתחיל בלי גיבוי?';
+
+  @override
+  String get recoveryStartEmptyBody =>
+      'LecCheck יתחיל ריק במכשיר הזה. הקובץ הישן והגיבויים האוטומטיים נשמרים.';
+
+  @override
+  String get recoverySaveCopy => 'שמירת עותק של הקובץ';
+
+  @override
+  String get recoveryDidNotWork =>
+      'זה לא הצליח. אפשר לסגור את LecCheck, לפתוח אותו ולנסות שוב.';
+
+  @override
+  String get welcomeBackups => 'יש במכשיר הזה גיבויים אוטומטיים';
+
+  @override
+  String get welcomeRestoreBackup => 'שחזור גיבוי';
 }

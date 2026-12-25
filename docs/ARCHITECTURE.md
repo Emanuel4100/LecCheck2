@@ -191,9 +191,18 @@ minuteClockProvider (ticks on minute boundaries) → todayProvider
 - A database written by a newer LecCheck (an older build installed over a newer one) is
   refused before any step runs (`NewerDatabase` in `app_database.dart`): drift then
   leaves the file's version, and the file, as they were. Drift's isolate hands the app
-  its own exception, so `databaseCheckProvider` reads the file's version read-only
-  (`AppDatabase.storedVersion`) to tell; the router then shows only `NewerDataPage`, and
+  its own exception, so `databaseCheckProvider` reads the file read-only
+  (`DatabaseFile.diagnose`) to tell; the router then shows only `NewerDataPage`, and
   the sync engine isn't started.
+- **A database that doesn't open**: `databaseCheckProvider` runs `PRAGMA quick_check` at
+  every start. Damaged, or not opening for another reason, the router shows only
+  `DataRecoveryPage` (`app/data_recovery.dart`): a repair into a new file when every row
+  can still be read, else an automatic backup, or trying again. The old file moves to
+  app-support `/damaged` and is never deleted. Rows come back as "add only"
+  (`ImportMode.merge`), so an old backup can't overwrite the account's newer data. Welcome
+  offers the automatic backups when there are some and no semester (an emptied file looks
+  like a new install). Reopening needs `AppDatabase.closeAndRelease`: `close()` waits
+  forever for streams Riverpod paused, and drift's shared isolate outlives it for a moment.
 - Schema upgrades are drift `stepByStep` migrations, each written against the schema of
   its own version (`app_database.steps.dart`) and tested from every earlier version
   (`test/drift`). Columns added after a release have defaults in the repository's

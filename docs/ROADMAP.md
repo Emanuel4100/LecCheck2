@@ -313,15 +313,20 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Next: 2.5.0-beta, assignments (schema v8)
+## Next: 2.5.0-beta, safe data
 
-- **Assignments** ([plan](future/exams-and-assignments/PLAN.md), chosen 2026-12-21): the
-  first new table since 2.0, one row per assignment. To ask the owner before planning:
+The way to the **open beta** before March 7, 2027 ([plan](future/open-beta/PLAN.md),
+2026-12-25):
+
+- **2.5.0-beta, safe data** (no schema change): a recovery page when the database doesn't
+  open, with a check at every start (built 2026-12-25); a copy before every database
+  upgrade; what a restore will change (one page for importing a file and restoring an
+  automatic backup, which shows nothing today: new, changed and removed courses and
+  meetings, and how many marks differ per course); a random sync test.
+- **2.6.0-beta, assignments** ([plan](future/exams-and-assignments/PLAN.md), schema v8):
+  the first new table since 2.0, one row per assignment. To ask the owner before planning:
   homework only or exams too (Moed A and B), which details, a reminder the day before.
-- **What a restore will change** (left from 2.3.0-beta; moved here on 2026-12-21, so it's
-  built once, knowing assignments): one page for importing a file and restoring an
-  automatic backup (which shows nothing today): new, changed and removed courses and
-  meetings, and how many marks differ per course.
+- **2.7.0-beta, the open beta**: fixes only.
 
 Taken out of 2.4.0-beta on 2026-12-22 (the owner's choice): **"Count as attended"**
 ([plan](future/count-as-attended/PLAN.md), on hold, decided and kept as it is), a switch

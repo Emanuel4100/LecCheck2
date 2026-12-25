@@ -17,6 +17,7 @@ import '../features/semester/semester_choice_page.dart';
 import '../features/semester/semester_form_page.dart';
 import '../features/sessions/all_sessions_page.dart';
 import '../features/developer/panopto_debug_page.dart';
+import '../features/settings/data_recovery_page.dart';
 import '../features/settings/newer_data_page.dart';
 import '../features/settings/panopto_found_page.dart';
 import '../features/settings/panopto_section.dart';
@@ -28,6 +29,7 @@ import '../features/today/past_classes_page.dart';
 import '../features/today/today_page.dart';
 import '../features/week/week_page.dart';
 import 'adaptive.dart';
+import 'data_recovery.dart';
 import 'providers.dart';
 import 'shell.dart';
 
@@ -38,6 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier(0);
   ref.listen(semestersProvider, (_, _) => refresh.value++);
   ref.listen(databaseCheckProvider, (_, _) => refresh.value++);
+  ref.listen(dataRecoveryProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   final router = GoRouter(
@@ -49,8 +52,24 @@ final routerProvider = Provider<GoRouter>((ref) {
     onException: (_, _, router) => router.go('/'),
     redirect: (context, state) {
       // Data from a newer LecCheck: only the page that asks to update.
-      if (ref.read(databaseCheckProvider).value == DatabaseCheck.newer) {
+      final check = ref.read(databaseCheckProvider).value;
+      if (check == DatabaseCheck.newer) {
         return state.matchedLocation == '/newer-data' ? null : '/newer-data';
+      }
+      // Data that doesn't open: getting it back, or reporting it. It stays
+      // there until the new database is filled.
+      final recovering =
+          state.matchedLocation == '/data-recovery' &&
+          ref.read(dataRecoveryProvider);
+      if (check == DatabaseCheck.damaged ||
+          check == DatabaseCheck.failed ||
+          recovering) {
+        return const {
+              '/data-recovery',
+              '/report',
+            }.contains(state.matchedLocation)
+            ? null
+            : '/data-recovery';
       }
       final semesters = ref.read(semestersProvider);
       if (!semesters.hasValue) return null;
@@ -62,6 +81,9 @@ final routerProvider = Provider<GoRouter>((ref) {
           location == '/timetable-import' ||
           location.startsWith('/semester');
       final hasSemester = semesters.value!.isNotEmpty;
+      if (location == '/data-recovery') {
+        return hasSemester ? tabPaths[ref.read(startTabProvider)] : '/welcome';
+      }
       if (!hasSemester && !onboarding) return '/welcome';
       if (hasSemester && location == '/') {
         return tabPaths[ref.read(startTabProvider)];
@@ -73,6 +95,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', builder: (_, _) => const _Splash()),
       GoRoute(path: '/welcome', builder: (_, _) => const WelcomePage()),
       GoRoute(path: '/newer-data', builder: (_, _) => const NewerDataPage()),
+      GoRoute(
+        path: '/data-recovery',
+        builder: (_, _) => const DataRecoveryPage(),
+      ),
       GoRoute(
         path: '/setup',
         parentNavigatorKey: _rootKey,

@@ -2,14 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/data_recovery.dart';
 import '../../app/providers.dart';
 import '../../app/sync_providers.dart';
 import '../../app/theme/motion.dart';
 import '../../app/widgets/lec_logo.dart';
+import '../../core/backup/snapshot_service.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../core/sync/sync_config.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../settings/account_section.dart';
+import '../settings/snapshot_picker.dart';
 
 class WelcomePage extends ConsumerStatefulWidget {
   const WelcomePage({super.key});
@@ -99,6 +102,7 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
                         ),
                       ),
                       const SizedBox(height: 40),
+                      if (restore != RestorePhase.waiting) const _Backups(),
                       // Waiting for the account's data: setting up a semester now
                       // would add an empty one to the account (issue #2).
                       if (restore == RestorePhase.waiting)
@@ -170,6 +174,51 @@ class _WelcomePageState extends ConsumerState<WelcomePage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// No semesters, but automatic backups: the database was lost (emptied or
+/// deleted), which looks like a new install. Not after signing out with
+/// "remove": that was asked for.
+class _Backups extends ConsumerWidget {
+  const _Backups();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final snapshots = ref.watch(snapshotsProvider).value ?? const [];
+    if (snapshots.isEmpty ||
+        snapshots.first.reason == SnapshotReason.beforeSignOut) {
+      return const SizedBox.shrink();
+    }
+    final l = AppLocalizations.of(context);
+    final busy = ref.watch(dataRecoveryProvider);
+
+    Future<void> restore() async {
+      final messenger = ScaffoldMessenger.of(context);
+      final recovery = ref.read(dataRecoveryProvider.notifier);
+      final picked = await pickSnapshot(context, snapshots);
+      if (picked == null) return;
+      try {
+        await recovery.fillFrom(picked);
+        messenger.showSnackBar(SnackBar(content: Text(l.restoreDone)));
+      } on Object catch (e) {
+        debugPrint('Backup not restored: $e');
+        messenger.showSnackBar(SnackBar(content: Text(l.importFailed)));
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Card(
+        child: ListTile(
+          leading: const Icon(LecIcons.restore),
+          title: Text(l.welcomeBackups),
+          subtitle: Text(l.welcomeRestoreBackup),
+          enabled: !busy,
+          onTap: restore,
         ),
       ),
     );

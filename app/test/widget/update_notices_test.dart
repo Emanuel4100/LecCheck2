@@ -34,9 +34,7 @@ void main() {
     expect(find.text('It opens again in a few seconds.'), findsOneWidget);
   });
 
-  testWidgets('after an update: "Updated to" with What\'s new', (
-    tester,
-  ) async {
+  testWidgets('after an update: "Updated to" with What\'s new', (tester) async {
     final c = ProviderContainer();
     addTearDown(c.dispose);
     late BuildContext context;

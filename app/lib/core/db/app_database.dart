@@ -1,10 +1,9 @@
-import 'dart:io';
-import 'dart:isolate';
+import 'dart:async';
+import 'dart:ui' show IsolateNameServer;
 
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:sqlite3/sqlite3.dart';
 
 import 'app_database.steps.dart';
 import 'tables.dart';
@@ -55,42 +54,43 @@ class AppDatabase extends _$AppDatabase {
 
   /// The file's name in the app-support folder (drift_flutter adds
   /// `.sqlite` to the name given in [_open]).
-  static const fileName = 'leccheck.sqlite';
+  static const fileName = '$_name.sqlite';
+  static const _name = 'leccheck';
 
   /// Runs on drift's background isolate. `shareAcrossIsolates` lets
   /// notification-action and home-widget callbacks (separate isolates) write
   /// to the same database with working stream updates.
   static QueryExecutor _open() => driftDatabase(
-    name: 'leccheck',
+    name: _name,
     native: const DriftNativeOptions(
       shareAcrossIsolates: true,
       databaseDirectory: getApplicationSupportDirectory,
     ),
   );
 
-  /// The schema version stored in the database file at [path] (by default
-  /// the app's own), read through a read-only connection on another
-  /// isolate; null when there's no file or it can't be read. Used only
-  /// after opening failed, to tell a [NewerDatabase] from other failures:
-  /// the error that reaches the app from drift's isolate doesn't keep its
-  /// type.
-  static Future<int?> storedVersion({String? path}) async {
-    try {
-      path ??=
-          '${(await getApplicationSupportDirectory()).path}'
-          '${Platform.pathSeparator}$fileName';
-      if (!await File(path).exists()) return null;
-      final file = path;
-      return await Isolate.run(() {
-        final db = sqlite3.open(file, mode: OpenMode.readOnly);
-        try {
-          return db.userVersion;
-        } finally {
-          db.close();
-        }
-      });
-    } on Object {
-      return null;
+  Future<void>? _closing;
+
+  /// Closes once: a second call (the provider's, after [closeAndRelease])
+  /// waits for the first.
+  @override
+  Future<void> close() => _closing ??= super.close();
+
+  /// Closes the database, and waits (up to 3 s) until drift's shared isolate
+  /// let go of the file. Right after a plain [close] it still runs, and a
+  /// database opened then would join it, with its open file and its memory
+  /// of a failed opening. It goes on running if another isolate (a
+  /// notification's button) is using the database too.
+  ///
+  /// [close] alone can wait forever: it waits for every stream's listener to
+  /// hear about it, and Riverpod pauses the streams nobody watches.
+  Future<void> closeAndRelease() async {
+    unawaited(close());
+    await executor.close();
+    // drift_flutter's name for the isolate (its `portName`).
+    const port = 'drift-db/$_name';
+    for (var i = 0; i < 60; i++) {
+      if (IsolateNameServer.lookupPortByName(port) == null) return;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
     }
   }
 

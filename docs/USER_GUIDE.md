@@ -542,3 +542,17 @@ Each device keeps a SQLite database and its automatic backups (Linux:
 Google Drive and iPhone's iCloud backup include them, so a new phone gets them back
 (sign in again after a restore). When signed in, the server stores your rows in your own
 private storage unit; nobody else's data is ever mixed with yours.
+
+### If LecCheck can't open your data
+
+LecCheck checks its data file at every start. If the file is damaged or doesn't open, it
+says so and offers, best first:
+
+- **Repair**, when everything in the file can still be read: nothing is lost.
+- **Restore the backup** from the newest automatic backup, or **Choose a backup**. Changes
+  made after it may be missing; with an account, what you synced comes back too.
+- **Try again**, for example after freeing space on the device.
+- **Start without a backup**, or **Save a copy of the file**.
+
+The old file is always kept, in the `damaged` folder beside the database. If the file is
+gone altogether, the welcome screen offers this device's automatic backups.

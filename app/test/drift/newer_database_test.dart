@@ -4,10 +4,11 @@
 // left it.
 import 'dart:io';
 
-import 'package:drift/drift.dart' hide isNull;
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/core/db/app_database.dart';
+import 'package:leccheck/core/db/database_file.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 void main() {
@@ -91,19 +92,16 @@ void main() {
     expectUntouched(before);
   });
 
-  test("storedVersion reads the file's version without changing it", () async {
+  test('diagnose tells it from a damaged file, without changing it', () async {
     final before = file.readAsBytesSync();
-    expect(
-      await AppDatabase.storedVersion(path: file.path),
-      AppDatabase.currentVersion + 1,
-    );
+    expect(await DatabaseFile.diagnose(file: file), DatabaseFault.newer);
     expectUntouched(before);
   });
 
-  test('storedVersion is null without a file', () async {
+  test('diagnose without a file', () async {
     expect(
-      await AppDatabase.storedVersion(path: '${dir.path}/missing.sqlite'),
-      isNull,
+      await DatabaseFile.diagnose(file: File('${dir.path}/missing.sqlite')),
+      DatabaseFault.other,
     );
   });
 }

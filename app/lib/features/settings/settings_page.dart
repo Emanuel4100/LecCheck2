@@ -41,6 +41,7 @@ import 'update_card.dart';
 import 'update_dialog.dart';
 import 'notifications_section.dart';
 import 'panopto_section.dart';
+import 'snapshot_picker.dart';
 
 final _versionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
@@ -1159,15 +1160,6 @@ class _SnapshotList extends ConsumerStatefulWidget {
 class _SnapshotListState extends ConsumerState<_SnapshotList> {
   late final _snapshots = ref.read(snapshotServiceProvider).list();
 
-  String _reason(SnapshotReason reason, AppLocalizations l) => switch (reason) {
-    SnapshotReason.daily => l.snapshotDaily,
-    SnapshotReason.beforeImport => l.snapshotImport,
-    SnapshotReason.beforeRestore => l.snapshotRestore,
-    SnapshotReason.beforeSignOut => l.snapshotSignOut,
-    SnapshotReason.beforeAccountSwitch => l.snapshotSwitch,
-    SnapshotReason.beforeSignIn => l.snapshotSignIn,
-  };
-
   Future<void> _restore(Snapshot snapshot) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -1200,11 +1192,8 @@ class _SnapshotListState extends ConsumerState<_SnapshotList> {
             for (final s in snapshots ?? const <Snapshot>[])
               ListTile(
                 leading: const Icon(LecIcons.history),
-                title: Text(
-                  '${fmt.longDate(LocalDate.fromDateTime(s.takenAt))} · '
-                  '${fmt.time(s.takenAt.hour * 60 + s.takenAt.minute)}',
-                ),
-                subtitle: Text(_reason(s.reason, l)),
+                title: Text(snapshotWhen(s, fmt)),
+                subtitle: Text(snapshotReason(s.reason, l)),
                 trailing: TextButton(
                   onPressed: () => _restore(s),
                   child: Text(l.restore),

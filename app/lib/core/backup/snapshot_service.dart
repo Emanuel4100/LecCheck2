@@ -118,12 +118,16 @@ class SnapshotService {
     return snapshots..sort((a, b) => b.takenAt.compareTo(a.takenAt));
   }
 
+  /// The data in [snapshot]. Throws if the file can't be read.
+  static Future<ParsedBackup> read(Snapshot snapshot) async =>
+      BackupService.parse(
+        utf8.decode(gzip.decode(await snapshot.file.readAsBytes())),
+      );
+
   /// Makes the data what it was in [snapshot], after saving the current
   /// state as a snapshot of its own (so the restore can be undone).
   Future<void> restore(Snapshot snapshot) async {
-    final backup = BackupService.parse(
-      utf8.decode(gzip.decode(await snapshot.file.readAsBytes())),
-    );
+    final backup = await read(snapshot);
     await _serial(() => _take(SnapshotReason.beforeRestore));
     await repo.restoreAll(backup.tables);
   }

@@ -13,6 +13,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leccheck/app/data_recovery.dart';
+import 'package:leccheck/core/backup/snapshot_service.dart';
+import 'package:leccheck/features/settings/snapshot_picker.dart';
 import 'package:leccheck/app/app.dart';
 import 'package:leccheck/app/providers.dart';
 import 'package:leccheck/app/router.dart';
@@ -271,6 +274,16 @@ Future<void> _seed(
     );
     await repo.setSessionSubject(lecture, hebrew ? he : en);
   }
+}
+
+class _FixedRecovery extends DataRecovery {
+  _FixedRecovery(this.canRead);
+
+  final bool canRead;
+
+  @override
+  Future<ReadableData?> readable() async =>
+      canRead ? const ReadableData({}, []) : null;
 }
 
 Future<ProviderContainer> _pumpApp(
@@ -1012,6 +1025,58 @@ void main() {
       phone: true,
     ),
     variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  Future<void> recoveryShot(
+    WidgetTester tester,
+    String name, {
+    required String locale,
+    required ThemeMode mode,
+    required bool readable,
+  }) async {
+    final now = DateTime(2026, 11, 10, 7, 45);
+    await _pumpApp(
+      tester,
+      locale: locale,
+      mode: mode,
+      overrides: [
+        databaseCheckProvider.overrideWith((_) => DatabaseCheck.damaged),
+        dataRecoveryProvider.overrideWith(() => _FixedRecovery(readable)),
+        snapshotsProvider.overrideWith(
+          (_) => [
+            for (var day = 0; day < 3; day++)
+              Snapshot(
+                File('$day'),
+                now.subtract(Duration(days: day)),
+                SnapshotReason.daily,
+              ),
+          ],
+        ),
+      ],
+    );
+    await _shot(tester, name);
+  }
+
+  testWidgets(
+    'Damaged data · can be repaired',
+    (tester) => recoveryShot(
+      tester,
+      'en_light_recovery_repair',
+      locale: 'en',
+      mode: ThemeMode.light,
+      readable: true,
+    ),
+  );
+
+  testWidgets(
+    'Damaged data · from a backup, Hebrew',
+    (tester) => recoveryShot(
+      tester,
+      'he_dark_recovery_backup',
+      locale: 'he',
+      mode: ThemeMode.dark,
+      readable: false,
+    ),
   );
 
   Future<void> moveShot(

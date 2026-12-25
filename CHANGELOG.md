@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.0-beta — not released yet
+
+- **Getting your data back**: when the file with your data is damaged or doesn't open,
+  LecCheck no longer stays on an empty screen. It says what happened, and repairs the file
+  when everything in it can still be read, or goes back to an automatic backup; the old
+  file is kept. LecCheck checks the file at every start. If the file is lost altogether,
+  the welcome screen offers this device's automatic backups.
+
 ## 2.4.0-beta — 2026-12-23
 
 - **A subject for each class**: one line on what a class was about ("Chapter 3",

@@ -3114,4 +3114,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newerDataDownloadPage => 'Download page';
+
+  @override
+  String get recoveryTitle => 'LecCheck can\'t open your data';
+
+  @override
+  String get recoveryDamaged =>
+      'The file with your data on this device is damaged. Whatever you choose here, the damaged file is kept.';
+
+  @override
+  String get recoveryFailed =>
+      'Something stopped LecCheck from opening your data. If this device is low on space, free some and try again. Your data is still here.';
+
+  @override
+  String get recoveryCanRepair =>
+      'Everything in it can still be read, so LecCheck can repair it without losing anything.';
+
+  @override
+  String recoveryHasBackup(String when) {
+    return 'You can go back to the automatic backup from $when. Changes made after it may be missing.';
+  }
+
+  @override
+  String get recoveryAccount =>
+      'What you synced to your account comes back too.';
+
+  @override
+  String get recoveryRepair => 'Repair';
+
+  @override
+  String get recoveryRestore => 'Restore the backup';
+
+  @override
+  String get recoveryTryAgain => 'Try again';
+
+  @override
+  String get recoveryOtherBackups => 'Choose a backup';
+
+  @override
+  String get recoveryStartEmpty => 'Start without a backup';
+
+  @override
+  String get recoveryStartEmptyTitle => 'Start without a backup?';
+
+  @override
+  String get recoveryStartEmptyBody =>
+      'LecCheck starts empty on this device. The old file and the automatic backups are kept.';
+
+  @override
+  String get recoverySaveCopy => 'Save a copy of the file';
+
+  @override
+  String get recoveryDidNotWork =>
+      'That didn\'t work. Close LecCheck, open it and try again.';
+
+  @override
+  String get welcomeBackups => 'This device has automatic backups';
+
+  @override
+  String get welcomeRestoreBackup => 'Restore a backup';
 }

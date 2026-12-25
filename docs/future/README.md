@@ -30,7 +30,8 @@ the next releases and links here for the details.
 | [A better data structure and test suite](data-structure-and-tests/PLAN.md) | shipped in 2.4.0-beta | 2.4.0-beta | The older-app guard, a full download after a data-shape change, a test helper, the rules written down. |
 | [A subject for each class](class-subject/PLAN.md) | shipped in 2.4.0-beta | 2.4.0-beta | One line on what a class was about, on Home's card and in the class lists, found by search. |
 | [Asking before marking a class Attended early](early-mark-warning/PLAN.md) | shipped in 2.4.0-beta | 2.4.0-beta | Marking Attended on a class that hasn't started asks first. |
-| [Exams and assignments](exams-and-assignments/PLAN.md) | planned | 2.5.0-beta | Homework (and maybe exams) for each course: due this week, reminders. |
+| [The open beta](open-beta/PLAN.md) | building | 2.5.0 to 2.7.0-beta | Safe data, room on the server, then open to everyone before March 7, 2027. |
+| [Exams and assignments](exams-and-assignments/PLAN.md) | planned | 2.6.0-beta | Homework (and maybe exams) for each course: due this week, reminders. |
 | [Count as attended](count-as-attended/PLAN.md) | on hold | | A switch on one Watched or Read the summary class the lecturer accepted; out of 2.4.0-beta. |
 | [Automatic updates](auto-updates/PLAN.md) | researched 2026-12-21 | | Off / Ask me / Automatic; not now. |
 | [Windows and Linux improvements](desktop-improvements/PLAN.md) | researched 2026-12-21 | | Reminders without the window, a tray, start at login, signing on Windows; not now. |

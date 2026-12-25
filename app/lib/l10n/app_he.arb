@@ -1078,5 +1078,22 @@
   "newerDataBody": "הנתונים נפתחו לאחרונה בגרסה חדשה יותר של LecCheck מזו ({version}). הם בטוחים ולא שונה בהם דבר: אחרי עדכון של LecCheck הם ייפתחו כפי שהיו.",
   "newerDataAltStore": "אפשר לעדכן את LecCheck ב-AltStore או ב-SideStore.",
   "newerDataNotFound": "לא נמצאה גרסה חדשה יותר של LecCheck. אפשר להתקין את החדשה ביותר מדף ההורדות.",
-  "newerDataDownloadPage": "דף ההורדות"
+  "newerDataDownloadPage": "דף ההורדות",
+  "recoveryTitle": "LecCheck לא מצליח לפתוח את הנתונים",
+  "recoveryDamaged": "קובץ הנתונים במכשיר הזה פגום. בכל אפשרות שתיבחר כאן, הקובץ הפגום נשמר.",
+  "recoveryFailed": "משהו מנע מ-LecCheck לפתוח את הנתונים. אם חסר מקום במכשיר, כדאי לפנות מקום ולנסות שוב. הנתונים עדיין כאן.",
+  "recoveryCanRepair": "עדיין אפשר לקרוא את כל מה שיש בו, ולכן LecCheck יכול לתקן אותו בלי לאבד דבר.",
+  "recoveryHasBackup": "אפשר לחזור לגיבוי האוטומטי מ{when}. ייתכן ששינויים שנעשו אחריו יחסרו.",
+  "recoveryAccount": "גם מה שסונכרן לחשבון יחזור.",
+  "recoveryRepair": "תיקון",
+  "recoveryRestore": "שחזור הגיבוי",
+  "recoveryTryAgain": "ניסיון חוזר",
+  "recoveryOtherBackups": "בחירת גיבוי",
+  "recoveryStartEmpty": "התחלה בלי גיבוי",
+  "recoveryStartEmptyTitle": "להתחיל בלי גיבוי?",
+  "recoveryStartEmptyBody": "LecCheck יתחיל ריק במכשיר הזה. הקובץ הישן והגיבויים האוטומטיים נשמרים.",
+  "recoverySaveCopy": "שמירת עותק של הקובץ",
+  "recoveryDidNotWork": "זה לא הצליח. אפשר לסגור את LecCheck, לפתוח אותו ולנסות שוב.",
+  "welcomeBackups": "יש במכשיר הזה גיבויים אוטומטיים",
+  "welcomeRestoreBackup": "שחזור גיבוי"
 }
