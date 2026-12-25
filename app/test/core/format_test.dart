@@ -8,6 +8,14 @@ void main() {
   final en = lookupAppLocalizations(const Locale('en'));
   final he = lookupAppLocalizations(const Locale('he'));
 
+  test('Hebrew keeps every plural form and placeholder', () {
+    expect(he.canMissMore(0), 'אי אפשר לפספס יותר');
+    expect(he.canMissMore(1), 'אפשר לפספס עוד שיעור אחד');
+    expect(he.canMissMore(2), 'אפשר לפספס עוד שני שיעורים');
+    expect(he.canMissMore(3), 'אפשר לפספס עוד 3 שיעורים');
+    expect(he.recoveryHasBackup('10:15'), contains('מ-10:15. '));
+  });
+
   test('a countdown has hours and minutes below a day, then days', () {
     String text(Duration d) => formatCountdown(d, en);
     expect(text(const Duration(minutes: 5)), '5m');

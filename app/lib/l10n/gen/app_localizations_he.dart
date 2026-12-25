@@ -399,7 +399,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noClassesToday => 'אין שיעורים היום';
 
   @override
-  String get widgetStale => 'פתחו את LecCheck כדי לראות את השיעורים של היום';
+  String get widgetStale => 'פתח את LecCheck כדי לראות את השיעורים של היום';
 
   @override
   String get noUpcoming => 'אין מפגשים מתוכננים';
@@ -560,7 +560,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tipToday =>
-      'איך היה השיעור? החליקו אותו ימינה אם הייתם, שמאלה אם החסרתם, או השתמשו בכפתורים שלידו.';
+      'איך היה השיעור? החלק ימינה אם נכחת, שמאלה אם פספסת, או השתמש בכפתורים.';
 
   @override
   String get tipTodayDesktop =>
@@ -681,10 +681,10 @@ class AppLocalizationsHe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'אפשר להחסיר עוד $count מפגשים',
-      two: 'אפשר להחסיר עוד שני מפגשים',
-      one: 'אפשר להחסיר עוד מפגש אחד',
-      zero: 'אי אפשר להחסיר יותר',
+      other: 'אפשר לפספס עוד $count שיעורים',
+      two: 'אפשר לפספס עוד שני שיעורים',
+      one: 'אפשר לפספס עוד שיעור אחד',
+      zero: 'אי אפשר לפספס יותר',
     );
     return '$_temp0';
   }
@@ -2113,7 +2113,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get reportDescription => 'מה קרה?';
 
   @override
-  String get reportDescriptionHint => 'מה עשיתם, למה ציפיתם ומה קרה בפועל?';
+  String get reportDescriptionHint => 'מה עשית, למה ציפית ומה קרה בפועל?';
 
   @override
   String get reportContact => 'אימייל לתשובה (לא חובה)';
@@ -2269,7 +2269,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get restoreFailed =>
-      'לא ניתן לטעון את הנתונים. כדאי לבדוק את החיבור ולנסות שוב.';
+      'טעינת הנתונים נכשלה. בדוק את החיבור לאינטרנט ונסה שוב.';
 
   @override
   String get setUpAnyway => 'להגדיר סמסטר בכל זאת';
@@ -2312,7 +2312,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get restoreSnapshotBody =>
-      'הנתונים יחזרו למצבם באותו זמן, בכל המכשירים המסונכרנים. הנתונים הנוכחיים נשמרים קודם כגיבוי, כך שאפשר לבטל.';
+      'הנתונים יחזרו למצב שבו היו בזמן הגיבוי, בכל המכשירים המסונכרנים. לפני כן יישמר גיבוי של המצב הנוכחי, כך שאפשר לבטל.';
 
   @override
   String get restore => 'שחזור';
@@ -3103,60 +3103,60 @@ class AppLocalizationsHe extends AppLocalizations {
   String get newerDataDownloadPage => 'דף ההורדות';
 
   @override
-  String get recoveryTitle => 'LecCheck לא מצליח לפתוח את הנתונים';
+  String get recoveryTitle => 'LecCheck לא מצליח לפתוח את הנתונים שלך';
 
   @override
   String get recoveryDamaged =>
-      'קובץ הנתונים במכשיר הזה פגום. בכל אפשרות שתיבחר כאן, הקובץ הפגום נשמר.';
+      'קובץ הנתונים במכשיר הזה פגום. בכל אפשרות שתבחר כאן, הקובץ הפגום יישמר.';
 
   @override
   String get recoveryFailed =>
-      'משהו מנע מ-LecCheck לפתוח את הנתונים. אם חסר מקום במכשיר, כדאי לפנות מקום ולנסות שוב. הנתונים עדיין כאן.';
+      'משהו מנע מ-LecCheck לפתוח את הנתונים שלך. אם המכשיר כמעט מלא, פנה מקום ונסה שוב. הנתונים עדיין כאן.';
 
   @override
   String get recoveryCanRepair =>
-      'עדיין אפשר לקרוא את כל מה שיש בו, ולכן LecCheck יכול לתקן אותו בלי לאבד דבר.';
+      'עדיין אפשר לקרוא את כל מה שבקובץ, ולכן LecCheck יכול לתקן אותו בלי לאבד כלום.';
 
   @override
   String recoveryHasBackup(String when) {
-    return 'אפשר לחזור לגיבוי האוטומטי מ$when. ייתכן ששינויים שנעשו אחריו יחסרו.';
+    return 'אפשר לחזור לגיבוי האוטומטי מ-$when. ייתכן ששינויים שנעשו אחריו יחסרו.';
   }
 
   @override
-  String get recoveryAccount => 'גם מה שסונכרן לחשבון יחזור.';
+  String get recoveryAccount => 'גם הנתונים שסונכרנו לחשבון שלך יחזרו.';
 
   @override
-  String get recoveryRepair => 'תיקון';
+  String get recoveryRepair => 'תקן';
 
   @override
-  String get recoveryRestore => 'שחזור הגיבוי';
+  String get recoveryRestore => 'שחזר גיבוי';
 
   @override
-  String get recoveryTryAgain => 'ניסיון חוזר';
+  String get recoveryTryAgain => 'נסה שוב';
 
   @override
-  String get recoveryOtherBackups => 'בחירת גיבוי';
+  String get recoveryOtherBackups => 'בחר גיבוי';
 
   @override
-  String get recoveryStartEmpty => 'התחלה בלי גיבוי';
+  String get recoveryStartEmpty => 'התחל בלי גיבוי';
 
   @override
   String get recoveryStartEmptyTitle => 'להתחיל בלי גיבוי?';
 
   @override
   String get recoveryStartEmptyBody =>
-      'LecCheck יתחיל ריק במכשיר הזה. הקובץ הישן והגיבויים האוטומטיים נשמרים.';
+      'LecCheck ייפתח ריק במכשיר הזה. הקובץ הישן והגיבויים האוטומטיים יישמרו.';
 
   @override
-  String get recoverySaveCopy => 'שמירת עותק של הקובץ';
+  String get recoverySaveCopy => 'שמור עותק של הקובץ';
 
   @override
   String get recoveryDidNotWork =>
-      'זה לא הצליח. אפשר לסגור את LecCheck, לפתוח אותו ולנסות שוב.';
+      'זה לא עבד. סגור את LecCheck, פתח אותו ונסה שוב.';
 
   @override
-  String get welcomeBackups => 'יש במכשיר הזה גיבויים אוטומטיים';
+  String get welcomeBackups => 'נמצאו גיבויים אוטומטיים במכשיר הזה';
 
   @override
-  String get welcomeRestoreBackup => 'שחזור גיבוי';
+  String get welcomeRestoreBackup => 'שחזר גיבוי';
 }
