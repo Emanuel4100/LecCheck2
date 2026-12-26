@@ -1,7 +1,8 @@
 # A better chatbot import, and pictures that move
 
-**Status:** building for 2.6.0-beta: all of it is built (2026-12-26, approved that day, with
-animation A). Still to do: a try with real chatbots, and the Hebrew review.
+**Status:** shipped in 2.6.0-beta
+([CHANGELOG](../../../CHANGELOG.md#260-beta--2026-12-26)), approved and built 2026-12-26,
+with animation A. Still to do: a try with real chatbots.
 **Research:** [RESEARCH.md](RESEARCH.md).
 
 ## In simple words

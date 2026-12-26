@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.6.0-beta — 2026-12-26
 
 - **New themes**: Paper, Lagoon, Forest, Blossom and Grape, each with a background, cards
   and accent of its own, in light and dark. With Pure black on, the cards keep a tint of

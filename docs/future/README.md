@@ -31,11 +31,11 @@ the next releases and links here for the details.
 | [A subject for each class](class-subject/PLAN.md) | shipped in 2.4.0-beta | 2.4.0-beta | One line on what a class was about, on Home's card and in the class lists, found by search. |
 | [Asking before marking a class Attended early](early-mark-warning/PLAN.md) | shipped in 2.4.0-beta | 2.4.0-beta | Marking Attended on a class that hasn't started asks first. |
 | [The open beta](open-beta/PLAN.md) | building | 2.5.0 to 2.7.0-beta | Safe data, room on the server, then open to everyone before March 7, 2027. |
-| [Themes as full looks](theme-looks/PLAN.md) | building | 2.6.0-beta | Each theme with its own background, cards and accent; a grid of previews. |
+| [Themes as full looks](theme-looks/PLAN.md) | shipped in 2.6.0-beta | 2.6.0-beta | Each theme with its own background, cards and accent; a grid of previews. |
 | [Stats: the semester map](stats-map/PLAN.md) | planned | not decided | Every course by week in one grid; what goes under it is parked. |
-| [A shorter course page](course-page/PLAN.md) | built | 2.6.0-beta | An overview; the full class list behind All classes. |
-| [A better chatbot import](chatbot-import/PLAN.md) | building | 2.6.0-beta | Accepts more answers, asks for more details, and moving pictures of each step. |
-| [A meeting without a recording](meeting-without-recording/PLAN.md) | built | 2.6.0-beta | A switch that makes the Panopto search skip it. |
+| [A shorter course page](course-page/PLAN.md) | shipped in 2.6.0-beta | 2.6.0-beta | An overview; the full class list behind All classes. |
+| [A better chatbot import](chatbot-import/PLAN.md) | shipped in 2.6.0-beta | 2.6.0-beta | Accepts more answers, asks for more details, and moving pictures of each step. |
+| [A meeting without a recording](meeting-without-recording/PLAN.md) | shipped in 2.6.0-beta | 2.6.0-beta | A switch that makes the Panopto search skip it. |
 | [Exams and assignments](exams-and-assignments/PLAN.md) | on hold | | Homework (and maybe exams) for each course: due this week, reminders. |
 | [Count as attended](count-as-attended/PLAN.md) | on hold | | A switch on one Watched or Read the summary class the lecturer accepted; out of 2.4.0-beta. |
 | [Automatic updates](auto-updates/PLAN.md) | researched 2026-12-21 | | Off / Ask me / Automatic; not now. |

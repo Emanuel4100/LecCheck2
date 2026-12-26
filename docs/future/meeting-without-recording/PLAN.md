@@ -1,6 +1,7 @@
 # A meeting without a recording
 
-**Status:** built 2026-12-26 for 2.6.0-beta (`meetings.notRecorded`). **Research:** none needed.
+**Status:** shipped in 2.6.0-beta
+([CHANGELOG](../../../CHANGELOG.md#260-beta--2026-12-26)), built 2026-12-26 (`meetings.notRecorded`). **Research:** none needed.
 
 ## In simple words
 

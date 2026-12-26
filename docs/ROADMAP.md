@@ -182,6 +182,15 @@
   change, by course; the newest change wins on a device whose clock is wrong; a random
   sync test (`scripts/random_sync_test.sh`). Recovery tried with damaged files on Linux,
   Windows and a Galaxy S24 Ultra (2026-12-26).
+- **Looks and the course page** (2.6.0-beta, schema v8): five themes as full looks, picked
+  from a grid of previews ([plan](future/theme-looks/PLAN.md)); a short course page with
+  every class behind All classes ([plan](future/course-page/PLAN.md)); Never recorded on a
+  meeting ([plan](future/meeting-without-recording/PLAN.md)), the only database change; a
+  better chatbot import with pictures that move ([plan](future/chatbot-import/PLAN.md));
+  Add course says what's missing; Attended and Watch later after class; messages in the
+  corner on desktop, and Undo that goes by itself. A guest's data moving into an account,
+  checked against a local server with the app closed at every step
+  (`test_sync/guest_join_test.dart`): five problems found and fixed.
 - **Smoother, quieter Windows** (2.1.1-beta): the theme picker builds each preset's colors
   once instead of ~10 full themes per frame of the theme animation; screens rebuild when
   the window's size class changes, not on every pixel of a resize; one date formatter per
@@ -269,6 +278,9 @@ These are built and compile, but have only been exercised in tests so far:
   open LecCheck, Installed apps shows "LecCheck", uninstall's data question answered No
   keeps the data); its Hebrew was reviewed on 2026-12-07. The first update
   that shows "Updating LecCheck…" and "Updated to …" is 2.1.1-beta → the next release.
+- **2.6.0-beta** (built 2026-12-26; its Hebrew shipped as drafted, with the owner's OK): the
+  owner tries the chatbot import with a real chatbot, and the after-class reminder's two
+  buttons on the phone.
 - **2.1.0-beta** (planned and built 2026-12-05; its Hebrew reviewed by the owner the same
   day): the owner tries the course chips, Mark all's question, the round days and a "How
   was class?" tap on the phone.
@@ -320,40 +332,14 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Next: 2.6.0-beta, looks and the course page (schema v8)
+## Next: 2.7.0-beta, the open beta
 
-Decided with the owner on 2026-12-26, from their note. On the way to the **open beta**
-before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
-
-1. **Themes as full looks** ([plan](future/theme-looks/PLAN.md)): Paper, Lagoon, Forest,
-   Blossom and Grape, picked by the owner on 2026-12-26.
-2. **Add course's gray button** (built 2026-12-26): with a half-filled time it stays clickable and points at
-   what's missing (days, start, end); a time left completely empty is ignored. The
-   builder's Hebrew addresses one student, like the rest.
-3. **After-class notification** (built 2026-12-26): only Attended and Watch later; Watch later marks
-   nothing and closes it. On every platform with reminders.
-4. **The Undo message on desktop** (built 2026-12-26): a small box in the bottom corner at the end side,
-   as wide as its text. Phones stay as they are.
-5. **A meeting without a recording** (built 2026-12-26,
-   [plan](future/meeting-without-recording/PLAN.md)):
-   the only database change (v8).
-6. **A shorter course page** (built 2026-12-26, [plan](future/course-page/PLAN.md)).
-7. **A guest's data moving into an account** (checked 2026-12-26): the app's real sign-in
-   and sync against a local server (`test_sync/guest_join_test.dart`): an empty account,
-   one with data (keep both, use the account's), offline at sign-in, a connection lost
-   halfway, and the app closed at every step. It found five problems, all fixed: data
-   left out of the account, one account's data going into another, deleted cloud data
-   coming back over newer marks, bringing it back failing silently, and a restored course
-   missing on other devices.
-
-8. **A better chatbot import** ([plan](future/chatbot-import/PLAN.md), added by the owner
-   2026-12-26, built the same day): pictures that move, answers it used to refuse, more
-   details, everything shown before adding, fewer steps. Still to do: a try with real
-   chatbots, and the Hebrew review.
+Fixes only, before March 7, 2027 ([plan](future/open-beta/PLAN.md)): tried by 3-5 new
+students, from one semester to the next, large text and screen readers, real devices, the
+Hebrew and the website's text. The server's room and the monitoring's removal (see "Still
+open") come before the opening.
 
 If there's time: delete old files in `damaged/`, a test for names that must never change.
-
-Then **2.7.0-beta, the open beta**: fixes only.
 
 Taken out of 2.6.0-beta on 2026-12-26 (the owner's choice): **assignments**
 ([plan](future/exams-and-assignments/PLAN.md), on hold), exams with them.
@@ -454,6 +440,9 @@ goes once nobody is left on the tarball.
   (2026-12-22), the marks' Hebrew (2026-12-23).
 - Done in 2.5.0-beta: the recovery page (2026-12-25), a copy before every database upgrade,
   what a restore will change, the random sync test (2026-12-26).
+- Done in 2.6.0-beta: the owner's note of 2026-12-26 (the themes, Add course's gray button,
+  the after-class reminder, Undo's place and time, a meeting without a recording, a shorter
+  course page), a guest's data moving into an account, and a better chatbot import.
 
 ## Panopto recordings: after the experimental release
 

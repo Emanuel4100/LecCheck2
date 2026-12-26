@@ -1,6 +1,7 @@
 # A shorter course page
 
-**Status:** built 2026-12-26 for 2.6.0-beta. **Research:** none needed.
+**Status:** shipped in 2.6.0-beta
+([CHANGELOG](../../../CHANGELOG.md#260-beta--2026-12-26)), built 2026-12-26. **Research:** none needed.
 
 ## In simple words
 

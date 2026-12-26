@@ -1,6 +1,7 @@
 # Themes as full looks
 
-**Status:** building (2.6.0-beta), decided 2026-12-26. **Research:** 2026-12-26, below.
+**Status:** shipped in 2.6.0-beta
+([CHANGELOG](../../../CHANGELOG.md#260-beta--2026-12-26)), decided 2026-12-26. **Research:** 2026-12-26, below.
 
 ## In simple words
 

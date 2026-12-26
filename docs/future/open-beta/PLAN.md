@@ -22,7 +22,7 @@ mostly what happens when something goes wrong for a stranger who can't ask the d
 |---|---|---|
 | January 20 (ready December 26) | **2.5.0-beta, safe data** ([CHANGELOG](../../../CHANGELOG.md#250-beta--2026-12-26)) | The steps below, all built |
 | February 10 | **The server** | Measure real use (goal: 500 users in half of the free limits); a switch that pauses new accounts; limit abuse |
-| February 14 | **2.6.0-beta, looks and the course page** | [ROADMAP](../../ROADMAP.md) "Next", schema v8. What isn't ready by February 18 waits until after the opening |
+| February 14 (ready December 26) | **2.6.0-beta, looks and the course page** ([CHANGELOG](../../../CHANGELOG.md#260-beta--2026-12-26)) | Schema v8, all built |
 | February 28 | **2.7.0-beta, the open beta** | Fixes only: tried by 3-5 new students, semester A to B, large text and screen readers, real devices, Hebrew, the website's text |
 | March 1-4 | **Opening** | The monitoring removed (ROADMAP "Still open"), the new privacy policy, one course first, everyone two days later |
 

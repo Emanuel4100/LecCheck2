@@ -55,6 +55,28 @@
   </supports>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="2.6.0-beta" date="2026-12-26" type="development">
+      <description>
+        <ul>
+          <li><em>New themes</em>: Paper, Lagoon, Forest, Blossom and Grape, each with a background, cards and accent of its own, in light and dark. With Pure black on, the cards keep a tint of the theme. The system's color and your own color now tint the background and cards too. Your theme becomes the closest new one; Amber and Sunset become your own color, in the same shade.</li>
+          <li><em>Choosing a theme</em>: Settings → Appearance shows every theme at once, each as a small picture of LecCheck.</li>
+          <li><em>Course colors</em> are the same in every theme; the theme's color no longer shifts them.</li>
+          <li><em>Add course</em>: Next no longer turns gray when a class time is half filled in. It shows what's missing (a day, the start or the end), and a time you left empty is skipped.</li>
+          <li><em>After class</em>: the reminder has two buttons, Attended and Watch later. Watch later only closes it: nothing is marked, and the class waits under Needs marking.</li>
+          <li><em>Shorter course page</em>: attendance with a square per class, the next class, what needs marking or watching, then the course's details. <em>All classes</em> opens the full list, with search and filters.</li>
+          <li><em>Never recorded</em>: a switch on each lecture, practice or lab for ones that aren't recorded, so LecCheck stops looking for them in Panopto. Links already there stay, and you can still paste one. It shows once Panopto is in use.</li>
+          <li><em>The chatbot import shows what to do</em>: the picture on each step now moves. It takes a screenshot of the week; pastes, attaches and sends in the chat; and carries the copied answer onto the Paste button. Then your classes drop into the week, one by one. The pictures stand still when your device asks for less motion.</li>
+          <li><em>The chatbot import understands more answers</em>: names with quotation marks (חדו"א, ד"ר), course numbers without quotes, days in Hebrew, and small slips in the file no longer stop it. If an answer still can't be read, a button copies a message that tells the chatbot what to fix.</li>
+          <li><em>More from the chatbot</em>: lecturers and assistants with their emails, the course website, Zoom links, classes held in part of the semester, which week an every-other-week class starts in, days off, and required attendance. It talks to you in LecCheck's language.</li>
+          <li><em>Check everything before adding it</em>: tap a course to see all the chatbot wrote, leave out days off that aren't, and add the Jewish and Israeli holidays, as in a semester made by hand. Coming back from the chatbot goes straight to pasting its answer.</li>
+          <li><em>Messages on a computer</em> ("Marked as Attended", Undo) are a small box in the bottom corner, as wide as their text, instead of a bar across the window.</li>
+          <li><em>Undo goes after a few seconds</em>, on phones too. It used to stay until you pressed it.</li>
+          <li><em>Signing in with data already on the device</em> is safer when it's interrupted. Closing LecCheck while it asked about switching accounts could put the first account's data into the second, and closing it at one moment of signing in could leave this device's data out of the account. "Keep both" now saves an automatic backup first, too.</li>
+          <li><em>Bringing back deleted cloud data</em> no longer replaces what you marked since deleting it. When the connection drops on the way, LecCheck says so and you can try again.</li>
+          <li><em>Restoring a course you deleted before signing in</em> now brings it back on your other devices too, not only on this one.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.5.0-beta" date="2026-12-26" type="development">
       <description>
         <ul>
@@ -133,13 +155,6 @@
           <li><em>Deleting a semester</em> says which one, and how many courses go with it.</li>
           <li><em>Find in Panopto</em> is in every class's recording field. Where this device can't look, it says why: Panopto isn't set up yet, it's set up on another device, or its sign-in expired, with the button that fixes it.</li>
           <li><em>Fixes</em>: Home's <em>Open link</em> could open a course's email address instead of its class link; emails and phone numbers are skipped now, and an email address saved as a link opens your mail app. Pasting LecCheck's instructions into the chatbot import's reply box offered to add the example course; it now says to paste them into the chatbot. The new semester's name can always be changed before adding it, also when the chatbot wrote one, and stays when you go Back. Its list of courses showed the number of meetings beside the name when the name ended in a letter or digit of the other language ("חדו"א I").</li>
-        </ul>
-      </description>
-    </release>
-    <release version="2.0.0-beta.26" date="2026-12-02" type="development">
-      <description>
-        <ul>
-          <li><em>Fix: on Linux, LecCheck opened no window</em> after Flathub's graphics update of November 30 (Mesa 26.2.8 for the freedesktop 26.08 runtime). LecCheck now asks the new driver for its graphics settings in a way it answers, and keeps drawing with the graphics card. On a computer with no working OpenGL at all, it draws without the graphics card instead of showing nothing. A LecCheck without a window can't show its Update button: run "flatpak update com.leccheck.app" in a terminal (or update it in your software center) to get this version.</li>
         </ul>
       </description>
     </release>
