@@ -18,6 +18,9 @@
   changes nothing, now says so.
 - **Import backup on desktops that put windows side by side**: choosing the file no longer
   ends in nothing happening when the file window made LecCheck narrower.
+- **Sync with a wrong clock**: on a device whose clock was more than 5 minutes fast, a
+  change made while offline could come back over a newer one, and a new change could lose
+  to an older one from another device. The newest change now wins.
 
 ## 2.4.0-beta — 2026-12-23
 

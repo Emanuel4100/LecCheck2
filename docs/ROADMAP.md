@@ -322,7 +322,9 @@ The way to the **open beta** before March 7, 2027 ([plan](future/open-beta/PLAN.
   open, with a check at every start (built 2026-12-25); a copy before every database
   upgrade (built 2026-12-26); what a restore will change (built 2026-12-26: one page for
   importing a file and restoring an automatic backup, with the new, changed and removed
-  courses and how many marks and meetings differ in each); a random sync test.
+  courses and how many marks and meetings differ in each); a random sync test (built
+  2026-12-26, `scripts/random_sync_test.sh`; it found three ways a change could be lost on
+  a device whose clock is more than 5 minutes fast, all fixed).
 - **2.6.0-beta, assignments** ([plan](future/exams-and-assignments/PLAN.md), schema v8):
   the first new table since 2.0, one row per assignment. To ask the owner before planning:
   homework only or exams too (Moed A and B), which details, a reminder the day before.

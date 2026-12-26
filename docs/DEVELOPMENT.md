@@ -32,7 +32,7 @@ app/                      Flutter app
   lib/l10n/               app_en.arb, app_he.arb (+ generated gen/)
   test/                   unit + widget tests (run in CI)
   test_screenshots/       offscreen screenshot renders (goldens/)
-  test_sync/              two-device sync test against a local Worker
+  test_sync/              sync tests against a local Worker (two devices; random runs)
   android/…/widget/       Jetpack Glance home-screen widget (Kotlin)
   linux/flatpak/          the Flatpak manifest and the repository's public key
   windows/runner/         the Windows window (one instance, its place, title bar theme)
@@ -62,6 +62,18 @@ With sync against a local server (see [server/README.md](../server/README.md)):
 flutter run -d linux --dart-define=API_BASE_URL=http://localhost:8787 --dart-define=DEV_AUTH=true
 flutter test test_sync --dart-define=API_BASE_URL=http://localhost:8787
 ```
+
+After a change to sync, also the random sync test (from the repository's root). It starts
+its own local server, and prints the seed of a run that fails:
+
+```bash
+scripts/random_sync_test.sh            # 100 runs with new seeds, about a minute
+JOBS=6 scripts/random_sync_test.sh 1000   # before a release, about 4 minutes
+scripts/random_sync_test.sh 1 48213    # seed 48213 again, with its list of events
+```
+
+The same seed gives the same events in the same order. The devices still race each other
+like real ones, so a rare failure may need a few tries.
 
 Server (from `server/`): `npm test`, `npm run typecheck`, `npx wrangler dev`.
 

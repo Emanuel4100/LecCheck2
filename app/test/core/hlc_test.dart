@@ -52,6 +52,24 @@ void main() {
     expect(clock.tick().millis, serverNow + 60 * 60 * 1000);
   });
 
+  // Found by the random sync test: another device's clock is 4.5 minutes
+  // fast, which the server accepts.
+  test('stepping back stays after what the server already has', () {
+    const minute = 60 * 1000;
+    final clock = HlcClock(node: 'n1', wallClock: () => 180 * minute);
+    clock.tick();
+    const other = Hlc(270 * 1000, 7, 'n2');
+    clock.receive(other);
+    clock.correct(0, serverClock: other);
+    final next = clock.tick();
+    expect(next.compareTo(other), greaterThan(0));
+    expect(next.millis, lessThanOrEqualTo(5 * minute));
+    // A clock the server would refuse itself is no reason to go there.
+    clock.receive(const Hlc(60 * minute, 0, 'n2'));
+    clock.correct(0, serverClock: const Hlc(60 * minute, 0, 'n2'));
+    expect(clock.tick().millis, lessThanOrEqualTo(5 * minute));
+  });
+
   test('a full counter moves on to the next millisecond', () {
     final clock = HlcClock(
       node: 'n1',

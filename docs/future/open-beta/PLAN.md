@@ -35,7 +35,11 @@ mostly what happens when something goes wrong for a stranger who can't ask the d
    recovery page goes back to the data from before a failed one. Built 2026-12-26.
 4. **What a restore will change**, for imports and automatic backups: one page, by course.
    Built 2026-12-26.
-5. **A random sync test**: 3-5 simulated devices, a printed seed.
+5. **A random sync test**: 3-5 simulated devices, a printed seed. Built 2026-12-26
+   (`scripts/random_sync_test.sh`). It found three ways a change could be lost on a device
+   whose clock is more than 5 minutes fast, all fixed. Not in it: "Delete cloud data" and
+   rolling the server back, two copies of the app writing at once, and changes refused
+   for their size or a full account.
 
 ## Only the owner can do
 

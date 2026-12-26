@@ -70,12 +70,22 @@ class HlcClock {
   /// far behind).
   ///
   /// If this clock already ran past what the server accepts ([maxAheadMs],
-  /// its skew limit), it steps back to just under that limit: still later
-  /// than anything the server took, so new edits keep winning, but accepted.
-  void correct(int serverNow, {int maxAheadMs = 5 * 60 * 1000}) {
+  /// its skew limit), it steps back to just under that limit, but never
+  /// behind [serverClock], the newest the server took: new edits keep
+  /// winning over what's there, and are accepted.
+  void correct(
+    int serverNow, {
+    Hlc? serverClock,
+    int maxAheadMs = 5 * 60 * 1000,
+  }) {
     offsetMs = serverNow - _wallClock();
-    if (_last.millis > serverNow + maxAheadMs) {
-      _last = Hlc(serverNow + maxAheadMs - 60 * 1000, 0, node);
+    final limit = serverNow + maxAheadMs;
+    if (_last.millis <= limit) return;
+    _last = Hlc(limit - 60 * 1000, 0, node);
+    if (serverClock != null &&
+        serverClock.millis <= limit &&
+        serverClock.compareTo(_last) > 0) {
+      _last = Hlc(serverClock.millis, serverClock.counter, node);
     }
   }
 

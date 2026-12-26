@@ -670,6 +670,102 @@ void main() {
       );
     });
 
+    // Found by the random sync test: offline with a clock that is hours
+    // fast, the first change gets a clock the server refuses. LecCheck then
+    // learns the time, and the next change is accepted, in the same push.
+    test('a refused change never replaces a later accepted one', () async {
+      await repo.setUse24h(false); // The settings row exists (synced).
+      await db.delete(db.outbox).go();
+      await repo.setMeetingNumbers(false);
+      await repo.setUse24h(true);
+      await repo.setMeetingNumbers(true);
+      final sent = await outbox();
+      expect(sent, hasLength(3));
+      final serverNow = DateTime.now().millisecondsSinceEpoch;
+      await SyncEngine.settleBatch(
+        db: db,
+        repo: repo,
+        recorder: recorder,
+        seqs: [for (final e in sent) e.seq],
+        reply: {
+          'rejected': [
+            for (final i in [0, 1])
+              {
+                'i': i,
+                'tbl': 'user_settings',
+                'id': 'me',
+                'reason': 'clock_skew',
+              },
+          ],
+          'rows': const [],
+          'now': serverNow,
+        },
+      );
+      // Only the change nothing replaced goes out again.
+      final left = await outbox();
+      expect([for (final e in left) e.seq], [sent[1].seq]);
+      expect(jsonDecode(left.single.patch), {'use24h': true});
+    });
+
+    test('nor when it was refused in an earlier push, and retried', () async {
+      await repo.setUse24h(false);
+      await db.delete(db.outbox).go();
+      await repo.setMeetingNumbers(false);
+      Future<void> settle(List<Map<String, Object?>> rejected) async {
+        final sent = await SyncEngine.nextBatch(db);
+        await SyncEngine.settleBatch(
+          db: db,
+          repo: repo,
+          recorder: recorder,
+          seqs: [for (final e in sent) e.seq],
+          reply: {'rejected': rejected, 'rows': const []},
+        );
+      }
+
+      await settle([
+        {'i': 0, 'tbl': 'user_settings', 'id': 'me', 'reason': 'account_full'},
+      ]);
+      expect(await outbox(), hasLength(1));
+      await repo.setMeetingNumbers(true);
+      await settle(const []);
+      await recorder.retryRejected();
+      expect(await outbox(), isEmpty);
+    });
+
+    // Found by the random sync test: a change waits with a clock that is a
+    // little fast (the server would take it), then the clock turns out to
+    // be hours fast and steps back behind that change.
+    test('changes still waiting keep their order when the clock steps '
+        'back', () async {
+      var error = const Duration(seconds: 270);
+      repo.recorder = recorder = SyncRecorder(
+        db: db,
+        prefs: recorder.prefs,
+        wallClock: () => DateTime.now().add(error).millisecondsSinceEpoch,
+      );
+      await repo.setUse24h(false);
+      await db.delete(db.outbox).go();
+      await repo.setMeetingNumbers(false);
+      error = const Duration(hours: 3);
+      await repo.setUse24h(true);
+      final serverNow = DateTime.now().millisecondsSinceEpoch;
+      await SyncEngine.settleBatch(
+        db: db,
+        repo: repo,
+        recorder: recorder,
+        seqs: const [],
+        reply: {'rejected': const [], 'rows': const [], 'now': serverNow},
+      );
+      await repo.setMeetingNumbers(true);
+      final clocks = [for (final e in await outbox()) e.hlc];
+      expect(clocks.length, greaterThan(1));
+      expect(clocks, [...clocks]..sort());
+      expect(
+        Hlc.parse(clocks.last).millis,
+        lessThanOrEqualTo(serverNow + 5 * 60 * 1000),
+      );
+    });
+
     test('a batch stays under the server\'s message size', () async {
       final note = 'x' * 15000;
       for (var i = 0; i < 60; i++) {

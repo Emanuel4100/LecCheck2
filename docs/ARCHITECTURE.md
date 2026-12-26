@@ -239,7 +239,11 @@ minuteClockProvider (ticks on minute boundaries) → todayProvider
   3. the outbox is pushed in batches of ≤ 500. On `ack`, accepted entries are deleted;
      refused ones stay, parked with the reason (Settings → Account shows them with
      Retry); `clock_skew` ones are re-stamped after the clock is corrected from the
-     server's `now`; rows where a pushed field lost come back as corrections;
+     server's `now`; rows where a pushed field lost come back as corrections. A refused
+     change never comes back over a later one of this device: an accepted change takes its
+     fields out of the refused ones before it (`dropReplaced`). When the clock steps back,
+     it stays after the newest clock the server has, and waiting changes that are ahead of
+     it get new clocks in their order (`restampAhead`);
   4. if the server can't save (an `error` with `retryAt`: its free plan's daily limit,
      until 00:00 UTC, or an outage), or refuses the connection with 503/429, the socket
      closes and the engine comes back at that time, backing off up to an hour if it
@@ -439,7 +443,7 @@ semester?". The semester list is re-read from the database there, not from the
 | `app/test/drift` | Database upgrades from every earlier schema (`drift_schemas/`): the result matches a fresh database and existing rows survive |
 | `app/test/widget` | Mark + undo, editor validation, unsaved-changes guard, empty state, developer mode; week tile layout; adaptive behavior per platform (desktop sidebar, shortcuts, right-click, list + details; iPhone dialogs and pickers; phone swipe) |
 | `app/test_screenshots` | Renders every main screen offscreen to PNG (English/Hebrew, light/dark; phone, desktop 1440×900, iPhone) |
-| `app/test_sync` | Two simulated devices against a local Worker: live sync, field merges, delete/undo |
+| `app/test_sync` | Two simulated devices against a local Worker: live sync, field merges, delete/undo. `random_sync_test.dart`: 3-5 devices do random things from a printed seed (edits at the same time, deletes, restores, imports, wrong clocks, closing the app, connections lost at an exact message); then every device and the server must hold the same data, and the newest change of every field must have won |
 | `server/test` | Merge rules (incl. `ifAbsent`), validation, auth/PKCE, isolation, paging, revocation, WebSocket broadcast, corrections, one write per row per push, delete + restore, dataset resets, storage failures |
 
 App tests run with `TZ=Asia/Jerusalem` so they cross real daylight-saving transitions.

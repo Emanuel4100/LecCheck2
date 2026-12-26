@@ -169,6 +169,10 @@ class SyncEngine {
 
   SyncState get state => _state;
 
+  /// Completes once the messages and pushes queued so far are handled.
+  @visibleForTesting
+  Future<void> get idle => _queue;
+
   /// Current state first, then every change.
   Stream<SyncState> get states => Stream.multi((controller) {
     controller.add(_state);
@@ -521,7 +525,11 @@ class SyncEngine {
     switch (message['t']) {
       case 'changes':
         recorder.receive(message['clock'] as String?);
-        recorder.syncTime((message['now'] as num?)?.toInt());
+        recorder.syncTime(
+          (message['now'] as num?)?.toInt(),
+          serverClock: message['clock'] as String?,
+        );
+        if (message['now'] != null) await recorder.restampAhead();
         final catchUp = message['catchUp'] == true;
         final more = message['more'] == true;
         final upto = (message['upto'] as num?)?.toInt() ?? 0;
@@ -682,7 +690,7 @@ class SyncEngine {
   }) async {
     recorder.receive(reply['clock'] as String?);
     final serverNow = (reply['now'] as num?)?.toInt();
-    recorder.syncTime(serverNow);
+    recorder.syncTime(serverNow, serverClock: reply['clock'] as String?);
     final refused = <int, String>{};
     for (final r in (reply['rejected'] as List? ?? const []).whereType<Map>()) {
       final i = r['i'];
@@ -691,19 +699,18 @@ class SyncEngine {
       }
     }
     if (refused.isNotEmpty) debugPrint('Sync refused: $refused');
+    final accepted = [
+      for (final seq in seqs)
+        if (!refused.containsKey(seq)) seq,
+    ];
     await db.transaction(() async {
-      await (db.delete(db.outbox)..where(
-            (o) => o.seq.isIn([
-              for (final seq in seqs)
-                if (!refused.containsKey(seq)) seq,
-            ]),
-          ))
-          .go();
       for (final MapEntry(key: seq, value: reason) in refused.entries) {
         await (db.update(db.outbox)..where((o) => o.seq.equals(seq))).write(
           OutboxCompanion(rejected: Value(reason)),
         );
       }
+      await recorder.dropReplaced(accepted: accepted);
+      await (db.delete(db.outbox)..where((o) => o.seq.isIn(accepted))).go();
     });
     // The clock was just corrected from the server's time.
     final skewed = [
@@ -711,6 +718,7 @@ class SyncEngine {
         if (reason == 'clock_skew' && serverNow != null) seq,
     ];
     if (skewed.isNotEmpty) await recorder.restamp(skewed);
+    if (serverNow != null) await recorder.restampAhead();
     final corrections = reply['rows'] ?? reply['corrections'];
     if (corrections is List && corrections.isNotEmpty) {
       await applyServerRows(
