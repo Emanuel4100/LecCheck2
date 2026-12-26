@@ -32,7 +32,8 @@ app/                      Flutter app
   lib/l10n/               app_en.arb, app_he.arb (+ generated gen/)
   test/                   unit + widget tests (run in CI)
   test_screenshots/       offscreen screenshot renders (goldens/)
-  test_sync/              sync tests against a local Worker (two devices; random runs)
+  test_sync/              sync tests against a local Worker (two devices; sign-in with a
+                          guest's data; random runs)
   android/…/widget/       Jetpack Glance home-screen widget (Kotlin)
   linux/flatpak/          the Flatpak manifest and the repository's public key
   windows/runner/         the Windows window (one instance, its place, title bar theme)

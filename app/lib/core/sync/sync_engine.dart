@@ -114,9 +114,10 @@ class SyncEngine {
   static const _cursorKey = 'lastVersion';
   static const _datasetKey = 'dataset';
 
-  /// Set (with the new dataset id) when the server's data was reset or
-  /// restored, until this device's rows are offered to it: kept in the
-  /// database, so an app closed before catch-up ends still offers them.
+  /// Set when the server's data was reset or restored (to the new dataset
+  /// id), or a guest's data joins an account, until this device's rows are
+  /// offered to it: kept in the database, so an app closed before that still
+  /// offers them.
   static const _reofferKey = 'reoffer';
 
   /// The database schema (`AppDatabase.currentVersion`) of the last catch-up
@@ -275,6 +276,8 @@ class SyncEngine {
       }
       check();
       final ok = await result.future.timeout(timeout, onTimeout: () => false);
+      // What the server sent until then is saved too.
+      if (ok) await _queue;
       if (ok) _markSyncedIfIdle();
       return ok;
     } finally {
@@ -552,7 +555,7 @@ class SyncEngine {
           _caughtUp = true;
           _upgradeRequired = false;
           if (_pending == 0) _holds = 0;
-          await _reofferIfPending(db, repo, recorder);
+          await offerIfPending(db, repo, recorder);
           _schedulePush(immediate: true);
         }
         _markSyncedIfIdle();
@@ -733,7 +736,7 @@ class SyncEngine {
   /// Saves the server's dataset id. When it differs from the one this
   /// device synced with before (the server's data was reset or restored),
   /// also notes that this device's rows must be offered again
-  /// ([_reofferIfPending], once caught up).
+  /// ([offerIfPending], once caught up).
   static Future<void> _datasetChanged(AppDatabase db, Object? dataset) async {
     if (dataset is! String) return;
     await db.transaction(() async {
@@ -754,9 +757,28 @@ class SyncEngine {
     });
   }
 
-  /// Offers every row of this device to the server ("add only") if a reset
-  /// asked for it, in the same transaction that clears the request.
-  static Future<void> _reofferIfPending(
+  /// First step of a guest's data joining an account, before the account is
+  /// attached to this device: notes in the database that every row must be
+  /// offered to the account. [offerIfPending] does it, right after that or,
+  /// if the app was closed in between, once synced after the next start.
+  static Future<void> prepareToJoin(AppDatabase db) => db.transaction(() async {
+    // Left by a join that didn't get to its end: older than the rows.
+    await db.delete(db.outbox).go();
+    await resetCursor(db);
+    await _setMeta(db, _reofferKey, 'join');
+  });
+
+  /// Removes all of this device's data, to start over from an account's.
+  static Future<void> startOver(AppDatabase db, ScheduleRepository repo) =>
+      db.transaction(() async {
+        await repo.wipeAll();
+        await resetCursor(db);
+      });
+
+  /// Offers every row of this device to the server ("add only") if joining
+  /// an account or a reset of its data asked for it, in the same transaction
+  /// that clears the request.
+  static Future<void> offerIfPending(
     AppDatabase db,
     ScheduleRepository repo,
     SyncRecorder recorder,
@@ -885,13 +907,17 @@ class SyncEngine {
   });
 
   /// One-shot sync over HTTP, for background isolates (notification actions,
-  /// home-screen widget) that can't keep a socket open.
+  /// home-screen widget) that can't keep a socket open. Does nothing with the
+  /// session of another account than the one whose data this is (the app was
+  /// closed while signing in to it).
   static Future<void> syncOverHttp({
     required AppDatabase db,
     required ScheduleRepository repo,
     required SyncRecorder recorder,
     required Session session,
   }) async {
+    final attached = recorder.prefs.getString(SyncRecorder.attachedAccountKey);
+    if (attached != null && attached != session.userId) return;
     final entries = await nextBatch(db);
     var since = int.tryParse(await _meta(db, _cursorKey) ?? '') ?? 0;
     final build = await SyncConfig.appBuild;
@@ -928,6 +954,6 @@ class SyncEngine {
       cursor: (body['upto'] as num?)?.toInt() ?? since,
     );
     // Pushed on the next sync.
-    await _reofferIfPending(db, repo, recorder);
+    await offerIfPending(db, repo, recorder);
   }
 }

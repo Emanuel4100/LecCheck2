@@ -484,6 +484,42 @@ void main() {
       expect(await repo.recentlyDeleted(), isEmpty);
     });
 
+    test('what comes back is sent whole, for an account that never had '
+        'it', () async {
+      // Deleted while signed out: joining an account offers only live rows.
+      repo.recorder = null;
+      await repo.deleteCourse('c1');
+      repo.recorder = recorder;
+      await recorder.enqueueAll(repo);
+      await db.delete(db.outbox).go();
+
+      await repo.restoreDeleted((await repo.recentlyDeleted()).single);
+      final sent = [
+        for (final o in await db.select(db.outbox).get())
+          if (o.tbl == 'courses')
+            (o.ifAbsent, jsonDecode(o.patch) as Map<String, Object?>),
+      ];
+      // Whole only where it's missing; elsewhere just "not deleted".
+      expect([for (final (ifAbsent, _) in sent) ifAbsent], [true, false]);
+      expect(sent.first.$2['name'], 'Calculus');
+      expect(sent.last.$2, {'deleted': false});
+    });
+
+    test('the background sync leaves another account alone', () async {
+      await recorder.prefs.setString(SyncRecorder.attachedAccountKey, 'first');
+      await repo.deleteCourse('c1');
+      final waiting = (await db.select(db.outbox).get()).length;
+      expect(waiting, greaterThan(0));
+      // Without a server here, any request would throw.
+      await SyncEngine.syncOverHttp(
+        db: db,
+        repo: repo,
+        recorder: recorder,
+        session: const Session(token: 't', userId: 'second'),
+      );
+      expect(await db.select(db.outbox).get(), hasLength(waiting));
+    });
+
     test('a deleted semester is listed instead of its courses', () async {
       await repo.deleteSemester('sem');
       final deleted = await repo.recentlyDeleted();

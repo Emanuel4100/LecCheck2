@@ -23,6 +23,7 @@ class _FakeAuth extends AuthService {
   AccountSummary? summary;
   int restored = 0;
   int cleared = 0;
+  bool offline = false;
 
   @override
   Future<Session> signInDev(String name) async =>
@@ -32,7 +33,8 @@ class _FakeAuth extends AuthService {
   Future<AccountSummary?> accountSummary(Session session) async => summary;
 
   @override
-  Future<int> restoreDeleted(Session session) async => ++restored;
+  Future<int> restoreDeleted(Session session) async =>
+      offline ? throw const AuthException('offline') : ++restored;
 
   @override
   Future<Session?> load() async => null;
@@ -64,6 +66,8 @@ void main() {
   final asked = <(int, int)>[];
   JoinChoice? answer;
   var restoreAnswer = false;
+  var sent = true; // whether "Sync now" got everything to the server
+  var notBroughtBack = 0;
 
   setUp(() async {
     SharedPreferencesAsyncPlatform.instance =
@@ -79,6 +83,8 @@ void main() {
     asked.clear();
     answer = null;
     restoreAnswer = false;
+    sent = true;
+    notBroughtBack = 0;
     c = ProviderContainer(
       overrides: [
         sharedPrefsProvider.overrideWithValue(prefs),
@@ -90,6 +96,7 @@ void main() {
           SnapshotService(repo, () async => snapshots),
         ),
         firstSyncProvider.overrideWithValue((_) => firstSync.future),
+        syncNowProvider.overrideWithValue(() async => sent),
       ],
     );
     await c.read(authProvider.future);
@@ -111,6 +118,7 @@ void main() {
           return answer;
         },
         offerRestore: (_) async => restoreAnswer,
+        notBroughtBack: () => notBroughtBack++,
       );
 
   Future<int> outbox() async => (await db.select(db.outbox).get()).length;
@@ -193,6 +201,10 @@ void main() {
       expect(await signIn(), SignInResult.joined);
       expect((await repo.semesters()).single.id, 'guest');
       expect(await outbox(), greaterThan(0));
+      // The account's version wins where both have a row.
+      expect(snapshots.listSync().map((f) => f.path), [
+        endsWith('-signin.json.gz'),
+      ]);
     });
 
     test('Cancel signs out and changes nothing', () async {
@@ -238,5 +250,52 @@ void main() {
     c.read(restoreProvider.notifier).reset();
     expect(await signIn(), SignInResult.newAccount);
     expect(auth.restored, 1);
+  });
+
+  group('bringing deleted data back', () {
+    setUp(() {
+      auth.summary = AccountSummary(
+        semesters: 0,
+        courses: 0,
+        trashRows: 12,
+        deletedAt: DateTime(2026, 10, 1),
+      );
+      restoreAnswer = true;
+    });
+
+    test('waits until this device\'s data is on the server', () async {
+      await repo.saveSemester(_semester('guest', '2026-10-25', '2027-01-29'));
+      expect(await signIn(), SignInResult.joined);
+      await pumpEventQueue();
+      expect(auth.restored, 0);
+      await sync();
+      expect(auth.restored, 1);
+      expect(notBroughtBack, 0);
+    });
+
+    test('and says so when it can\'t be', () async {
+      await repo.saveSemester(_semester('guest', '2026-10-25', '2027-01-29'));
+      sent = false;
+      await signIn();
+      await sync();
+      expect(auth.restored, 0);
+      expect(notBroughtBack, 1);
+    });
+
+    test('on an empty device, Try again asks for it again', () async {
+      auth.offline = true;
+      expect(await signIn(), SignInResult.restoring);
+      // Not "empty", which would open the setup form.
+      expect(c.read(restoreProvider), RestorePhase.failed);
+      await c.read(authProvider.notifier).retryRestore();
+      expect(c.read(restoreProvider), RestorePhase.failed);
+
+      auth.offline = false;
+      final trying = c.read(authProvider.notifier).retryRestore();
+      await sync([_semester('back', '2026-10-25', '2027-01-29')]);
+      await trying;
+      expect(auth.restored, 1);
+      expect(c.read(restoreProvider), RestorePhase.idle);
+    });
   });
 }

@@ -1220,6 +1220,10 @@ class ScheduleRepository {
   )..where((t) => (t as SyncedRow).id.equals(id))).getSingleOrNull();
 
   /// Stores [json] as the full row and records [patch] for sync.
+  ///
+  /// A deleted row that comes back is recorded whole too, for an account that
+  /// never had it: rows deleted before their device joined the account aren't
+  /// offered to it, and a row of only `deleted` is unreadable elsewhere.
   Future<void> _write<D extends DataClass>(
     _Adapter<D> a,
     Map<String, Object?> json,
@@ -1229,6 +1233,9 @@ class ScheduleRepository {
     await a.upsert(db, {...json, 'updatedAt': _now()});
     final r = recorder;
     if (r != null && patch.isNotEmpty) {
+      if (patch['deleted'] == false && patch.length < json.length) {
+        await r.record(a.name, json['id']! as String, json, ifAbsent: true);
+      }
       await r.record(a.name, json['id']! as String, patch, ifAbsent: ifAbsent);
     }
   }

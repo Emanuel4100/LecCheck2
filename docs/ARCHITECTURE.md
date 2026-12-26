@@ -262,7 +262,11 @@ minuteClockProvider (ticks on minute boundaries) → todayProvider
   add-only, `ifAbsent`, so it never overwrites the account's newer edits or deleted rows);
   data of a different account is wiped only after confirmation and an automatic backup;
   sign-out either keeps local data (and the unsynced outbox, which syncs on the next
-  sign-in to the same account) or removes it (after an automatic backup).
+  sign-in to the same account) or removes it (after an automatic backup). The app may be
+  closed at any step of this: that the rows must be offered is noted in `sync_meta` before
+  the account is attached (`SyncEngine.prepareToJoin`, then `offerIfPending`), and a saved
+  sign-in of another account than the attached one is never used. A deleted row that comes
+  back is recorded whole as well (`ifAbsent`), for an account that never had it.
 
 ### Server (`server/`)
 
@@ -446,7 +450,7 @@ semester?". The semester list is re-read from the database there, not from the
 | `app/test/drift` | Database upgrades from every earlier schema (`drift_schemas/`): the result matches a fresh database and existing rows survive |
 | `app/test/widget` | Mark + undo, editor validation, unsaved-changes guard, empty state, developer mode; week tile layout; adaptive behavior per platform (desktop sidebar, shortcuts, right-click, list + details; iPhone dialogs and pickers; phone swipe) |
 | `app/test_screenshots` | Renders every main screen offscreen to PNG (English/Hebrew, light/dark; phone, desktop 1440×900, iPhone) |
-| `app/test_sync` | Two simulated devices against a local Worker: live sync, field merges, delete/undo. `random_sync_test.dart`: 3-5 devices do random things from a printed seed (edits at the same time, deletes, restores, imports, wrong clocks, closing the app, connections lost at an exact message); then every device and the server must hold the same data, and the newest change of every field must have won |
+| `app/test_sync` | Two simulated devices against a local Worker: live sync, field merges, delete/undo. `random_sync_test.dart`: 3-5 devices do random things from a printed seed (edits at the same time, deletes, restores, imports, wrong clocks, closing the app, connections lost at an exact message); then every device and the server must hold the same data, and the newest change of every field must have won. `guest_join_test.dart`: the app's real sign-in with a guest's data (empty account, keep both, use the account's, switching, deleted data brought back), offline, cut off, and closed at every single step |
 | `server/test` | Merge rules (incl. `ifAbsent`), validation, auth/PKCE, isolation, paging, revocation, WebSocket broadcast, corrections, one write per row per push, delete + restore, dataset resets, storage failures |
 
 App tests run with `TZ=Asia/Jerusalem` so they cross real daylight-saving transitions.

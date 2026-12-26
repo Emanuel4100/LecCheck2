@@ -23,6 +23,14 @@
 - **Messages on a computer** ("Marked as Attended", Undo) are a small box in the bottom
   corner, as wide as their text, instead of a bar across the window.
 - **Undo goes after a few seconds**, on phones too. It used to stay until you pressed it.
+- **Signing in with data already on the device** is safer when it's interrupted. Closing
+  LecCheck while it asked about switching accounts could put the first account's data into
+  the second, and closing it at one moment of signing in could leave this device's data
+  out of the account. "Keep both" now saves an automatic backup first, too.
+- **Bringing back deleted cloud data** no longer replaces what you marked since deleting
+  it. When the connection drops on the way, LecCheck says so and you can try again.
+- **Restoring a course you deleted before signing in** now brings it back on your other
+  devices too, not only on this one.
 
 ## 2.5.0-beta — 2026-12-26
 

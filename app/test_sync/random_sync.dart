@@ -103,6 +103,9 @@ class Line {
 
   Future<void> _accept(HttpRequest request) async {
     if (!online) return _refuse(request);
+    if (!WebSocketTransformer.isUpgradeRequest(request)) {
+      return _passOn(request);
+    }
     final WebSocket upstream;
     try {
       upstream = await WebSocket.connect(
@@ -143,9 +146,32 @@ class Line {
     );
   }
 
+  /// After a few failed tries the app asks whether its sign-in is still good:
+  /// an ordinary request, which can arrive just as the line is back.
+  static Future<void> _passOn(HttpRequest request) async {
+    try {
+      final reply = await http.post(
+        SyncConfig.api(request.uri.path),
+        headers: {
+          'Authorization': request.headers.value('Authorization') ?? '',
+        },
+      );
+      request.response
+        ..statusCode = reply.statusCode
+        ..write(reply.body);
+      await request.response.close();
+    } on Object {
+      return _refuse(request);
+    }
+  }
+
   static Future<void> _refuse(HttpRequest request) async {
-    final socket = await request.response.detachSocket(writeHeaders: false);
-    socket.destroy();
+    try {
+      final socket = await request.response.detachSocket(writeHeaders: false);
+      socket.destroy();
+    } on Object {
+      // The device gave up first.
+    }
   }
 
   void _toServer(WebSocket device, WebSocket upstream, String data) {

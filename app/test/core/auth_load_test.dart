@@ -167,6 +167,16 @@ void main() {
     expect(guest.reads, 1);
   });
 
+  test('a sign-in saved for another account isn\'t used: this device\'s data '
+      'would go into it', () async {
+    // The app was closed while signing in to g:1 asked about replacing it.
+    await prefs.setString('sync.userId', 'g:2');
+    final storage = _FlakyStorage(value: saved);
+    final c = container(storage);
+    expect(await c.read(authProvider.future), isNull);
+    expect(c.read(attachedAccountProvider), 'g:2');
+  });
+
   group('a sign-in saved without this device\'s data', () {
     // The data folder is new or was removed, and the keyring kept the
     // sign-in: the Flatpak finds the one of the version it replaced.

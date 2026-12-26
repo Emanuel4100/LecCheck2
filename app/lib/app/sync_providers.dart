@@ -29,14 +29,14 @@ class AttachedAccountController extends Notifier<String?> {
   @override
   String? build() => ref.read(sharedPrefsProvider).getString(_key);
 
-  void attach(String userId) {
+  Future<void> attach(String userId) {
     state = userId;
-    ref.read(sharedPrefsProvider).setString(_key, userId);
+    return ref.read(sharedPrefsProvider).setString(_key, userId);
   }
 
-  void detach() {
+  Future<void> detach() {
     state = null;
-    ref.read(sharedPrefsProvider).remove(_key);
+    return ref.read(sharedPrefsProvider).remove(_key);
   }
 }
 
@@ -93,7 +93,8 @@ enum RestorePhase {
   /// The first sync brought no semesters: set one up.
   empty,
 
-  /// No first sync within 30 seconds (offline, server busy).
+  /// No first sync within 30 seconds, or the account's deleted data couldn't
+  /// be brought back (offline, server busy).
   failed,
 }
 
@@ -104,6 +105,8 @@ class RestoreController extends Notifier<RestorePhase> {
   void wait() => state = RestorePhase.waiting;
 
   void reset() => state = RestorePhase.idle;
+
+  void fail() => state = RestorePhase.failed;
 
   /// The first sync finished (or timed out, when [synced] is false).
   void firstSync({required bool synced, required bool hasSemesters}) {
@@ -152,6 +155,14 @@ final firstSyncProvider = Provider<Future<bool> Function(Duration timeout)>(
   },
 );
 
+/// "Sync now" for [AuthController], which can't read the engine itself (the
+/// engine depends on it): false when not everything was sent, or without an
+/// engine.
+final syncNowProvider = Provider<Future<bool> Function()>(
+  (ref) =>
+      () async => await ref.read(syncEngineProvider)?.syncNow() ?? false,
+);
+
 /// The semester running on [today], otherwise the latest one ([semesters] is
 /// sorted newest first).
 SemesterInfo? pickSemester(List<SemesterInfo> semesters, LocalDate today) =>
@@ -175,6 +186,14 @@ class AuthController extends AsyncNotifier<Session?> {
     if (!ref.watch(syncConfiguredProvider)) return null;
     final session = await _loadSaved();
     if (session == null) return null;
+    // Another account's sign-in than the one whose data is here: the app was
+    // closed while signing in asked about replacing it (or two installs share
+    // one keyring). Syncing would put this data into that account.
+    final attached = ref.read(attachedAccountProvider);
+    if (attached != null && attached != session.userId) {
+      DevLog.add('Sign-in saved is for another account: not used');
+      return null;
+    }
     final renewed = await _auth
         .renewIfNeeded(session)
         .timeout(const Duration(seconds: 10), onTimeout: () => session);
@@ -194,7 +213,7 @@ class AuthController extends AsyncNotifier<Session?> {
         return null;
       }
       DevLog.add('Sign-in saved without data here: restoring the account');
-      ref.read(attachedAccountProvider.notifier).attach(renewed.userId);
+      await ref.read(attachedAccountProvider.notifier).attach(renewed.userId);
       ref.read(restoreProvider.notifier).wait();
       // Once the session is the state, so the sync engine runs.
       Timer.run(() => _afterFirstSync(const {}));
@@ -251,11 +270,19 @@ class AuthController extends AsyncNotifier<Session?> {
   /// When the server can't say what the account holds (offline, an older
   /// server), the device's data joins the account, as before: nothing is
   /// lost.
+  ///
+  /// The app can be closed at any step (test_sync/guest_join_test.dart does
+  /// it at every one): each leaves the device either as it was, signed out,
+  /// or in a state the next start or sign-in carries on from.
+  ///
+  /// [notBroughtBack] is called when the deleted data was wanted and couldn't
+  /// come back; Settings → Account still offers it.
   Future<SignInResult> signIn({
     required Future<bool> Function() confirmReplace,
     required Future<JoinChoice?> Function(AccountSummary account, int local)
     chooseJoin,
     required Future<bool> Function(DateTime deletedAt) offerRestore,
+    void Function()? notBroughtBack,
     String? devName,
   }) async {
     final session = devName == null
@@ -270,6 +297,21 @@ class AuthController extends AsyncNotifier<Session?> {
     final local = await repo.semesters();
     var bringBack = false;
 
+    // This device's data joins the account.
+    Future<void> join() async {
+      // The account's version of a row wins (a guest can have the same rows
+      // from a backup file), so what is here now is kept in a backup.
+      try {
+        await snapshots.take(SnapshotReason.beforeSignIn);
+      } on Object catch (e) {
+        DevLog.add('No backup before signing in: $e');
+      }
+      await SyncEngine.prepareToJoin(db);
+      await accounts.attach(session.userId);
+      final recorder = ref.read(syncRecorderProvider);
+      if (recorder != null) await SyncEngine.offerIfPending(db, repo, recorder);
+    }
+
     Future<SignInResult> cancel() async {
       await _auth.clear('sign-in cancelled');
       return SignInResult.cancelled;
@@ -278,10 +320,8 @@ class AuthController extends AsyncNotifier<Session?> {
     if (attached != null && attached != session.userId) {
       if (!await confirmReplace()) return cancel();
       await snapshots.take(SnapshotReason.beforeAccountSwitch);
-      accounts.detach();
-      await repo.wipeAll();
-      await SyncEngine.resetCursor(db);
-      accounts.attach(session.userId);
+      await SyncEngine.startOver(db, repo);
+      await accounts.attach(session.userId);
     } else if (attached == null) {
       if (summary != null && summary.semesters > 0 && local.isNotEmpty) {
         switch (await chooseJoin(summary, local.length)) {
@@ -289,20 +329,17 @@ class AuthController extends AsyncNotifier<Session?> {
             return cancel();
           case JoinChoice.useAccount:
             await snapshots.take(SnapshotReason.beforeSignIn);
-            await repo.wipeAll();
-            await SyncEngine.resetCursor(db);
-            accounts.attach(session.userId);
+            await SyncEngine.startOver(db, repo);
+            await accounts.attach(session.userId);
           case JoinChoice.keepBoth:
-            accounts.attach(session.userId);
-            await ref.read(syncRecorderProvider)?.enqueueAll(repo);
+            await join();
         }
       } else {
         final deletedAt = summary?.deletedAt;
         if (summary != null && summary.semesters == 0 && deletedAt != null) {
           bringBack = await offerRestore(deletedAt);
         }
-        accounts.attach(session.userId);
-        await ref.read(syncRecorderProvider)?.enqueueAll(repo);
+        await join();
       }
     }
 
@@ -316,29 +353,68 @@ class AuthController extends AsyncNotifier<Session?> {
     if (result == SignInResult.restoring) {
       ref.read(restoreProvider.notifier).wait();
     }
-    state = AsyncData(session);
-    if (bringBack) {
-      try {
-        await _auth.restoreDeleted(session);
-      } on Object catch (e) {
-        debugPrint('Bringing back deleted data failed: $e');
-      }
+    // On an empty device before the first sync, which then brings it. With
+    // data here, after it: what is on the server by then stays as it is, so
+    // the deleted copy can't replace what changed here since.
+    _bringBack = bringBack && before.isEmpty;
+    if (_bringBack && !await _restoreFirst(session)) {
+      state = AsyncData(session);
+      ref.read(restoreProvider.notifier).fail();
+      return result;
     }
-    unawaited(_afterFirstSync(before));
+    state = AsyncData(session);
+    unawaited(
+      _afterFirstSync(
+        before,
+        bringBack: bringBack && before.isNotEmpty,
+        notBroughtBack: notBroughtBack,
+      ),
+    );
     return result;
+  }
+
+  /// The account's deleted data is wanted on this empty device and isn't
+  /// back yet.
+  bool _bringBack = false;
+
+  Future<bool> _restoreFirst(Session session) async {
+    try {
+      await _auth.restoreDeleted(session);
+      _bringBack = false;
+      return true;
+    } on Object catch (e) {
+      DevLog.add('Deleted data not brought back: $e');
+      return false;
+    }
   }
 
   /// After the first sync of a sign-in: tells a waiting Welcome page whether
   /// the account had semesters, and asks which semester to open when the
   /// account brought some. Until then, the one running today is shown.
-  Future<void> _afterFirstSync(Set<String> before) async {
+  Future<void> _afterFirstSync(
+    Set<String> before, {
+    bool bringBack = false,
+    void Function()? notBroughtBack,
+  }) async {
     final synced = await ref.read(firstSyncProvider)(
       const Duration(seconds: 30),
     );
+    if (!ref.mounted) return;
+    if (bringBack) {
+      try {
+        await restoreDeleted();
+        await ref.read(syncNowProvider)();
+      } on Object catch (e) {
+        DevLog.add('Deleted data not brought back: $e');
+        notBroughtBack?.call();
+      }
+      if (!ref.mounted) return;
+    }
     // A fresh query: the semester list provider may not have caught up with
     // the rows the sync just wrote (it used to send accounts with data to
     // the setup form).
     final semesters = await ref.read(repositoryProvider).semesters();
+    if (!ref.mounted) return;
     final restored = [
       for (final s in semesters)
         if (!before.contains(s.id)) s,
@@ -356,15 +432,25 @@ class AuthController extends AsyncNotifier<Session?> {
   /// Try again (Welcome), when the account's data didn't arrive in time.
   Future<void> retryRestore() async {
     ref.read(restoreProvider.notifier).wait();
-    unawaited(ref.read(syncEngineProvider)?.syncNow());
+    final session = state.value;
+    if (_bringBack && session != null && !await _restoreFirst(session)) {
+      ref.read(restoreProvider.notifier).fail();
+      return;
+    }
+    await ref.read(syncNowProvider)();
     await _afterFirstSync(const {});
   }
 
   /// Brings back what "Delete cloud data" removed (within 30 days); it then
-  /// syncs down. Returns how many rows came back.
+  /// syncs down. Returns how many rows came back. The server leaves rows it
+  /// has alone, so this device's changes are sent first: throws when they
+  /// can't be.
   Future<int> restoreDeleted() async {
     final session = state.value;
     if (session == null) return 0;
+    if (!await ref.read(syncNowProvider)()) {
+      throw const AuthException('not_synced');
+    }
     return _auth.restoreDeleted(session);
   }
 
@@ -381,15 +467,19 @@ class AuthController extends AsyncNotifier<Session?> {
     await _auth.clear('signed out (${mode.name})');
     state = const AsyncData(null);
     if (mode == SignOutMode.removeData) {
+      // First, so closing the app here never leaves it as guest data.
+      await SyncEngine.startOver(
+        ref.read(databaseProvider),
+        ref.read(repositoryProvider),
+      );
       await _detach();
-      await ref.read(repositoryProvider).wipeAll();
     }
   }
 
   /// Leaves the account; the data here becomes guest data.
   Future<void> _detach() async {
     final db = ref.read(databaseProvider);
-    ref.read(attachedAccountProvider.notifier).detach();
+    await ref.read(attachedAccountProvider.notifier).detach();
     await SyncEngine.resetCursor(db);
     await db.delete(db.outbox).go();
   }
@@ -457,6 +547,9 @@ final panoptoNudgesProvider = Provider<StreamController<void>>((ref) {
   return controller;
 });
 
+/// Where to sync, if not the configured server (tests).
+final syncSocketProvider = Provider<Uri?>((ref) => null);
+
 /// Runs while signed in; null otherwise. Rebuilt when the account changes,
 /// not when its token is renewed (the engine renews it itself).
 final syncEngineProvider = Provider<SyncEngine?>((ref) {
@@ -476,6 +569,7 @@ final syncEngineProvider = Provider<SyncEngine?>((ref) {
         ref.read(authProvider.notifier).sessionRevoked(reason),
     renew: (s) => ref.read(authProvider.notifier).renew(s),
     onPanopto: () => ref.read(panoptoNudgesProvider).add(null),
+    socketUri: ref.watch(syncSocketProvider),
   )..start();
   ref.onDispose(engine.dispose);
   return engine;

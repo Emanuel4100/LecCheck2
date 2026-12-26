@@ -74,6 +74,9 @@ Future<SignInResult> signIn(
                 ) ??
                 false;
           },
+          notBroughtBack: () => messenger?.showSnackBar(
+            SnackBar(content: Text(l.accountActionFailed)),
+          ),
         );
   } on PlatformException catch (e) {
     // Closing the browser isn't an error worth reporting.

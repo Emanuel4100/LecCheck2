@@ -338,10 +338,13 @@ before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
    [plan](future/meeting-without-recording/PLAN.md)):
    the only database change (v8).
 6. **A shorter course page** (built 2026-12-26, [plan](future/course-page/PLAN.md)).
-7. **A guest's data moving into an account**: checked end to end against a local server
-   (sign-in's choices are tested in `test/core/sign_in_test.dart`, without real sync):
-   an empty account, one with data (keep both, use the account's), offline at sign-in,
-   and a connection lost halfway. Fix what it finds.
+7. **A guest's data moving into an account** (checked 2026-12-26): the app's real sign-in
+   and sync against a local server (`test_sync/guest_join_test.dart`): an empty account,
+   one with data (keep both, use the account's), offline at sign-in, a connection lost
+   halfway, and the app closed at every step. It found five problems, all fixed: data
+   left out of the account, one account's data going into another, deleted cloud data
+   coming back over newer marks, bringing it back failing silently, and a restored course
+   missing on other devices.
 
 If there's time: delete old files in `damaged/`, a test for names that must never change,
 Saturday as the week's start in the chatbot's prompt.

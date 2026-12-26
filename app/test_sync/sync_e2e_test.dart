@@ -4,90 +4,24 @@
 //   cd app && flutter test test_sync --dart-define=API_BASE_URL=http://localhost:8787
 //
 // Kept out of test/ because it needs the local server running.
-import 'dart:convert';
-import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/core/auth/auth_service.dart';
-import 'package:leccheck/core/auth/session.dart';
-import 'package:leccheck/core/db/app_database.dart';
-import 'package:leccheck/core/db/schedule_repository.dart';
 import 'package:leccheck/core/recordings/panopto_connection.dart';
 import 'package:leccheck/core/recordings/panopto_pairing.dart';
 import 'package:leccheck/core/recordings/panopto_vault.dart';
 import 'package:leccheck/core/sync/sync_config.dart';
 import 'package:leccheck/core/sync/sync_engine.dart';
-import 'package:leccheck/core/sync/sync_recorder.dart';
 import 'package:leccheck/domain/local_date.dart';
 import 'package:leccheck/domain/occurrence_engine.dart';
 import 'package:leccheck/domain/schedule_types.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import '../test/core/fake_panopto.dart';
 import '../test/core/fake_vault.dart';
-
-class Device {
-  Device._(this.db, this.repo, this.recorder);
-
-  final AppDatabase db;
-  final ScheduleRepository repo;
-  final SyncRecorder recorder;
-  SyncEngine? engine;
-
-  static Future<Device> create(String node) async {
-    final prefs = await SharedPreferencesWithCache.create(
-      cacheOptions: const SharedPreferencesWithCacheOptions(),
-    );
-    await prefs.setString('sync.node', node);
-    await prefs.remove('sync.hlc');
-    final db = AppDatabase(NativeDatabase.memory());
-    final repo = ScheduleRepository(db);
-    final recorder = SyncRecorder(db: db, prefs: prefs);
-    repo.recorder = recorder;
-    return Device._(db, repo, recorder);
-  }
-
-  void connect(Session session) {
-    engine = SyncEngine(
-      db: db,
-      repo: repo,
-      recorder: recorder,
-      session: session,
-      watchLifecycle: false,
-    )..start();
-  }
-
-  Future<void> disconnect() async {
-    await engine?.dispose();
-    engine = null;
-  }
-}
-
-Future<Session> devLogin(String name) async {
-  final client = HttpClient();
-  final request = await client.postUrl(SyncConfig.api('/v1/auth/dev'));
-  request.headers.contentType = ContentType.json;
-  request.write(jsonEncode({'name': name}));
-  final response = await request.close();
-  final body = await response.transform(utf8.decoder).join();
-  client.close();
-  expect(response.statusCode, 200, reason: body);
-  return Session.fromJson(jsonDecode(body) as Map<String, Object?>);
-}
-
-/// Polls until [check] passes (real time, up to 5 s).
-Future<void> eventually(Future<bool> Function() check, String what) async {
-  final deadline = DateTime.now().add(const Duration(seconds: 5));
-  while (DateTime.now().isBefore(deadline)) {
-    if (await check()) return;
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-  }
-  fail('Timed out waiting for: $what');
-}
+import 'devices.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
