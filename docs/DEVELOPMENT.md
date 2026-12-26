@@ -249,7 +249,8 @@ exec dbus-run-session -- bash -c '
 | `release.yml` | tag `v*` | signed Android APKs, unsigned iOS IPA, the Windows setup, AltStore source → GitHub Release, after the server for that commit is live; the Linux Flatpak's GPG-signed repository (artifact `flatpak-site-<tag>`), which `pages.yml` puts on GitHub Pages; then `altstore-source.json` and `update.json` (the apps' update check) on the `altstore` branch |
 | `pages.yml` | push to main touching `website/`, every release, manual, monthly | the website with the newest release's Flatpak repository → GitHub Pages (see "Website") |
 
-To release: bump `version:` in `app/pubspec.yaml`, then `git tag -a vX.Y.Z-beta && git push --tags`.
+To release: bump `version:` in `app/pubspec.yaml`, then always tag with
+`scripts/tag_release.sh X.Y.Z-beta` (step 4 below), never with `git tag` and `git push --tags`.
 Required secrets and variables are listed in [SETUP.md](SETUP.md).
 
 ### Release routine
@@ -273,14 +274,26 @@ Required secrets and variables are listed in [SETUP.md](SETUP.md).
    `flutter test test_screenshots` (only intended goldens change; don't commit
    `en_light_semester_form.png`, it depends on today's date), and the E2E sync tests when
    sync changed. Deploy the server first only if `server/` changed (pushing main does it).
-4. Push main, then `scripts/tag_release.sh X.Y.Z-beta`. It checks that main is clean and
-   the same as GitHub's, that the pubspec and the CHANGELOG heading have the version and
-   that the tag is new (`--dry-run`: only that), pushes the annotated tag
-   (`vX.Y.Z-beta`, "LecCheck X.Y.Z-beta"), then shows the tag's Release run as a progress
-   bar until it ends (`scripts/watch_run.py --tag`, which waits for the run to start).
+4. Push main, then `scripts/tag_release.sh X.Y.Z-beta`, best in a terminal window of its
+   own: it redraws one list of stages, with a bar and the time left for the whole release
+   and a bar for every job (estimates, from the last three successful runs).
+   - It checks that main is clean and the same as GitHub's, that the pubspec and the
+     CHANGELOG heading have the version and that the tag is new; then it waits for CI on
+     that commit, and tags nothing unless it passed.
+   - It pushes the annotated tag (`vX.Y.Z-beta`, "LecCheck X.Y.Z-beta"), follows the
+     Release run, and checks what was published: the release's files, `update.json`'s
+     version, build, sizes and sha256s, the iPhone source's build, and that
+     `leccheck.flatpakref` opens. A desktop notification says how it ended, or that a
+     build failed.
+   - `--dry-run`: everything up to the tag. `--watch`: follow a tag that is already pushed
+     (after Ctrl+C or a closed terminal; the release goes on on GitHub without it).
+     `--replay`: play a past release again in 40 seconds, to see or try the script.
+   - After changing it: `python3 scripts/test_tag_release.py` (a throwaway repository and
+     no GitHub).
+
    To try every build first (the Flatpak too) without publishing anything, run the
    Release workflow by hand on main: `gh workflow run release.yml --ref main`.
-   `python3 scripts/watch_run.py` follows the latest Release run.
+   `python3 scripts/watch_run.py` follows the latest Release run, or any run by its id.
 5. After the Release workflow: the arm64 APK's versionCode is 2000 + N and it carries the
    release certificate (`aapt2 dump badging`, `apksigner verify --print-certs`);
    `update.json` on the `altstore` branch has the new version and build with sha256s and

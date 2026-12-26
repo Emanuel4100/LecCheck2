@@ -19,3 +19,6 @@ node_modules/
 .wrangler/
 dist/
 coverage/
+
+# Python (scripts/)
+__pycache__/

@@ -18,9 +18,10 @@ the design; [CHANGELOG.md](CHANGELOG.md) what each beta shipped.
 - Research and plans for future features go in `docs/future/<feature>/` (PLAN.md +
   RESEARCH.md, status in `docs/future/README.md`), not only in the chat.
 - No data loss and free plans are top priorities.
-- Ask before pushing tags or publishing releases. With the OK, tag with
-  `scripts/tag_release.sh X.Y.Z-beta` in the foreground (timeout 600000): the owner
-  follows the Release run's progress bar it shows. Never print secrets (keystore,
+- Ask before pushing tags or publishing releases. With the OK, always tag with
+  `scripts/tag_release.sh X.Y.Z-beta` in the foreground (timeout 600000; wait for CI on
+  main first, and if it's cut off, `--watch` goes on; it never tags twice), never
+  with `git tag`: the owner follows the progress bars it shows. Never print secrets (keystore,
   tokens); pipe them from files into commands.
 - Don't open windows on the owner's desktop; render screenshots offscreen (goldens) or
   run the Linux build headless (Xvfb with its own `XDG_*` dirs and `dbus-run-session`).
