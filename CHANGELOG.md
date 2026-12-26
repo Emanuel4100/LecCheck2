@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.5.0-beta — not released yet
+## 2.5.0-beta — 2026-12-26
 
 - **Getting your data back**: when the file with your data is damaged or doesn't open,
   LecCheck no longer stays on an empty screen. It says what happened, and repairs the file

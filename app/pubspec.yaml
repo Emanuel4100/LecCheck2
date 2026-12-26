@@ -1,7 +1,7 @@
 name: leccheck
 description: "LecCheck — track lectures, practices and labs you attend during the semester."
 publish_to: 'none'
-version: 2.4.0+40
+version: 2.5.0+41
 
 environment:
   sdk: ^3.13.5

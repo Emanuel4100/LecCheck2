@@ -1,6 +1,6 @@
 # The open beta
 
-**Status:** planned (opening March 1-4, 2027, before the semester starts on March 7).
+**Status:** building (opening March 1-4, 2027, before the semester starts on March 7).
 **Research:** 2026-12-25, in [RESEARCH.md](RESEARCH.md).
 
 ## In simple words
@@ -20,7 +20,7 @@ mostly what happens when something goes wrong for a stranger who can't ask the d
 
 | Target | What | Contents |
 |---|---|---|
-| January 20 | **2.5.0-beta, safe data** | The steps below |
+| January 20 (ready December 26) | **2.5.0-beta, safe data** ([CHANGELOG](../../../CHANGELOG.md#250-beta--2026-12-26)) | The steps below, all built |
 | February 10 | **The server** | Measure real use (goal: 500 users in half of the free limits); a switch that pauses new accounts; limit abuse |
 | February 14 | **2.6.0-beta, assignments and exams** | [Plan](../exams-and-assignments/PLAN.md), schema v8. Not released by February 18: after the opening |
 | February 28 | **2.7.0-beta, the open beta** | Fixes only: tried by 3-5 new students, semester A to B, large text and screen readers, real devices, Hebrew, the website's text |
@@ -51,8 +51,9 @@ mostly what happens when something goes wrong for a stranger who can't ask the d
 ## Open only if
 
 - LecCheck is registered with Google, and an APK installs normally.
-- A damaged database can be recovered on Android, Linux and Windows.
-- The random sync test passes 1,000 runs.
+- A damaged database can be recovered on Android, Linux and Windows. Passed on all three
+  on 2026-12-26 (commit 55441f4).
+- The random sync test passes 1,000 runs. Passed on 2026-12-26.
 - Testers had two weeks on the last schema with no lost data.
 - The server has room, and the monitoring is gone.
 

@@ -175,6 +175,13 @@
   Attended on a class that hasn't started; theme switches without lost frames
   (`ThemeCrossFade`, 37–41 of 40 frames at 100 Hz, about 20 before); days off square on
   top, with no icon; the owner's Hebrew for the marks ("נכחתי", "נוכח").
+- **Safe data** (2.5.0-beta, no schema change): the database is checked at every start, and
+  a recovery page repairs a damaged one or goes back to an automatic backup, keeping the
+  old file; a checked copy before every database upgrade (`before-update/`, the last two),
+  with the upgrade in one transaction; one page with what a restore or an import will
+  change, by course; the newest change wins on a device whose clock is wrong; a random
+  sync test (`scripts/random_sync_test.sh`). Recovery tried with damaged files on Linux,
+  Windows and a Galaxy S24 Ultra (2026-12-26).
 - **Smoother, quieter Windows** (2.1.1-beta): the theme picker builds each preset's colors
   once instead of ~10 full themes per frame of the theme animation; screens rebuild when
   the window's size class changes, not on every pixel of a resize; one date formatter per
@@ -313,18 +320,11 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Next: 2.5.0-beta, safe data
+## Next: 2.6.0-beta, assignments (schema v8)
 
 The way to the **open beta** before March 7, 2027 ([plan](future/open-beta/PLAN.md),
 2026-12-25):
 
-- **2.5.0-beta, safe data** (no schema change): a recovery page when the database doesn't
-  open, with a check at every start (built 2026-12-25); a copy before every database
-  upgrade (built 2026-12-26); what a restore will change (built 2026-12-26: one page for
-  importing a file and restoring an automatic backup, with the new, changed and removed
-  courses and how many marks and meetings differ in each); a random sync test (built
-  2026-12-26, `scripts/random_sync_test.sh`; it found three ways a change could be lost on
-  a device whose clock is more than 5 minutes fast, all fixed).
 - **2.6.0-beta, assignments** ([plan](future/exams-and-assignments/PLAN.md), schema v8):
   the first new table since 2.0, one row per assignment. To ask the owner before planning:
   homework only or exams too (Moed A and B), which details, a reminder the day before.
@@ -424,6 +424,8 @@ goes once nobody is left on the tarball.
   (2026-12-21), a subject for each class, Show in Week, asking before an early Attended,
   days off in Week (the owner's note of 2026-12-08), a smooth light/dark switch
   (2026-12-22), the marks' Hebrew (2026-12-23).
+- Done in 2.5.0-beta: the recovery page (2026-12-25), a copy before every database upgrade,
+  what a restore will change, the random sync test (2026-12-26).
 
 ## Panopto recordings: after the experimental release
 
