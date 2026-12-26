@@ -184,6 +184,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: ':id',
                     builder: (_, state) =>
                         CoursePage(courseId: state.pathParameters['id']!),
+                    routes: [
+                      GoRoute(
+                        path: 'classes',
+                        builder: (_, state) => AllSessionsPage(
+                          courseId: state.pathParameters['id'],
+                          only: ClassFilter.values
+                              .asNameMap()[state.uri.queryParameters['only']],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

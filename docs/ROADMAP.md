@@ -337,7 +337,7 @@ before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
 5. **A meeting without a recording** (built 2026-12-26,
    [plan](future/meeting-without-recording/PLAN.md)):
    the only database change (v8).
-6. **A shorter course page** ([plan](future/course-page/PLAN.md)).
+6. **A shorter course page** (built 2026-12-26, [plan](future/course-page/PLAN.md)).
 7. **A guest's data moving into an account**: checked end to end against a local server
    (sign-in's choices are tested in `test/core/sign_in_test.dart`, without real sync):
    an empty account, one with data (keep both, use the account's), offline at sign-in,

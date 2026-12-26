@@ -1,6 +1,6 @@
 # A shorter course page
 
-**Status:** planned (2.6.0-beta), decided 2026-12-26. **Research:** none needed.
+**Status:** built 2026-12-26 for 2.6.0-beta. **Research:** none needed.
 
 ## In simple words
 
@@ -14,6 +14,9 @@ It becomes a short overview, and the full list opens from "All classes".
 3. Classes that need marking, and missed ones still to watch. Hidden when there are none.
 4. Weekly schedule, contacts, links and notes, Panopto, reminders.
 5. **All classes**: the full list, on its own page.
+
+Built with one addition: lists 3 show three classes each, and "Show all N" opens All
+classes filtered to them, so a course with many unmarked classes stays short too.
 
 ## Steps
 

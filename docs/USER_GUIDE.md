@@ -85,6 +85,10 @@ To change a course, open it and tap **Edit**:
   meeting is added only with **Add**; changes to an existing one apply as you make them.
 - **One-time sessions** — a single date (a make-up class, an exam review). Add them from
   the editor, the Courses menu, a course page (the clock button), or Week.
+- **A course's page** — its attendance with a square per class, the next class, classes that
+  need marking and missed ones with a recording to watch (three of each, with **Show all**),
+  then its schedule, contacts, notes and Panopto. **All classes** opens the whole list, with
+  search and filters.
 - **Attendance requirement** — set a minimum (50–100%) for all sessions or one type
   (e.g. 80% of practices). Choose whether watching a recording counts as attending.
 - **Contacts** — the lecturer and teaching assistants, each with a name, a role and an

@@ -1052,6 +1052,36 @@ abstract class AppLocalizations {
   /// **'All sessions'**
   String get allSessions;
 
+  /// No description provided for @allClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get allClasses;
+
+  /// No description provided for @nextClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Next class'**
+  String get nextClass;
+
+  /// No description provided for @noClassesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes found'**
+  String get noClassesFound;
+
+  /// No description provided for @courseNothingMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes marked yet'**
+  String get courseNothingMarked;
+
+  /// No description provided for @showAllCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count}'**
+  String showAllCount(int count);
+
   /// No description provided for @swipeHint.
   ///
   /// In en, this message translates to:

@@ -629,6 +629,11 @@ void main() {
     await _settle(tester);
     await _shot(tester, 'he_dark_panopto');
     await _go(tester, c, '/courses/calc');
+    await tester.scrollUntilVisible(
+      find.byType(PanoptoCourseSection),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.ensureVisible(find.byType(PanoptoCourseSection));
     await _settle(tester);
     await _shot(tester, 'he_dark_course_panopto');
@@ -873,6 +878,56 @@ void main() {
       });
     }
   }
+
+  // A course's page: short, with every class on a page of its own.
+  for (final locale in ['en', 'he']) {
+    testWidgets('Course and All classes · $locale', (tester) async {
+      final c = await _pumpApp(
+        tester,
+        locale: locale,
+        mode: ThemeMode.light,
+        size: const Size(412, 1700),
+      );
+      await _go(tester, c, '/courses/calc');
+      await _shot(tester, '${locale}_light_course_whole');
+      await tester.ensureVisible(find.byKey(const ValueKey('all-classes')));
+      await tester.tap(find.byKey(const ValueKey('all-classes')));
+      await _settle(tester);
+      await _shot(tester, '${locale}_light_all_classes');
+    });
+  }
+
+  testWidgets('A new course with no past classes', (tester) async {
+    final c = await _pumpApp(tester, locale: 'en', mode: ThemeMode.dark);
+    await tester.runAsync(
+      () => c
+          .read(repositoryProvider)
+          .saveCourse(
+            CourseInfo(
+              id: 'new',
+              semesterId: c.read(currentSemesterIdProvider)!,
+              name: 'Physics 2',
+              colorKey: 'mint',
+            ),
+            meetings: [
+              MeetingRule(
+                id: 'new-l',
+                courseId: 'new',
+                type: SessionType.lecture,
+                kind: MeetingKind.weekly,
+                weekday: DateTime.monday,
+                startMin: 600,
+                endMin: 720,
+                validFrom: LocalDate.fromDateTime(_now).addDays(1),
+              ),
+            ],
+            requirements: const [],
+          ),
+    );
+    await _settle(tester);
+    await _go(tester, c, '/courses/new');
+    await _shot(tester, 'en_dark_course_new');
+  });
 
   // Where Panopto is in use, a meeting can be set as never recorded.
   for (final locale in ['en', 'he']) {

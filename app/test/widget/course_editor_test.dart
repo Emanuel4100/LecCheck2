@@ -432,7 +432,13 @@ void main() {
   ) async {
     final (c, _) = await _start(tester);
     await _open(c, tester, '/courses/c1');
-    final firstTile = find.byType(SessionTile).first;
+    // The next class first, then the one waiting to be marked: no more.
+    expect(find.text('Next class'), findsOneWidget);
+    expect(find.byType(SessionTile), findsNWidgets(2));
+    expect(find.text('No classes marked yet'), findsOneWidget);
+    await tester.ensureVisible(find.text('Needs marking'));
+    await tester.pump();
+    final firstTile = find.byType(SessionTile).last;
     expect(
       find.descendant(of: firstTile, matching: find.text('Lecture #1')),
       findsOneWidget,
@@ -446,6 +452,106 @@ void main() {
     await _tap(tester, find.byTooltip('Add one-time session'));
     expect(find.text('New meeting'), findsOneWidget);
     expect(find.text('One-time'), findsOneWidget);
+  });
+
+  testWidgets('the course page stays short: three classes to mark, the rest '
+      'and every class on their own page', (tester) async {
+    final (c, _) = await _start(tester);
+    final repo = c.read(repositoryProvider);
+    for (final (day, start) in [(7, 480), (7, 600), (7, 720), (1, 600)]) {
+      await tester.runAsync(
+        () => repo.addMeeting(
+          MeetingRule(
+            id: 'x$day-$start',
+            courseId: 'c1',
+            type: SessionType.lecture,
+            kind: MeetingKind.weekly,
+            weekday: day,
+            startMin: start,
+            endMin: start + 60,
+          ),
+        ),
+      );
+      await _settle(tester);
+    }
+    await _open(c, tester, '/courses/c1');
+    expect(find.byType(SessionTile), findsNWidgets(4), reason: 'next + 3');
+    expect(find.text('Catch up on recordings'), findsNothing);
+
+    // The rest: past classes not marked, without the course's name on each.
+    await _tap(tester, find.text('Show all 5'));
+    expect(find.text('All classes'), findsOneWidget);
+    expect(find.byType(SessionTile), findsNWidgets(5));
+    expect(
+      find.descendant(
+        of: find.byType(SessionTile),
+        matching: find.text('Calculus'),
+      ),
+      findsNothing,
+    );
+    await tester.pageBack();
+    await _settle(tester);
+
+    // A missed class with a recording waits to be watched.
+    final missed = c
+        .read(occurrenceIndexProvider)
+        .forCourse('c1')
+        .firstWhere((o) => o.meetingId == 'm1');
+    await tester.runAsync(
+      () => repo.setStatus(missed, AttendanceStatus.missed),
+    );
+    await _settle(tester);
+    await tester.runAsync(
+      () => repo.setRecordingUrl(missed, 'https://example.com/r'),
+    );
+    await _settle(tester);
+    expect(find.text('Catch up on recordings'), findsOneWidget);
+    expect(find.text('Show all 4'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView).last, const Offset(0, 900));
+    await _settle(tester);
+    expect(find.text('0%'), findsOneWidget);
+
+    await tester.drag(
+      find.byType(CustomScrollView).last,
+      const Offset(0, -2000),
+    );
+    await _settle(tester);
+    await _tap(tester, find.byKey(const ValueKey('all-classes')));
+    expect(find.byType(SessionTile), findsNWidgets(5));
+    await _tap(tester, find.text('Coming up'));
+    expect(find.byType(SessionTile), findsWidgets);
+  });
+
+  testWidgets('All classes of a course that has not started opens on the ones '
+      'to come', (tester) async {
+    final (c, _) = await _start(tester);
+    final repo = c.read(repositoryProvider);
+    await tester.runAsync(
+      () => repo.saveCourse(
+        const CourseInfo(id: 'c2', semesterId: 'sem', name: 'Physics'),
+        meetings: const [
+          MeetingRule(
+            id: 'm2',
+            courseId: 'c2',
+            type: SessionType.lab,
+            kind: MeetingKind.weekly,
+            weekday: DateTime.thursday,
+            startMin: 600,
+            endMin: 720,
+          ),
+        ],
+        requirements: const [],
+      ),
+    );
+    await _settle(tester);
+    await _open(c, tester, '/courses/c2');
+    expect(find.text('Needs marking'), findsNothing);
+    expect(find.byType(SessionTile), findsOneWidget);
+    await _tap(tester, find.byKey(const ValueKey('all-classes')));
+    expect(find.text('Physics'), findsOneWidget);
+    expect(find.text('Lab #1'), findsOneWidget);
+    await _tap(tester, find.text('Past sessions'));
+    expect(find.text('No classes found'), findsOneWidget);
   });
 
   testWidgets('a tap on empty space in Week opens quick add: a new course '

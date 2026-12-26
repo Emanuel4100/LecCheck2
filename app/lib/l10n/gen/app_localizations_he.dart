@@ -604,6 +604,23 @@ class AppLocalizationsHe extends AppLocalizations {
   String get allSessions => 'כל המפגשים';
 
   @override
+  String get allClasses => 'כל המפגשים';
+
+  @override
+  String get nextClass => 'המפגש הבא';
+
+  @override
+  String get noClassesFound => 'לא נמצאו מפגשים';
+
+  @override
+  String get courseNothingMarked => 'עדיין לא סימנת מפגשים';
+
+  @override
+  String showAllCount(int count) {
+    return 'הצג הכול ($count)';
+  }
+
+  @override
   String get swipeHint => 'החלק ימינה — נכחתי, שמאלה — פספסתי';
 
   @override

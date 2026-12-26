@@ -18,8 +18,8 @@ import '../../l10n/gen/app_localizations.dart';
 import '../courses/course_actions.dart';
 import '../courses/requirement_chip.dart';
 import '../onboarding/tips.dart';
-import '../session/session_sheet.dart';
 import '../session/session_tile.dart';
+import 'class_record.dart';
 
 /// Stats is the semester's record: what happened in every class, with
 /// attending and catching up (recordings, summaries) never mixed.
@@ -163,94 +163,6 @@ class StatsPage extends ConsumerWidget {
   }
 }
 
-/// How a session looks in the bar, the legend and a course's squares.
-enum _Mark {
-  attended,
-  watched,
-  summary,
-  missed,
-  skipped,
-  canceled,
-  notMarked,
-  toCome;
-
-  static _Mark of(Occurrence o, DateTime now) {
-    if (o.isCanceled) return canceled;
-    return switch (o.status) {
-      AttendanceStatus.attended => attended,
-      AttendanceStatus.watched => watched,
-      AttendanceStatus.summary => summary,
-      AttendanceStatus.missed => missed,
-      AttendanceStatus.skipped => skipped,
-      AttendanceStatus.canceled => canceled,
-      AttendanceStatus.pending => o.hasStarted(now) ? notMarked : toCome,
-    };
-  }
-
-  /// In the bar (canceled sessions aren't counted there).
-  static const counted = [
-    attended,
-    watched,
-    summary,
-    missed,
-    skipped,
-    notMarked,
-    toCome,
-  ];
-
-  /// In the legend, which also explains the canceled squares.
-  static const legend = [...counted, canceled];
-
-  int countIn(SemesterBar bar) => switch (this) {
-    attended => bar.marked[AttendanceStatus.attended],
-    watched => bar.marked[AttendanceStatus.watched],
-    summary => bar.marked[AttendanceStatus.summary],
-    missed => bar.marked[AttendanceStatus.missed],
-    skipped => bar.marked[AttendanceStatus.skipped],
-    canceled => bar.canceled,
-    notMarked => bar.notMarked,
-    toCome => bar.toCome,
-  };
-
-  String label(AppLocalizations l) => switch (this) {
-    attended => l.statusAttended,
-    watched => l.statusWatched,
-    summary => l.statusSummary,
-    missed => l.statusMissed,
-    skipped => l.statusSkipped,
-    canceled => l.statusCanceled,
-    notMarked => l.statsNotMarked,
-    toCome => l.statsToCome,
-  };
-
-  /// A filled box, or an outlined one for sessions waiting to be marked.
-  BoxDecoration decoration(BuildContext context, {double radius = 3}) {
-    final colors = StatusColors.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    final shape = BorderRadius.circular(radius);
-    return switch (this) {
-      notMarked => BoxDecoration(
-        borderRadius: shape,
-        border: Border.all(color: scheme.outline, width: 1.5),
-      ),
-      toCome => BoxDecoration(
-        borderRadius: shape,
-        color: scheme.surfaceContainerHighest,
-      ),
-      // Faint, so it reads as "didn't happen" next to to-come squares in
-      // both themes (the container tone is too close to them in dark).
-      canceled => BoxDecoration(
-        borderRadius: shape,
-        color: colors[AttendanceStatus.canceled].accent.withValues(alpha: 0.4),
-      ),
-      _ => BoxDecoration(
-        borderRadius: shape,
-        color: colors[AttendanceStatus.values.byName(name)].accent,
-      ),
-    };
-  }
-}
-
 class _SemesterCard extends ConsumerWidget {
   const _SemesterCard({required this.stats});
 
@@ -355,7 +267,11 @@ class _SemesterCard extends ConsumerWidget {
                 child: _Bar(bar: stats.bar),
               ),
               const SizedBox(height: 10),
-              _Legend(bar: stats.bar),
+              RecordLegend(
+                bar: stats.bar,
+                // Home's list to mark them.
+                onNotMarked: () => context.go('/today'),
+              ),
             ],
           ),
         ),
@@ -378,7 +294,7 @@ class _Bar extends StatelessWidget {
         height: 12,
         child: Row(
           children: [
-            for (final m in _Mark.counted)
+            for (final m in ClassMark.counted)
               if (m.countIn(bar) case final n when n > 0)
                 Expanded(
                   flex: n,
@@ -388,72 +304,6 @@ class _Bar extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.bar});
-
-  final SemesterBar bar;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final style = Theme.of(context).textTheme.bodySmall;
-    return Wrap(
-      spacing: 12,
-      runSpacing: 2,
-      children: [
-        for (final m in _Mark.legend)
-          if (m.countIn(bar) case final n when n > 0)
-            _LegendItem(
-              mark: m,
-              text: '${m.label(l)} $n',
-              style: style,
-              // Not marked: Home's list to mark them.
-              onTap: m == _Mark.notMarked ? () => context.go('/today') : null,
-            ),
-      ],
-    );
-  }
-}
-
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({
-    required this.mark,
-    required this.text,
-    required this.style,
-    this.onTap,
-  });
-
-  final _Mark mark;
-  final String text;
-  final TextStyle? style;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final item = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 12,
-            height: 12,
-            decoration: mark.decoration(context),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: onTap == null
-                ? style
-                : style?.copyWith(decoration: TextDecoration.underline),
-          ),
-        ],
-      ),
-    );
-    return onTap == null ? item : InkWell(onTap: onTap, child: item);
   }
 }
 
@@ -526,7 +376,7 @@ class _CourseRecord extends ConsumerWidget {
                 children: [
                   for (final MapEntry(key: type, value: sessions)
                       in course.record.entries)
-                    _RecordRow(type: type, sessions: sessions, now: now),
+                    RecordRow(type: type, sessions: sessions, now: now),
                   if (requirements.isNotEmpty) ...[
                     const SizedBox(height: 6),
                     Wrap(
@@ -563,133 +413,6 @@ class _CourseRecord extends ConsumerWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// "Lecture ■■■▒■□····": one square per class, in date order.
-class _RecordRow extends ConsumerWidget {
-  const _RecordRow({
-    required this.type,
-    required this.sessions,
-    required this.now,
-  });
-
-  final SessionType type;
-  final List<Occurrence> sessions;
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final fmt = Fmt.of(context);
-    final theme = Theme.of(context);
-    final numbers = ref.watch(
-      userPrefsProvider.select((p) => p.value?.meetingNumbers ?? true),
-    );
-    final marks = [for (final o in sessions) _Mark.of(o, now)];
-    // One sentence for screen readers instead of a stop per square.
-    final counts = <_Mark, int>{};
-    for (final m in marks) {
-      counts.update(m, (n) => n + 1, ifAbsent: () => 1);
-    }
-    final summary = [
-      for (final m in _Mark.values)
-        if (counts[m] case final n?) '${m.label(l)} $n',
-    ].join(', ');
-    return Semantics(
-      container: true,
-      label: '${type.label(l)}: $summary',
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                width: 76,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 1),
-                  child: Text(
-                    type.label(l),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Wrap(
-                  children: [
-                    for (final (i, o) in sessions.indexed)
-                      _RecordSquare(
-                        mark: marks[i],
-                        excluded: o.excluded,
-                        tooltip: [
-                          sessionTitle(o, l, numbers: numbers),
-                          fmt.weekdayDayMonth(o.date),
-                          switch (marks[i]) {
-                            _Mark.notMarked ||
-                            _Mark.toCome => marks[i].label(l),
-                            _ => statusLabel(o, l),
-                          },
-                          if (o.excluded) l.notCountedLabel,
-                        ].join(' · '),
-                        onTap: () => showSessionSheet(context, o.id),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RecordSquare extends StatelessWidget {
-  const _RecordSquare({
-    required this.mark,
-    required this.excluded,
-    required this.tooltip,
-    required this.onTap,
-  });
-
-  /// Drawn size; the tap target adds 2 px on every side.
-  static const size = 14.0;
-
-  final _Mark mark;
-
-  /// Doesn't count toward attendance: drawn faint.
-  final bool excluded;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(2),
-            child: Opacity(
-              opacity: excluded ? 0.35 : 1,
-              child: Container(
-                width: size,
-                height: size,
-                decoration: mark.decoration(context),
-              ),
-            ),
-          ),
         ),
       ),
     );

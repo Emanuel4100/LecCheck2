@@ -16,10 +16,13 @@ import '../../app/widgets/progress_ring.dart';
 import '../../core/icons/lec_icons.dart';
 import '../../core/notifications/notification_service.dart';
 import '../../domain/attendance_stats.dart';
+import '../../domain/occurrence.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../session/session_actions.dart';
 import '../session/session_tile.dart';
+import '../sessions/all_sessions_page.dart';
+import '../stats/class_record.dart';
 import 'meeting_summary.dart';
 import 'panopto_course_section.dart';
 import 'requirement_chip.dart';
@@ -39,7 +42,9 @@ class CoursePage extends ConsumerWidget {
   }
 }
 
-/// A course's attendance, meetings, notes and session history. [embedded]:
+/// A course at a glance: attendance, the next class, what needs marking or
+/// watching, then its schedule and details. Every class is on its own page
+/// ("All classes"). [embedded]:
 /// shown beside the course list (wide Courses tab) with a compact header
 /// instead of a large app bar. Splits into two columns when it has room.
 class CourseDetailView extends ConsumerWidget {
@@ -64,7 +69,16 @@ class CourseDetailView extends ConsumerWidget {
     final index = ref.watch(occurrenceIndexProvider);
     final sessions = index.forCourse(courseId);
     final now = ref.watch(minuteClockProvider).value ?? DateTime.now();
-    final byType = AttendanceStats.byType(sessions, now);
+    final toMark = AttendanceStats.needsMarking(sessions, now);
+    final toWatch = AttendanceStats.catchUp(
+      AttendanceStats.started(sessions, now),
+    );
+    void openClasses(ClassFilter? only) => context.push(
+      Uri(
+        path: '/courses/$courseId/classes',
+        queryParameters: only == null ? null : {'only': only.name},
+      ).toString(),
+    );
     final meetings = ref.watch(
       semesterDataProvider.select(
         (d) => EqList(d.value?.meetingsOf(courseId) ?? const <MeetingRule>[]),
@@ -73,7 +87,6 @@ class CourseDetailView extends ConsumerWidget {
     final semester = ref.watch(
       semesterDataProvider.select((d) => d.value?.semester),
     );
-    final progress = summary.progress;
     final reminders = ref.watch(reminderSettingsProvider);
 
     final links = <NamedLink>[
@@ -147,68 +160,43 @@ class CourseDetailView extends ConsumerWidget {
             ],
           );
 
-    final overview = <Widget>[
+    final current = <Widget>[
       SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Card(
-            color: tone.container,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  ProgressRing(
-                    value: progress,
-                    size: 88,
-                    stroke: 10,
-                    color: tone.accent,
-                    trackColor: tone.onContainer.withValues(alpha: 0.12),
-                    child: Text(
-                      progress == null ? '–' : '${(progress * 100).round()}%',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: tone.onContainer,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l.attendance,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: tone.onContainer,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        for (final type in SessionType.values)
-                          if (byType[type] case final counts?
-                              when counts.decided > 0)
-                            Text(
-                              [
-                                '${type.label(l)}: '
-                                    '${counts.attended}/${counts.decided}',
-                                if (counts.caughtUp > 0)
-                                  l.caughtUpCount(counts.caughtUp),
-                              ].join(' · '),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: tone.onContainer,
-                              ),
-                            ),
-                        for (final r in summary.requirements.items) ...[
-                          const SizedBox(height: 8),
-                          RequirementChip(progress: r, showType: true),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+        child: _AttendanceCard(
+          courseId: courseId,
+          sessions: sessions,
+          now: now,
+          accent: tone.accent,
+          onNotMarked: () => openClasses(ClassFilter.toMark),
+        ),
+      ),
+      if (summary.nextSessionId case final next?) ...[
+        SliverToBoxAdapter(child: SectionHeader(title: l.nextClass)),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SessionTile(
+              key: ValueKey(next),
+              sessionId: next,
+              showDate: true,
+              showCourse: false,
             ),
           ),
         ),
+      ],
+      _ClassList(
+        title: l.needsMarking,
+        sessions: toMark,
+        quickActions: true,
+        onShowAll: () => openClasses(ClassFilter.toMark),
       ),
+      _ClassList(
+        title: l.catchUp,
+        sessions: toWatch,
+        onShowAll: () => openClasses(ClassFilter.toWatch),
+      ),
+    ];
+    final details = <Widget>[
       SliverToBoxAdapter(child: SectionHeader(title: l.meetingsSection)),
       SliverList.list(
         children: [
@@ -220,18 +208,6 @@ class CourseDetailView extends ConsumerWidget {
             ),
         ],
       ),
-      if (reminders.any && NotificationService.supported)
-        SliverToBoxAdapter(
-          child: SwitchListTile.adaptive(
-            secondary: const Icon(LecIcons.notifications),
-            title: Text(l.courseReminders),
-            subtitle: Text(l.courseRemindersSubtitle),
-            value: !reminders.isMuted(courseId),
-            onChanged: (on) => ref
-                .read(reminderSettingsProvider.notifier)
-                .setMuted(courseId, !on),
-          ),
-        ),
       if (course.contacts.isNotEmpty) ...[
         SliverToBoxAdapter(child: SectionHeader(title: l.contactsSection)),
         SliverToBoxAdapter(
@@ -289,22 +265,30 @@ class CourseDetailView extends ConsumerWidget {
       SliverToBoxAdapter(
         child: PanoptoCourseSection(course: course, meetings: meetings.items),
       ),
-    ];
-    final history = <Widget>[
-      SliverToBoxAdapter(child: SectionHeader(title: l.sessionsHistory)),
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-        sliver: SliverList.separated(
-          itemCount: sessions.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
-          itemBuilder: (context, i) => SessionTile(
-            sessionId: sessions[i].id,
-            showDate: true,
-            showCourse: false,
+      if (reminders.any && NotificationService.supported)
+        SliverToBoxAdapter(
+          child: SwitchListTile.adaptive(
+            secondary: const Icon(LecIcons.notifications),
+            title: Text(l.courseReminders),
+            subtitle: Text(l.courseRemindersSubtitle),
+            value: !reminders.isMuted(courseId),
+            onChanged: (on) => ref
+                .read(reminderSettingsProvider.notifier)
+                .setMuted(courseId, !on),
           ),
         ),
-      ),
     ];
+    final allClasses = SliverToBoxAdapter(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+        child: OutlinedButton.icon(
+          key: const ValueKey('all-classes'),
+          onPressed: () => openClasses(null),
+          icon: const Icon(LecIcons.search),
+          label: Text(l.allClasses),
+        ),
+      ),
+    );
 
     return CustomScrollView(
       slivers: [
@@ -315,17 +299,191 @@ class CourseDetailView extends ConsumerWidget {
                   slivers: [
                     SliverCrossAxisExpanded(
                       flex: 1,
-                      sliver: SliverMainAxisGroup(slivers: overview),
+                      sliver: SliverMainAxisGroup(
+                        slivers: [...current, allClasses],
+                      ),
                     ),
                     SliverCrossAxisExpanded(
                       flex: 1,
-                      sliver: SliverMainAxisGroup(slivers: history),
+                      sliver: SliverMainAxisGroup(slivers: details),
                     ),
                   ],
                 )
-              : SliverMainAxisGroup(slivers: [...overview, ...history]),
+              : SliverMainAxisGroup(
+                  slivers: [...current, ...details, allClasses],
+                ),
         ),
       ],
+    );
+  }
+}
+
+/// The course's percentage, a square per class and its requirements.
+class _AttendanceCard extends ConsumerWidget {
+  const _AttendanceCard({
+    required this.courseId,
+    required this.sessions,
+    required this.now,
+    required this.accent,
+    required this.onNotMarked,
+  });
+
+  final String courseId;
+  final List<Occurrence> sessions;
+  final DateTime now;
+  final Color accent;
+  final VoidCallback onNotMarked;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final counts = StatusCounts.of(AttendanceStats.started(sessions, now));
+    final attended = counts.attendedProgress;
+    final withRecordings = counts.progress;
+    final requirements = ref
+        .watch(courseSummaryProvider(courseId))
+        .requirements
+        .items;
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  ProgressRing(
+                    value: attended,
+                    size: 80,
+                    stroke: 9,
+                    color: accent,
+                    child: Text(
+                      attended == null ? '–' : '${(attended * 100).round()}%',
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l.attendance, style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 2),
+                        Text(
+                          counts.decided == 0
+                              ? l.courseNothingMarked
+                              : l.attendedOfTotal(
+                                  counts.attended,
+                                  counts.decided,
+                                ),
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                        if (withRecordings != null && counts.caughtUp > 0)
+                          Text(
+                            l.withRecordingsOfTotal(
+                              counts.present,
+                              counts.decided,
+                              (withRecordings * 100).round(),
+                            ),
+                            style: muted,
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (requirements.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final r in requirements)
+                      RequirementChip(progress: r, showType: true),
+                  ],
+                ),
+                if (requirements.any((r) => r.recordingAbsences > 0))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(l.recordingsDontCount, style: muted),
+                  ),
+              ],
+              if (sessions.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                for (final MapEntry(key: type, value: ofType)
+                    in AttendanceStats.record(sessions).entries)
+                  RecordRow(type: type, sessions: ofType, now: now),
+                const SizedBox(height: 6),
+                RecordLegend(
+                  bar: AttendanceStats.semesterBar(sessions, now),
+                  onNotMarked: onNotMarked,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The first few of [sessions], and a button to the rest of them. Nothing
+/// when there are none.
+class _ClassList extends StatelessWidget {
+  const _ClassList({
+    required this.title,
+    required this.sessions,
+    required this.onShowAll,
+    this.quickActions = false,
+  });
+
+  /// The page stays short however many classes wait.
+  static const shown = 3;
+
+  final String title;
+  final List<Occurrence> sessions;
+  final VoidCallback onShowAll;
+  final bool quickActions;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sessions.isEmpty) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
+    final l = AppLocalizations.of(context);
+    return SliverToBoxAdapter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SectionHeader(
+            title: title,
+            trailing: sessions.length > shown
+                ? TextButton(
+                    onPressed: onShowAll,
+                    child: Text(l.showAllCount(sessions.length)),
+                  )
+                : null,
+          ),
+          for (final (i, o) in sessions.take(shown).indexed)
+            Padding(
+              key: ValueKey(o.id),
+              padding: EdgeInsets.fromLTRB(16, i == 0 ? 0 : 8, 16, 0),
+              child: SessionTile(
+                sessionId: o.id,
+                showDate: true,
+                showCourse: false,
+                quickActions: quickActions,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

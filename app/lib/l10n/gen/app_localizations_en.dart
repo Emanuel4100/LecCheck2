@@ -606,6 +606,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allSessions => 'All sessions';
 
   @override
+  String get allClasses => 'All classes';
+
+  @override
+  String get nextClass => 'Next class';
+
+  @override
+  String get noClassesFound => 'No classes found';
+
+  @override
+  String get courseNothingMarked => 'No classes marked yet';
+
+  @override
+  String showAllCount(int count) {
+    return 'Show all $count';
+  }
+
+  @override
   String get swipeHint => 'Swipe right for attended, left for missed';
 
   @override

@@ -15,10 +15,25 @@ import '../session/session_tile.dart';
 /// Every session of the semester with search, filters and a sort. By
 /// default "Past" shows the newest first and "Upcoming" the soonest first.
 class AllSessionsPage extends ConsumerStatefulWidget {
-  const AllSessionsPage({super.key});
+  const AllSessionsPage({super.key, this.courseId, this.only});
+
+  /// "All classes" of one course, opened from its page.
+  final String? courseId;
+
+  /// The filters it opens with; they can be changed there.
+  final ClassFilter? only;
 
   @override
   ConsumerState<AllSessionsPage> createState() => _AllSessionsPageState();
+}
+
+/// The lists a course's page shows the start of.
+enum ClassFilter {
+  /// Past classes that aren't marked.
+  toMark,
+
+  /// Missed classes with a recording.
+  toWatch,
 }
 
 enum _Sort { newest, oldest, course, recordingsFirst }
@@ -38,6 +53,27 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
   _Sort? _sort;
 
   @override
+  void initState() {
+    super.initState();
+    _courseId = widget.courseId;
+    switch (widget.only) {
+      case ClassFilter.toMark:
+        _status = AttendanceStatus.pending;
+      case ClassFilter.toWatch:
+        _status = AttendanceStatus.missed;
+        _withRecording = true;
+      case null:
+        // A course that hasn't started: its classes are all to come.
+        if (widget.courseId case final id?) {
+          final now = ref.read(minuteClockProvider).value ?? DateTime.now();
+          final sessions = ref.read(occurrenceIndexProvider).forCourse(id);
+          _upcoming =
+              sessions.isNotEmpty && !sessions.any((o) => o.hasStarted(now));
+        }
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final index = ref.watch(occurrenceIndexProvider);
@@ -53,7 +89,8 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
       if (_withRecording && !_hasRecording(o)) return false;
       if (_withNote && o.notes.trim().isEmpty) return false;
       if (query.isEmpty) return true;
-      final c = courseById[o.courseId];
+      // On one course's list its name would match every class.
+      final c = widget.courseId == null ? courseById[o.courseId] : null;
       return [
         c?.name,
         c?.code,
@@ -96,7 +133,23 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
       autofocus: !AppIdiom.isDesktop,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(l.allSessions),
+          title: widget.courseId == null
+              ? Text(l.allSessions)
+              : Column(
+                  crossAxisAlignment: AppIdiom.isApple
+                      ? CrossAxisAlignment.center
+                      : CrossAxisAlignment.start,
+                  children: [
+                    Text(l.allClasses),
+                    Text(
+                      courseById[widget.courseId]?.name ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
+          toolbarHeight: widget.courseId == null ? null : 68,
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(64),
             child: Padding(
@@ -105,7 +158,7 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
                 maxWidth: 868,
                 child: SearchBar(
                   // Opened to search (Ctrl+F on desktop): ready to type.
-                  autoFocus: AppIdiom.isDesktop,
+                  autoFocus: AppIdiom.isDesktop && widget.courseId == null,
                   leading: const Icon(LecIcons.search),
                   hintText: l.search,
                   elevation: const WidgetStatePropertyAll(0),
@@ -143,18 +196,20 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
                             onSelectionChanged: (s) =>
                                 setState(() => _upcoming = s.first),
                           ),
-                          const SizedBox(width: 8),
-                          _FilterMenu<String?>(
-                            label: _courseId == null
-                                ? l.navCourses
-                                : courseById[_courseId]?.name ?? l.navCourses,
-                            active: _courseId != null,
-                            options: {
-                              null: l.allTypes,
-                              for (final c in courses) c.id: c.name,
-                            },
-                            onSelected: (v) => setState(() => _courseId = v),
-                          ),
+                          if (widget.courseId == null) ...[
+                            const SizedBox(width: 8),
+                            _FilterMenu<String?>(
+                              label: _courseId == null
+                                  ? l.navCourses
+                                  : courseById[_courseId]?.name ?? l.navCourses,
+                              active: _courseId != null,
+                              options: {
+                                null: l.allTypes,
+                                for (final c in courses) c.id: c.name,
+                              },
+                              onSelected: (v) => setState(() => _courseId = v),
+                            ),
+                          ],
                           const SizedBox(width: 8),
                           _FilterMenu<SessionType?>(
                             label: _type?.label(l) ?? l.appliesTo,
@@ -202,7 +257,10 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
                             avatar: const Icon(LecIcons.sort),
                             active: _sort != null,
                             options: {
-                              for (final s in _Sort.values) s: sortLabel(s),
+                              for (final s in _Sort.values)
+                                if (s != _Sort.course ||
+                                    widget.courseId == null)
+                                  s: sortLabel(s),
                             },
                             onSelected: (v) => setState(
                               // The tab's own order goes back to following
@@ -222,7 +280,7 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
                       hasScrollBody: false,
                       child: EmptyState(
                         icon: LecIcons.search,
-                        title: l.noUpcoming,
+                        title: _upcoming ? l.noUpcoming : l.noClassesFound,
                       ),
                     )
                   else
@@ -234,6 +292,7 @@ class _AllSessionsPageState extends ConsumerState<AllSessionsPage> {
                         itemBuilder: (context, i) => SessionTile(
                           sessionId: ordered[i].id,
                           showDate: true,
+                          showCourse: widget.courseId == null,
                         ),
                       ),
                     ),
