@@ -2167,9 +2167,57 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importTitle => 'לייבא את הגיבוי?';
 
   @override
-  String importPreview(int semesters, int added, int changed) {
-    return 'בגיבוי יש $semesters סמסטרים: $added פריטים חדשים ו־$changed שונים משלך.\n\n„הוספת החסר” מוסיפה רק מה שאין לך. „החלפה” דורסת את הגרסאות שלך בכל המכשירים; לפני כן נשמר גיבוי אוטומטי.';
+  String get importConfirm => 'ייבא';
+
+  @override
+  String get importMergeBody => 'יתווסף רק מה שאין לך. שום דבר שלך לא ישתנה.';
+
+  @override
+  String get importReplaceBody =>
+      'הגרסאות שלך יוחלפו באלה שבגיבוי, בכל המכשירים שלך. לפני כן יישמר גיבוי אוטומטי.';
+
+  @override
+  String get restoreNothing => 'הנתונים שלך כבר זהים לנתונים שבגיבוי הזה.';
+
+  @override
+  String get snapshotUnreadable =>
+      'לא ניתן לקרוא את הגיבוי הזה. בחר גיבוי אחר.';
+
+  @override
+  String get changesRemoved => 'יוסרו';
+
+  @override
+  String get changesChanged => 'ישתנו';
+
+  @override
+  String get changesAdded => 'יתווספו';
+
+  @override
+  String changesMarks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count סימונים',
+      two: 'שני סימונים',
+      one: 'סימון אחד',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String changesClassDetails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'פרטים של $count שיעורים',
+      two: 'פרטים של שני שיעורים',
+      one: 'פרטים של שיעור אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changesCourseDetails => 'פרטי הקורס';
 
   @override
   String get importMerge => 'הוספת החסר';

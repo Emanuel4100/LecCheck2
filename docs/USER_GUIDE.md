@@ -507,10 +507,11 @@ Ctrl on Linux and Windows (⌘ on a Mac). **F1** shows this list in the app.
 - **Semesters**: switch between semesters (tap), edit, delete (undoable), add another.
 - **Holidays and no-class days**: add date ranges with a reason.
 - **Data**: export a JSON backup of all semesters, or import one — including backups from
-  the old LecCheck app. Importing shows what would change: **Add missing** (the default)
-  never changes your data; **Replace** overwrites it, after an automatic backup.
+  the old LecCheck app. Importing first shows what will be removed, changed and added,
+  course by course, with how many marks differ: **Add missing** (the default) never
+  changes your data; **Replace** overwrites it, after an automatic backup.
   **Automatic backups** (daily, and before imports, restores, sign-out and account
-  switches) can be restored; **Recently deleted** brings back semesters and courses
+  switches) can be restored, with the same page first; **Recently deleted** brings back semesters and courses
   deleted in the last 30 days.
 - **This device**: Android — add the home-screen widget; desktop — keyboard shortcuts;
   iPhone — a reminder to refresh the app in AltStore/SideStore every week.

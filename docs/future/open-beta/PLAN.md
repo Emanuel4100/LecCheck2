@@ -33,7 +33,8 @@ mostly what happens when something goes wrong for a stranger who can't ask the d
    planned). Built 2026-12-25, with step 1.
 3. **A copy before every database upgrade**, the last two kept; no copy, no upgrade; the
    recovery page goes back to the data from before a failed one. Built 2026-12-26.
-4. **What a restore will change**, for imports and automatic backups.
+4. **What a restore will change**, for imports and automatic backups: one page, by course.
+   Built 2026-12-26.
 5. **A random sync test**: 3-5 simulated devices, a printed seed.
 
 ## Only the owner can do

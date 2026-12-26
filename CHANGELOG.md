@@ -11,6 +11,11 @@
   how your data is stored, LecCheck copies it first, and changes nothing if it can't. If
   the change fails, your data stays as it was, and you can go back to it from the same
   screen. The last two copies are kept.
+- **See what a restore will change**: restoring an automatic backup or importing a backup
+  file first shows a page with the semesters and courses that will be removed, changed or
+  added, and how many marks and meetings differ in each course. For a file you can switch
+  between **Add missing** and **Replace** and compare. A backup that can't be read, or that
+  changes nothing, now says so.
 
 ## 2.4.0-beta — 2026-12-23
 

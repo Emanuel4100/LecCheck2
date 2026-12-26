@@ -2181,9 +2181,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importTitle => 'Import this backup?';
 
   @override
-  String importPreview(int semesters, int added, int changed) {
-    return 'This backup has $semesters semesters: $added new items and $changed that differ from yours.\n\n“Add missing” only adds what you don\'t have. “Replace” overwrites your versions on all your devices; an automatic backup is saved first.';
+  String get importConfirm => 'Import';
+
+  @override
+  String get importMergeBody =>
+      'Only adds what you don\'t have. Nothing of yours changes.';
+
+  @override
+  String get importReplaceBody =>
+      'Overwrites your versions with the backup\'s, on all your devices. An automatic backup is saved first.';
+
+  @override
+  String get restoreNothing =>
+      'Your data is already the same as in this backup.';
+
+  @override
+  String get snapshotUnreadable =>
+      'This backup can\'t be read. Choose another one.';
+
+  @override
+  String get changesRemoved => 'Will be removed';
+
+  @override
+  String get changesChanged => 'Will change';
+
+  @override
+  String get changesAdded => 'Will be added';
+
+  @override
+  String changesMarks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count marks',
+      one: '1 mark',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String changesClassDetails(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Details of $count classes',
+      one: 'Details of 1 class',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get changesCourseDetails => 'Course details';
 
   @override
   String get importMerge => 'Add missing';

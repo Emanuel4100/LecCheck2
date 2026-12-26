@@ -22,6 +22,7 @@ import '../../app/widgets/common.dart';
 import '../../app/widgets/tab_app_bar.dart';
 import '../../core/backup/backup_service.dart';
 import '../../core/backup/snapshot_service.dart';
+import '../../core/db/backup_changes.dart';
 import '../../core/home_widget/today_widget.dart';
 import '../../core/db/schedule_repository.dart';
 import '../../core/icons/lec_icons.dart';
@@ -33,6 +34,7 @@ import '../developer/developer_page.dart';
 import '../session/session_actions.dart';
 import '../onboarding/tips.dart';
 import 'account_section.dart';
+import 'backup_changes_page.dart';
 import 'backup_import.dart';
 import 'frame_pacing_tile.dart';
 import 'holidays_sheet.dart';
@@ -1164,14 +1166,22 @@ class _SnapshotListState extends ConsumerState<_SnapshotList> {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final ok = await confirmDialog(
-      context,
-      title: l.restoreSnapshotTitle,
-      body: l.restoreSnapshotBody,
-      confirmLabel: l.restore,
-      destructive: true,
-    );
-    if (!ok) return;
+    final BackupChanges changes;
+    try {
+      final backup = await SnapshotService.read(snapshot);
+      changes = await ref
+          .read(repositoryProvider)
+          .previewRestore(backup.tables);
+    } on Object catch (e) {
+      debugPrint('Backup not read: $e');
+      messenger.showSnackBar(SnackBar(content: Text(l.snapshotUnreadable)));
+      return;
+    }
+    if (changes.isEmpty) {
+      messenger.showSnackBar(SnackBar(content: Text(l.restoreNothing)));
+      return;
+    }
+    if (!mounted || !await showRestoreChanges(context, changes)) return;
     await ref.read(snapshotServiceProvider).restore(snapshot);
     navigator.pop();
     messenger.showSnackBar(SnackBar(content: Text(l.restoreDone)));

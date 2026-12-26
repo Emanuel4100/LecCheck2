@@ -13,6 +13,7 @@ import 'package:leccheck/core/auth/session.dart';
 import 'package:leccheck/core/backup/backup_service.dart';
 import 'package:leccheck/core/backup/snapshot_service.dart';
 import 'package:leccheck/core/db/app_database.dart';
+import 'package:leccheck/core/db/backup_changes.dart';
 import 'package:leccheck/core/db/mappers.dart';
 import 'package:leccheck/core/db/schedule_repository.dart';
 import 'package:leccheck/core/notifications/notification_actions.dart';
@@ -235,12 +236,26 @@ void main() {
       ],
     };
 
-    test('preview counts new and different rows', () async {
-      expect(await repo.previewImport(backup()), (
-        added: 1,
-        changed: 1,
-        skipped: 0,
-      ));
+    test('the preview says what each way changes', () async {
+      final merge = await repo.previewImport(backup());
+      expect(
+        [for (final c in merge.courses) (c.kind, c.name)],
+        [(ChangeKind.added, 'Physics')],
+      );
+      final replace = await repo.previewImport(
+        backup(),
+        mode: ImportMode.replace,
+      );
+      expect(
+        [for (final c in replace.courses) (c.kind, c.name, c.details)],
+        [
+          (ChangeKind.changed, 'Calculus', true),
+          (ChangeKind.added, 'Physics', true),
+        ],
+      );
+      // Only a look: nothing was written.
+      expect((await courseRow('c1')).lecturer, 'Dr. Cohen');
+      expect(await outbox(), isEmpty);
     });
 
     test('merge only adds, and asks the server to only add', () async {
@@ -281,11 +296,147 @@ void main() {
       final service = BackupService(repo);
       expect(await service.importJson(v1), 1);
       final parsed = BackupService.parse(v1);
-      expect(await repo.previewImport(parsed.tables), (
-        added: 0,
-        changed: 0,
-        skipped: 0,
-      ));
+      for (final mode in ImportMode.values) {
+        final again = await repo.previewImport(parsed.tables, mode: mode);
+        expect(again.isEmpty, isTrue);
+      }
+    });
+  });
+
+  group('what a restore changes', () {
+    Occurrence session(MeetingRule meeting, int week) =>
+        OccurrenceEngine.expand(
+          semester: semester,
+          meetings: [meeting],
+        ).all[week];
+
+    /// The preview, checked against the real restore: once done, the same
+    /// backup changes nothing more, and going back is the same size.
+    Future<BackupChanges> previewAndRestore(
+      Map<String, List<Map<String, Object?>>> tables,
+    ) async {
+      final before = await repo.exportRows(includeDeleted: true);
+      final preview = await repo.previewRestore(tables);
+      expect(await repo.exportRows(includeDeleted: true), before);
+      await repo.restoreAll(tables);
+      expect((await repo.previewRestore(tables)).isEmpty, isTrue);
+      final back = await repo.previewRestore(before);
+      expect(
+        [for (final c in back.courses) (c.name.isEmpty, c.marks, c.meetings)],
+        unorderedEquals([
+          for (final c in preview.courses)
+            (c.name.isEmpty, c.marks, c.meetings),
+        ]),
+      );
+      return preview;
+    }
+
+    test('courses that come, go and change, with their marks', () async {
+      await repo.setStatus(session(lecture, 0), AttendanceStatus.attended);
+      await repo.setStatus(session(lecture, 1), AttendanceStatus.missed);
+      await repo.saveCourse(
+        const CourseInfo(id: 'c2', semesterId: 'sem', name: 'Physics'),
+        meetings: const [],
+        requirements: const [],
+      );
+      final saved = await repo.exportRows(includeDeleted: true);
+
+      // Since then: one mark changed, one added, notes on another class, a
+      // meeting added; Physics deleted; Logic added, with a mark.
+      await repo.setStatus(session(lecture, 1), AttendanceStatus.watched);
+      await repo.setStatus(session(lecture, 2), AttendanceStatus.attended);
+      await repo.setSessionSubject(session(lecture, 0), 'Chapter 1');
+      await repo.saveCourse(
+        course,
+        meetings: const [lecture, practice],
+        requirements: const [],
+      );
+      await repo.deleteCourse('c2');
+      const logic = MeetingRule(
+        id: 'm9',
+        courseId: 'c3',
+        type: SessionType.lecture,
+        kind: MeetingKind.weekly,
+        weekday: DateTime.monday,
+        startMin: 600,
+        endMin: 660,
+      );
+      await repo.saveCourse(
+        const CourseInfo(id: 'c3', semesterId: 'sem', name: 'Logic'),
+        meetings: const [logic],
+        requirements: const [],
+      );
+      await repo.setStatus(session(logic, 0), AttendanceStatus.attended);
+
+      final changes = await previewAndRestore(saved);
+      expect(
+        {
+          for (final c in changes.courses)
+            c.name: (c.kind, c.marks, c.meetings, c.classDetails),
+        },
+        {
+          'Calculus': (ChangeKind.changed, 2, 1, 1),
+          'Physics': (ChangeKind.added, 0, 0, 0),
+          'Logic': (ChangeKind.removed, 1, 1, 0),
+        },
+      );
+      expect(
+        changes.courses.firstWhere((c) => c.name == 'Calculus').details,
+        isFalse,
+      );
+      expect((changes.semesters.isEmpty, changes.settings), (true, false));
+    });
+
+    test('a deleted semester comes back with its courses', () async {
+      final saved = await repo.exportRows(includeDeleted: true);
+      await repo.deleteSemester('sem');
+      final changes = await previewAndRestore(saved);
+      expect(
+        [for (final s in changes.semesters) (s.kind, s.name)],
+        [(ChangeKind.added, 'Semester A')],
+      );
+      expect(
+        [for (final c in changes.courses) (c.kind, c.semester)],
+        [(ChangeKind.added, 'Semester A')],
+      );
+    });
+
+    test('days off, requirements and settings', () async {
+      final saved = await repo.exportRows(includeDeleted: true);
+      await repo.saveNoClassRange(
+        NoClassRange(
+          id: 'nc',
+          semesterId: 'sem',
+          start: semester.start,
+          end: semester.start,
+        ),
+      );
+      await repo.setMeetingNumbers(false);
+      await repo.saveCourse(
+        course,
+        meetings: const [lecture],
+        requirements: const [
+          AttendanceRequirement(id: 'r1', courseId: 'c1', minPercent: 80),
+        ],
+      );
+      final changes = await previewAndRestore(saved);
+      expect((changes.noClassDays, changes.settings), (true, true));
+      expect(changes.courses.single.details, isTrue);
+    });
+
+    test('a mark taken back is no change', () async {
+      final saved = await repo.exportRows(includeDeleted: true);
+      await repo.setStatus(session(lecture, 0), AttendanceStatus.attended);
+      await repo.setStatus(session(lecture, 0), null);
+      expect((await previewAndRestore(saved)).isEmpty, isTrue);
+    });
+
+    test("a row that can't be read is counted and stays", () async {
+      final saved = await repo.exportRows(includeDeleted: true);
+      saved['courses']!.single['name'] = 42;
+      final changes = await previewAndRestore(saved);
+      expect((changes.isEmpty, changes.skipped), (true, 1));
+      expect((await courseRow('c1')).name, 'Calculus');
     });
   });
 
@@ -1242,11 +1393,9 @@ void main() {
           {'id': 'c3', 'semesterId': 'sem', 'name': 42},
         ],
       };
-      expect(await repo.previewImport(tables), (
-        added: 1,
-        changed: 0,
-        skipped: 2,
-      ));
+      final preview = await repo.previewImport(tables);
+      expect((preview.noClassDays, preview.skipped), (true, 2));
+      expect(preview.courses, isEmpty);
       await repo.importRows(tables);
       final ranges = await db.select(db.noClassRanges).get();
       expect([for (final r in ranges) r.id], ['nc2']);

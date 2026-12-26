@@ -12,6 +12,7 @@ import '../../domain/semester_calendar.dart';
 import '../../domain/semester_data.dart';
 import '../dev/dev_log.dart';
 import 'app_database.dart';
+import 'backup_changes.dart';
 import 'mappers.dart';
 import 'tables.dart';
 
@@ -884,36 +885,63 @@ class ScheduleRepository {
     }
   });
 
-  /// How many backup rows are new here, how many differ from this device's
-  /// copy (what [ImportMode.replace] would overwrite), and how many can't be
-  /// read (left out).
-  Future<({int added, int changed, int skipped})> previewImport(
+  /// What [importRows] with [mode] would change, without writing anything.
+  Future<BackupChanges> previewImport(
+    Map<String, List<Map<String, Object?>>> tables, {
+    ImportMode mode = ImportMode.merge,
+  }) => _preview(tables, (now, next, _) {
+    for (final MapEntry(key: id, value: row) in next.entries) {
+      if (mode == ImportMode.replace || !now.containsKey(id)) now[id] = row;
+    }
+  });
+
+  /// What [restoreAll] would change, without writing anything.
+  Future<BackupChanges> previewRestore(
     Map<String, List<Map<String, Object?>>> tables,
+  ) => _preview(tables, (now, next, ids) {
+    now
+      ..addAll(next)
+      ..removeWhere((id, _) => !ids.contains(id));
+  });
+
+  /// Compares the data with what [apply] makes of it, table by table: it
+  /// gets the rows here (to change), the readable rows of [tables], and the
+  /// ids of all of them.
+  Future<BackupChanges> _preview(
+    Map<String, List<Map<String, Object?>>> tables,
+    void Function(
+      Map<String, Map<String, Object?>> now,
+      Map<String, Map<String, Object?>> next,
+      Set<String> ids,
+    )
+    apply,
   ) async {
-    var added = 0;
-    var changed = 0;
+    final current = await db.transaction(
+      () => exportRows(includeDeleted: true),
+    );
+    final before = <String, Map<String, Map<String, Object?>>>{};
+    final after = <String, Map<String, Map<String, Object?>>>{};
     var skipped = 0;
-    for (final MapEntry(key: table, value: rows) in tables.entries) {
-      final adapter = _byName[table];
-      if (adapter == null) continue;
-      for (final row in rows) {
-        final next = _tryNormalize(adapter, row);
-        if (next == null) {
+    for (final adapter in _byName.values) {
+      final next = <String, Map<String, Object?>>{};
+      final ids = <String>{};
+      for (final row in tables[adapter.name] ?? const []) {
+        if (row['id'] case final String id) ids.add(id);
+        final readable = _tryNormalize(adapter, row);
+        if (readable == null) {
           skipped++;
-          continue;
-        }
-        final existing = await _find(adapter, next['id']! as String);
-        if (existing == null) {
-          added++;
-        } else if (_changed(
-          existing.toJson()..remove('updatedAt'),
-          next,
-        ).isNotEmpty) {
-          changed++;
+        } else {
+          next[readable['id']! as String] = readable;
         }
       }
+      final now = {
+        for (final row in current[adapter.name]!) row['id']! as String: row,
+      };
+      before[adapter.name] = {...now};
+      apply(now, next, ids);
+      after[adapter.name] = now;
     }
-    return (added: added, changed: changed, skipped: skipped);
+    return BackupChanges.between(before, after, skipped: skipped);
   }
 
   /// Makes this device's data equal [tables] (a snapshot, tombstones

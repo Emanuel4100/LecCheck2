@@ -1066,20 +1066,31 @@
   "notNow": "Not now",
   "presetAccent": "System accent",
   "importTitle": "Import this backup?",
-  "importPreview": "This backup has {semesters} semesters: {added} new items and {changed} that differ from yours.\n\n“Add missing” only adds what you don't have. “Replace” overwrites your versions on all your devices; an automatic backup is saved first.",
-  "@importPreview": {
+  "importConfirm": "Import",
+  "importMergeBody": "Only adds what you don't have. Nothing of yours changes.",
+  "importReplaceBody": "Overwrites your versions with the backup's, on all your devices. An automatic backup is saved first.",
+  "restoreNothing": "Your data is already the same as in this backup.",
+  "snapshotUnreadable": "This backup can't be read. Choose another one.",
+  "changesRemoved": "Will be removed",
+  "changesChanged": "Will change",
+  "changesAdded": "Will be added",
+  "changesMarks": "{count, plural, =1{1 mark} other{{count} marks}}",
+  "@changesMarks": {
     "placeholders": {
-      "semesters": {
-        "type": "int"
-      },
-      "added": {
-        "type": "int"
-      },
-      "changed": {
+      "count": {
         "type": "int"
       }
     }
   },
+  "changesClassDetails": "{count, plural, =1{Details of 1 class} other{Details of {count} classes}}",
+  "@changesClassDetails": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "changesCourseDetails": "Course details",
   "importMerge": "Add missing",
   "importNothing": "Everything in this backup is already here.",
   "importSkipped": "{count, plural, =1{1 item can't be read and will be left out.} other{{count} items can't be read and will be left out.}}",

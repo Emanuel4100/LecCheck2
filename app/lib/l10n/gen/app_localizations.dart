@@ -3686,11 +3686,71 @@ abstract class AppLocalizations {
   /// **'Import this backup?'**
   String get importTitle;
 
-  /// No description provided for @importPreview.
+  /// No description provided for @importConfirm.
   ///
   /// In en, this message translates to:
-  /// **'This backup has {semesters} semesters: {added} new items and {changed} that differ from yours.\n\n“Add missing” only adds what you don\'t have. “Replace” overwrites your versions on all your devices; an automatic backup is saved first.'**
-  String importPreview(int semesters, int added, int changed);
+  /// **'Import'**
+  String get importConfirm;
+
+  /// No description provided for @importMergeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only adds what you don\'t have. Nothing of yours changes.'**
+  String get importMergeBody;
+
+  /// No description provided for @importReplaceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrites your versions with the backup\'s, on all your devices. An automatic backup is saved first.'**
+  String get importReplaceBody;
+
+  /// No description provided for @restoreNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is already the same as in this backup.'**
+  String get restoreNothing;
+
+  /// No description provided for @snapshotUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup can\'t be read. Choose another one.'**
+  String get snapshotUnreadable;
+
+  /// No description provided for @changesRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be removed'**
+  String get changesRemoved;
+
+  /// No description provided for @changesChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Will change'**
+  String get changesChanged;
+
+  /// No description provided for @changesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Will be added'**
+  String get changesAdded;
+
+  /// No description provided for @changesMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mark} other{{count} marks}}'**
+  String changesMarks(int count);
+
+  /// No description provided for @changesClassDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Details of 1 class} other{Details of {count} classes}}'**
+  String changesClassDetails(int count);
+
+  /// No description provided for @changesCourseDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Course details'**
+  String get changesCourseDetails;
 
   /// No description provided for @importMerge.
   ///

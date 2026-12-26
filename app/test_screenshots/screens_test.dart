@@ -15,6 +15,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/app/data_recovery.dart';
 import 'package:leccheck/core/backup/snapshot_service.dart';
+import 'package:leccheck/features/settings/backup_changes_page.dart';
 import 'package:leccheck/features/settings/snapshot_picker.dart';
 import 'package:leccheck/app/app.dart';
 import 'package:leccheck/app/providers.dart';
@@ -24,6 +25,7 @@ import 'package:leccheck/app/move_controller.dart';
 import 'package:leccheck/app/recordings_controller.dart';
 import 'package:leccheck/app/update_controller.dart';
 import 'package:leccheck/core/db/app_database.dart';
+import 'package:leccheck/core/db/backup_changes.dart';
 import 'package:leccheck/core/db/schedule_repository.dart';
 import 'package:leccheck/core/icons/lec_icons.dart';
 import 'package:leccheck/core/recordings/panopto_connection.dart';
@@ -1066,6 +1068,67 @@ void main() {
     );
     await _shot(tester, name);
   }
+
+  const changes = BackupChanges(
+    semesters: [],
+    courses: [
+      CourseChange(
+        kind: ChangeKind.removed,
+        name: 'לוגיקה',
+        semester: 'סמסטר א׳',
+        colorKey: 'berry',
+        meetings: 1,
+        marks: 6,
+      ),
+      CourseChange(
+        kind: ChangeKind.changed,
+        name: 'מבני נתונים',
+        semester: 'סמסטר א׳',
+        colorKey: 'ocean',
+        marks: 14,
+        meetings: 1,
+        classDetails: 2,
+        details: true,
+      ),
+      CourseChange(
+        kind: ChangeKind.changed,
+        name: 'פיזיקה 1',
+        semester: 'סמסטר א׳',
+        colorKey: 'orange',
+        marks: 1,
+      ),
+      CourseChange(
+        kind: ChangeKind.added,
+        name: 'אלגברה ליניארית',
+        semester: 'סמסטר א׳',
+        colorKey: 'mint',
+        meetings: 2,
+        marks: 9,
+      ),
+    ],
+    noClassDays: true,
+  );
+  testWidgets('What a restore changes · Hebrew · light', (tester) async {
+    await _pumpApp(tester, locale: 'he', mode: ThemeMode.light);
+    unawaited(
+      showRestoreChanges(tester.element(find.byType(Scaffold).first), changes),
+    );
+    await _settle(tester);
+    await _shot(tester, 'he_light_restore_changes');
+  });
+
+  testWidgets('What an import changes · Hebrew · dark', (tester) async {
+    await _pumpApp(tester, locale: 'he', mode: ThemeMode.dark);
+    unawaited(
+      showImportChanges(
+        tester.element(find.byType(Scaffold).first),
+        merge: BackupChanges(courses: [changes.courses.last]),
+        replace: changes,
+      ),
+    );
+    await _settle(tester);
+    await _shot(tester, 'he_dark_import_changes');
+  });
 
   testWidgets(
     'An update that failed · the data from before it',
