@@ -34,6 +34,7 @@ the next releases and links here for the details.
 | [Themes as full looks](theme-looks/PLAN.md) | building | 2.6.0-beta | Each theme with its own background, cards and accent; a grid of previews. |
 | [Stats: the semester map](stats-map/PLAN.md) | planned | not decided | Every course by week in one grid; what goes under it is parked. |
 | [A shorter course page](course-page/PLAN.md) | built | 2.6.0-beta | An overview; the full class list behind All classes. |
+| [A better chatbot import](chatbot-import/PLAN.md) | building | 2.6.0-beta | Accepts more answers, asks for more details, and moving pictures of each step. |
 | [A meeting without a recording](meeting-without-recording/PLAN.md) | built | 2.6.0-beta | A switch that makes the Panopto search skip it. |
 | [Exams and assignments](exams-and-assignments/PLAN.md) | on hold | | Homework (and maybe exams) for each course: due this week, reminders. |
 | [Count as attended](count-as-attended/PLAN.md) | on hold | | A switch on one Watched or Read the summary class the lecturer accepted; out of 2.4.0-beta. |

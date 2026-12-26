@@ -346,8 +346,11 @@ before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
    coming back over newer marks, bringing it back failing silently, and a restored course
    missing on other devices.
 
-If there's time: delete old files in `damaged/`, a test for names that must never change,
-Saturday as the week's start in the chatbot's prompt.
+8. **A better chatbot import** ([plan](future/chatbot-import/PLAN.md), added by the owner
+   2026-12-26): answers it refuses today, more details, everything shown before adding,
+   and pictures that move.
+
+If there's time: delete old files in `damaged/`, a test for names that must never change.
 
 Then **2.7.0-beta, the open beta**: fixes only.
 
