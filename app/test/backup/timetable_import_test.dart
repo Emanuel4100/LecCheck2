@@ -530,6 +530,7 @@ void main() {
   test('the instructions ask before writing, in the student\'s language', () {
     final all = timetableInstructions(language: 'Hebrew');
     expect(all, contains('Talk to me in Hebrew'));
+    expect(all, contains('The format:\n- semester: "name"'));
     expect(all, contains("the semester's name and its start and end dates"));
     expect(all, contains('which group or section is mine'));
     expect(all, contains('LecCheck will ask me for it'));
@@ -544,6 +545,7 @@ void main() {
       ),
     );
     expect(into, contains('"Autumn", from 2026-10-18 to 2027-01-22'));
+    expect(into, contains('The format:\n- semester: my semester'));
     expect(into, isNot(contains("semester's name and its start")));
     expect(into, isNot(contains('"daysOff" is optional')));
   });

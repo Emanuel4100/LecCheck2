@@ -81,7 +81,8 @@ Follow these rules:
 3. Only use what the schedule shows or what I told you. Never invent a course, time, room, date, email or link, and never copy one from the example. Leave out optional details you can't find. If I didn't answer something required, write the file anyway and leave that field out: LecCheck will ask me for it.
 4. Keep names and rooms exactly as written, in their original language. Put a backslash before a quotation mark inside a name, as in "חדו\\"א".
 
-The format:$semesterFormat
+The format:
+$semesterFormat
 - courses: each has a "name" and its "meetings". Optional: "shortName", "code" (the course number, in quotation marks), "website", "people" and "attendance".
 - people: lecturers and teaching assistants, each with a "name", a "role" ("lecturer", "assistant" or "other") and an "email" if it's shown.
 - attendance: only if I said attendance is required. "minPercent" is a number from 1 to 100, and "type" is the kind of meeting it's for (leave it out for all of them). Add "recordingsCount": true if I said watching a recording counts.
