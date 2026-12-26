@@ -835,6 +835,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get date => 'תאריך';
 
   @override
+  String get meetingNotRecorded => 'לא מוקלט';
+
+  @override
+  String get meetingNotRecordedSubtitle =>
+      'LecCheck לא יחפש ב-Panopto הקלטות של המפגש הזה.';
+
+  @override
   String get startTime => 'התחלה';
 
   @override
@@ -3058,6 +3065,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get panoptoWhyCanceled => 'השיעור בוטל.';
+
+  @override
+  String get panoptoWhyNotRecorded =>
+      'המפגש הזה מוגדר כמפגש שלא מוקלט. אפשר לשנות את זה בעריכת הקורס.';
 
   @override
   String get panoptoWhyNoFolder =>

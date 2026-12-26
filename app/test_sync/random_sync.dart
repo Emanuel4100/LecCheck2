@@ -756,6 +756,24 @@ class SyncPlan {
     );
   }
 
+  /// [m] with its "Never recorded" switch pressed.
+  static MeetingRule _flipRecorded(MeetingRule m) => MeetingRule(
+    id: m.id,
+    courseId: m.courseId,
+    type: m.type,
+    kind: m.kind,
+    weekday: m.weekday,
+    date: m.date,
+    startMin: m.startMin,
+    endMin: m.endMin,
+    location: m.location,
+    intervalWeeks: m.intervalWeeks,
+    validFrom: m.validFrom,
+    validUntil: m.validUntil,
+    links: m.links,
+    notRecorded: !m.notRecorded,
+  );
+
   Act _newCourse(int d) {
     final id = _id('c');
     final semester = _recent(_semesters);
@@ -782,13 +800,13 @@ class SyncPlan {
   Act _editCourse(int d) {
     final id = _recent(_courses);
     final text = 'v${++_last}';
-    final field = _random.nextInt(4);
+    final field = _random.nextInt(5);
     final added = _chance(0.2) ? _meeting(id) : null;
     final removes = _chance(0.15);
     final openFor = Duration(milliseconds: _random.nextInt(8));
     return Act(
       d,
-      'edits ${['the name', 'the notes', 'the links', 'the lecturer'][field]} of $id ($text)'
+      'edits ${['the name', 'the notes', 'the links', 'the lecturer', 'never recorded'][field]} of $id ($text)'
       '${added == null ? '' : ', adds ${added.id}'}'
       '${removes ? ', removes a meeting' : ''}',
       (d) async {
@@ -823,7 +841,11 @@ class SyncPlan {
             meetings: meetings,
             requirements: requirements,
           ),
-          meetings: [...meetings.skip(removes ? 1 : 0), ?added],
+          meetings: [
+            for (final m in meetings.skip(removes ? 1 : 0))
+              field == 4 ? _flipRecorded(m) : m,
+            ?added,
+          ],
           requirements: requirements,
         );
       },

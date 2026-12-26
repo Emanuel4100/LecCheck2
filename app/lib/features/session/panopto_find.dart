@@ -174,6 +174,7 @@ Future<String?> _find(
           SessionOutcome.otherType => l.panoptoWhyOtherType,
           SessionOutcome.usedElsewhere => l.panoptoWhyUsedElsewhere,
           SessionOutcome.canceled => l.panoptoWhyCanceled,
+          SessionOutcome.notRecorded => l.panoptoWhyNotRecorded,
           _ => l.panoptoWhyNoRecording,
         };
   final pick = await showDialog<bool>(

@@ -239,7 +239,7 @@ class ScheduleRepository {
   late final _meetings = _Adapter<MeetingRow>(
     db.meetings,
     MeetingRow.fromJson,
-    added: const {'panoptoGroup': ''},
+    added: const {'panoptoGroup': '', 'notRecorded': false},
     own: const {'panoptoGroup'},
   );
   late final _overrides = _Adapter<SessionOverrideRow>(

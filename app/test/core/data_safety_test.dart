@@ -1247,6 +1247,83 @@ void main() {
       expect((await courseRow('c1')).name, 'Calculus');
     });
 
+    test('"never recorded" syncs as one field, and older versions, backups '
+        'and automatic backups load without it', () async {
+      const off = MeetingRule(
+        id: 'm1',
+        courseId: 'c1',
+        type: SessionType.lecture,
+        kind: MeetingKind.weekly,
+        weekday: DateTime.sunday,
+        startMin: 600,
+        endMin: 720,
+        notRecorded: true,
+      );
+      Future<MeetingRow> row(String id) =>
+          (db.select(db.meetings)..where((m) => m.id.equals(id))).getSingle();
+      Map<String, Object?> older(Map<String, Object?> json) =>
+          {...json}..remove('notRecorded');
+      final start = (await row('m1')).toJson();
+
+      // Turned on here: only that field goes out.
+      await repo.saveCourse(
+        course,
+        meetings: const [off],
+        requirements: const [],
+        base: const CourseBase(
+          course: course,
+          meetings: [lecture],
+          requirements: [],
+        ),
+      );
+      expect((await row('m1')).notRecorded, isTrue);
+      expect(
+        [for (final e in await outbox()) jsonDecode(e.patch)],
+        [
+          {'notRecorded': true},
+        ],
+      );
+      await db.delete(db.outbox).go();
+
+      // From another device, on and off.
+      for (final on in [false, true]) {
+        await SyncEngine.applyServerRows(db, repo, [
+          {
+            'tbl': 'meetings',
+            'id': 'm1',
+            'data': {...start, 'notRecorded': on},
+          },
+        ], cursor: null);
+        expect((await row('m1')).notRecorded, on);
+      }
+
+      // A device with 2.5.0-beta sends meetings without it,
+      await SyncEngine.applyServerRows(db, repo, [
+        {
+          'tbl': 'meetings',
+          'id': 'm2',
+          'data': older({...start, 'id': 'm2'}),
+        },
+      ], cursor: null);
+      expect((await row('m2')).notRecorded, isFalse);
+      // and so do its backups,
+      await repo.importRows({
+        'meetings': [
+          older({...start, 'id': 'm3'}),
+        ],
+      });
+      expect((await row('m3')).notRecorded, isFalse);
+      // and an automatic backup from before the update. One made now has it.
+      final snapshot = await repo.exportRows(includeDeleted: true);
+      await repo.restoreAll({
+        ...snapshot,
+        'meetings': [for (final m in snapshot['meetings']!) older(m)],
+      });
+      expect((await row('m1')).notRecorded, isFalse);
+      await repo.restoreAll(snapshot);
+      expect((await row('m1')).notRecorded, isTrue);
+    });
+
     test('a short name syncs like any other field', () async {
       await repo.saveCourse(
         const CourseInfo(

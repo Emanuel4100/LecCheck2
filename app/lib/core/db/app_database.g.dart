@@ -1542,6 +1542,21 @@ class $MeetingsTable extends Meetings
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _notRecordedMeta = const VerificationMeta(
+    'notRecorded',
+  );
+  @override
+  late final GeneratedColumn<bool> notRecorded = GeneratedColumn<bool>(
+    'not_recorded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("not_recorded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1560,6 +1575,7 @@ class $MeetingsTable extends Meetings
     validUntil,
     links,
     panoptoGroup,
+    notRecorded,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1680,6 +1696,15 @@ class $MeetingsTable extends Meetings
         ),
       );
     }
+    if (data.containsKey('not_recorded')) {
+      context.handle(
+        _notRecordedMeta,
+        notRecorded.isAcceptableOrUnknown(
+          data['not_recorded']!,
+          _notRecordedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1753,6 +1778,10 @@ class $MeetingsTable extends Meetings
         DriftSqlType.string,
         data['${effectivePrefix}panopto_group'],
       )!,
+      notRecorded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}not_recorded'],
+      )!,
     );
   }
 
@@ -1787,6 +1816,9 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
   /// several groups are recorded at its time (schema v6); `''` = not asked.
   /// Only [ScheduleRepository.setPanoptoGroup] changes it.
   final String panoptoGroup;
+
+  /// Never recorded: Panopto isn't searched for its classes (schema v8).
+  final bool notRecorded;
   const MeetingRow({
     required this.id,
     required this.deleted,
@@ -1804,6 +1836,7 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
     this.validUntil,
     required this.links,
     required this.panoptoGroup,
+    required this.notRecorded,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1832,6 +1865,7 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
     }
     map['links'] = Variable<String>(links);
     map['panopto_group'] = Variable<String>(panoptoGroup);
+    map['not_recorded'] = Variable<bool>(notRecorded);
     return map;
   }
 
@@ -1859,6 +1893,7 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
           : Value(validUntil),
       links: Value(links),
       panoptoGroup: Value(panoptoGroup),
+      notRecorded: Value(notRecorded),
     );
   }
 
@@ -1884,6 +1919,7 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
       validUntil: serializer.fromJson<String?>(json['validUntil']),
       links: serializer.fromJson<String>(json['links']),
       panoptoGroup: serializer.fromJson<String>(json['panoptoGroup']),
+      notRecorded: serializer.fromJson<bool>(json['notRecorded']),
     );
   }
   @override
@@ -1906,6 +1942,7 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
       'validUntil': serializer.toJson<String?>(validUntil),
       'links': serializer.toJson<String>(links),
       'panoptoGroup': serializer.toJson<String>(panoptoGroup),
+      'notRecorded': serializer.toJson<bool>(notRecorded),
     };
   }
 
@@ -1926,6 +1963,7 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
     Value<String?> validUntil = const Value.absent(),
     String? links,
     String? panoptoGroup,
+    bool? notRecorded,
   }) => MeetingRow(
     id: id ?? this.id,
     deleted: deleted ?? this.deleted,
@@ -1943,6 +1981,7 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
     validUntil: validUntil.present ? validUntil.value : this.validUntil,
     links: links ?? this.links,
     panoptoGroup: panoptoGroup ?? this.panoptoGroup,
+    notRecorded: notRecorded ?? this.notRecorded,
   );
   MeetingRow copyWithCompanion(MeetingsCompanion data) {
     return MeetingRow(
@@ -1968,6 +2007,9 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
       panoptoGroup: data.panoptoGroup.present
           ? data.panoptoGroup.value
           : this.panoptoGroup,
+      notRecorded: data.notRecorded.present
+          ? data.notRecorded.value
+          : this.notRecorded,
     );
   }
 
@@ -1989,7 +2031,8 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
           ..write('validFrom: $validFrom, ')
           ..write('validUntil: $validUntil, ')
           ..write('links: $links, ')
-          ..write('panoptoGroup: $panoptoGroup')
+          ..write('panoptoGroup: $panoptoGroup, ')
+          ..write('notRecorded: $notRecorded')
           ..write(')'))
         .toString();
   }
@@ -2012,6 +2055,7 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
     validUntil,
     links,
     panoptoGroup,
+    notRecorded,
   );
   @override
   bool operator ==(Object other) =>
@@ -2032,7 +2076,8 @@ class MeetingRow extends DataClass implements Insertable<MeetingRow> {
           other.validFrom == this.validFrom &&
           other.validUntil == this.validUntil &&
           other.links == this.links &&
-          other.panoptoGroup == this.panoptoGroup);
+          other.panoptoGroup == this.panoptoGroup &&
+          other.notRecorded == this.notRecorded);
 }
 
 class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
@@ -2052,6 +2097,7 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
   final Value<String?> validUntil;
   final Value<String> links;
   final Value<String> panoptoGroup;
+  final Value<bool> notRecorded;
   final Value<int> rowid;
   const MeetingsCompanion({
     this.id = const Value.absent(),
@@ -2070,6 +2116,7 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
     this.validUntil = const Value.absent(),
     this.links = const Value.absent(),
     this.panoptoGroup = const Value.absent(),
+    this.notRecorded = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MeetingsCompanion.insert({
@@ -2089,6 +2136,7 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
     this.validUntil = const Value.absent(),
     this.links = const Value.absent(),
     this.panoptoGroup = const Value.absent(),
+    this.notRecorded = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        courseId = Value(courseId),
@@ -2111,6 +2159,7 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
     Expression<String>? validUntil,
     Expression<String>? links,
     Expression<String>? panoptoGroup,
+    Expression<bool>? notRecorded,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2130,6 +2179,7 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
       if (validUntil != null) 'valid_until': validUntil,
       if (links != null) 'links': links,
       if (panoptoGroup != null) 'panopto_group': panoptoGroup,
+      if (notRecorded != null) 'not_recorded': notRecorded,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2151,6 +2201,7 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
     Value<String?>? validUntil,
     Value<String>? links,
     Value<String>? panoptoGroup,
+    Value<bool>? notRecorded,
     Value<int>? rowid,
   }) {
     return MeetingsCompanion(
@@ -2170,6 +2221,7 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
       validUntil: validUntil ?? this.validUntil,
       links: links ?? this.links,
       panoptoGroup: panoptoGroup ?? this.panoptoGroup,
+      notRecorded: notRecorded ?? this.notRecorded,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2225,6 +2277,9 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
     if (panoptoGroup.present) {
       map['panopto_group'] = Variable<String>(panoptoGroup.value);
     }
+    if (notRecorded.present) {
+      map['not_recorded'] = Variable<bool>(notRecorded.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2250,6 +2305,7 @@ class MeetingsCompanion extends UpdateCompanion<MeetingRow> {
           ..write('validUntil: $validUntil, ')
           ..write('links: $links, ')
           ..write('panoptoGroup: $panoptoGroup, ')
+          ..write('notRecorded: $notRecorded, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5866,6 +5922,7 @@ typedef $$MeetingsTableCreateCompanionBuilder = MeetingsCompanion Function({
   Value<String?> validUntil,
   Value<String> links,
   Value<String> panoptoGroup,
+  Value<bool> notRecorded,
   Value<int> rowid,
 });
 typedef $$MeetingsTableUpdateCompanionBuilder = MeetingsCompanion Function({
@@ -5885,6 +5942,7 @@ typedef $$MeetingsTableUpdateCompanionBuilder = MeetingsCompanion Function({
   Value<String?> validUntil,
   Value<String> links,
   Value<String> panoptoGroup,
+  Value<bool> notRecorded,
   Value<int> rowid,
 });
 
@@ -5974,6 +6032,11 @@ class $$MeetingsTableFilterComposer
 
   ColumnFilters<String> get panoptoGroup => $composableBuilder(
     column: $table.panoptoGroup,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notRecorded => $composableBuilder(
+    column: $table.notRecorded,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6066,6 +6129,11 @@ class $$MeetingsTableOrderingComposer
     column: $table.panoptoGroup,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get notRecorded => $composableBuilder(
+    column: $table.notRecorded,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MeetingsTableAnnotationComposer
@@ -6130,6 +6198,11 @@ class $$MeetingsTableAnnotationComposer
     column: $table.panoptoGroup,
     builder: (column) => column,
   );
+
+  GeneratedColumn<bool> get notRecorded => $composableBuilder(
+    column: $table.notRecorded,
+    builder: (column) => column,
+  );
 }
 
 class $$MeetingsTableTableManager
@@ -6179,6 +6252,7 @@ class $$MeetingsTableTableManager
                 Value<String?> validUntil = const Value.absent(),
                 Value<String> links = const Value.absent(),
                 Value<String> panoptoGroup = const Value.absent(),
+                Value<bool> notRecorded = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MeetingsCompanion(
                 id: id,
@@ -6197,6 +6271,7 @@ class $$MeetingsTableTableManager
                 validUntil: validUntil,
                 links: links,
                 panoptoGroup: panoptoGroup,
+                notRecorded: notRecorded,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6217,6 +6292,7 @@ class $$MeetingsTableTableManager
                 Value<String?> validUntil = const Value.absent(),
                 Value<String> links = const Value.absent(),
                 Value<String> panoptoGroup = const Value.absent(),
+                Value<bool> notRecorded = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MeetingsCompanion.insert(
                 id: id,
@@ -6235,6 +6311,7 @@ class $$MeetingsTableTableManager
                 validUntil: validUntil,
                 links: links,
                 panoptoGroup: panoptoGroup,
+                notRecorded: notRecorded,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

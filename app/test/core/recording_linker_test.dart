@@ -330,6 +330,70 @@ void main() {
     },
   );
 
+  group('a meeting set as never recorded', () {
+    Future<void> setNotRecorded({required bool on}) async {
+      final data = (await repo.loadSemesterData('sem'))!;
+      await repo.saveCourse(
+        data.course(course.id)!,
+        meetings: [
+          for (final m in meetings)
+            if (m.id == 'tue10')
+              MeetingRule(
+                id: m.id,
+                courseId: m.courseId,
+                type: m.type,
+                kind: m.kind,
+                weekday: m.weekday,
+                startMin: m.startMin,
+                endMin: m.endMin,
+                location: m.location,
+                notRecorded: on,
+              )
+            else
+              m,
+        ],
+        requirements: const [],
+      );
+    }
+
+    test('is skipped, and searched again once turned off', () async {
+      await setNotRecorded(on: true);
+      await connection.connect(FakePanopto.setup);
+      final report = (await linker.run())!;
+      // Only Thursday's lectures: Tuesday's 4 are left out.
+      expect(report.written, 5);
+      expect((await links()).keys, everyElement(startsWith('thu12')));
+
+      // "Find in Panopto" says why, and still offers the day's recordings.
+      final s = (await sessions()).firstWhere(
+        (s) => s.meetingId == 'tue10' && s.hasEnded(now),
+      );
+      final check = await linker.check(s);
+      expect(check.found, isNull);
+      expect(check.outcome, SessionOutcome.notRecorded);
+      expect(check.sameDay, isNotEmpty);
+
+      await setNotRecorded(on: false);
+      expect((await linker.run(force: true))!.written, 4);
+      expect(await links(), hasLength(9));
+    });
+
+    test('keeps the links it already has', () async {
+      await connection.connect(FakePanopto.setup);
+      await linker.run();
+      final before = await links();
+      final s = (await sessions()).firstWhere(
+        (s) => s.meetingId == 'tue10' && s.hasEnded(now),
+      );
+      await repo.setRecordingUrl(s, 'https://example.com/mine');
+      await setNotRecorded(on: true);
+      await linker.run(force: true);
+      final after = await links();
+      expect(after, hasLength(before.length));
+      expect(after['tue10 ${s.date} (pasted)'], 'https://example.com/mine');
+    });
+  });
+
   test('a sign-in that expired is reported, and links stay', () async {
     await connection.connect(FakePanopto.setup);
     await linker.run();

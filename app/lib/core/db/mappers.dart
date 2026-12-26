@@ -124,6 +124,7 @@ extension MeetingRowMapping on MeetingRow {
     validFrom: LocalDate.tryParse(validFrom),
     validUntil: LocalDate.tryParse(validUntil),
     links: decodeLinks(links),
+    notRecorded: notRecorded,
   );
 }
 
@@ -146,6 +147,7 @@ extension MeetingRuleMapping on MeetingRule {
     links: encodeLinks(links),
     // Not part of [MeetingRule]: whole-row saves skip it (see _Adapter.own).
     panoptoGroup: '',
+    notRecorded: notRecorded,
   );
 }
 

@@ -218,7 +218,7 @@ class _CourseEditorPageState extends ConsumerState<CourseEditorPage> {
     for (final m in _meetings)
       '${m.id}|${m.type}|${m.kind}|${m.weekday}|${m.date}|${m.startMin}|'
           '${m.endMin}|${m.location.text}|${m.intervalWeeks}|${m.validFrom}|'
-          '${m.validUntil}|'
+          '${m.validUntil}|${m.notRecorded}|'
           '${m.links.map((l) => '${l.title.text}>${l.url.text}').join(',')}',
     for (final r in _requirements)
       '${r.id}|${r.type}|${r.minPercent}|${r.recordingsCount}',
@@ -481,6 +481,7 @@ class _CourseEditorPageState extends ConsumerState<CourseEditorPage> {
             validFrom: old.validFrom,
             validUntil: thisWeek.addDays(-1),
             links: old.links,
+            notRecorded: old.notRecorded,
           ),
         )
         ..add(
@@ -497,6 +498,7 @@ class _CourseEditorPageState extends ConsumerState<CourseEditorPage> {
             validFrom: from,
             validUntil: m.validUntil,
             links: m.links,
+            notRecorded: m.notRecorded,
           ),
         );
       moves.add(

@@ -65,6 +65,7 @@ abstract final class OccurrenceEngine {
                 override?.recordingFound != null,
             excluded: override?.excluded ?? false,
             subject: override?.subject ?? '',
+            notRecorded: meeting.notRecorded,
           ),
         );
       }
@@ -190,5 +191,6 @@ abstract final class OccurrenceEngine {
     recordingAuto: o.recordingAuto,
     excluded: o.excluded,
     subject: o.subject,
+    notRecorded: o.notRecorded,
   );
 }

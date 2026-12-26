@@ -735,6 +735,8 @@ class RecordingLinker {
     notes: s.notes,
     recordingUrl: null,
     excluded: s.excluded,
+    subject: s.subject,
+    notRecorded: s.notRecorded,
   );
 
   /// The semester holding [courseId] (the one around [near] first, then the

@@ -839,6 +839,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get date => 'Date';
 
   @override
+  String get meetingNotRecorded => 'Never recorded';
+
+  @override
+  String get meetingNotRecordedSubtitle =>
+      'LecCheck won\'t look for its recordings in Panopto.';
+
+  @override
   String get startTime => 'Start';
 
   @override
@@ -3073,6 +3080,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get panoptoWhyCanceled => 'The class is canceled.';
+
+  @override
+  String get panoptoWhyNotRecorded =>
+      'This meeting is set as never recorded. You can change that when you edit the course.';
 
   @override
   String get panoptoWhyNoFolder =>

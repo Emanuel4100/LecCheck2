@@ -1,6 +1,6 @@
 # A meeting without a recording
 
-**Status:** planned (2.6.0-beta), decided 2026-12-26. **Research:** none needed.
+**Status:** built 2026-12-26 for 2.6.0-beta (`meetings.notRecorded`). **Research:** none needed.
 
 ## In simple words
 

@@ -285,6 +285,7 @@ class MeetingRule {
     this.validFrom,
     this.validUntil,
     this.links = const [],
+    this.notRecorded = false,
   });
 
   final String id;
@@ -310,6 +311,9 @@ class MeetingRule {
   final LocalDate? validUntil;
   final List<NamedLink> links;
 
+  /// Never recorded: Panopto isn't searched for its classes.
+  final bool notRecorded;
+
   /// The same meeting on another [weekday] and at another time (dragged on
   /// Week, every week).
   MeetingRule movedTo({
@@ -330,6 +334,7 @@ class MeetingRule {
     validFrom: validFrom,
     validUntil: validUntil,
     links: links,
+    notRecorded: notRecorded,
   );
 
   @override
@@ -347,6 +352,7 @@ class MeetingRule {
       other.intervalWeeks == intervalWeeks &&
       other.validFrom == validFrom &&
       other.validUntil == validUntil &&
+      other.notRecorded == notRecorded &&
       _linksEq.equals(other.links, links);
 
   @override

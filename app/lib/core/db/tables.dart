@@ -79,6 +79,9 @@ class Meetings extends Table with SyncedRow {
   /// several groups are recorded at its time (schema v6); `''` = not asked.
   /// Only [ScheduleRepository.setPanoptoGroup] changes it.
   TextColumn get panoptoGroup => text().withDefault(const Constant(''))();
+
+  /// Never recorded: Panopto isn't searched for its classes (schema v8).
+  BoolColumn get notRecorded => boolean().withDefault(const Constant(false))();
 }
 
 /// Per-session state, id = `{meetingId}_{yyyymmdd}` of the original date.

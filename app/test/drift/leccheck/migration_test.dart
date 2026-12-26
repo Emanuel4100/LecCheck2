@@ -13,6 +13,7 @@ import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -37,9 +38,9 @@ void main() {
   // What the upgraded database must hold: everything as before, courses
   // without a short name, contacts or Panopto folders, unsynced changes still
   // waiting.
-  Future<void> expectKept(v7.DatabaseAtV7 db) async {
+  Future<void> expectKept(v8.DatabaseAtV8 db) async {
     expect(await db.select(db.semesters).get(), [
-      const v7.SemestersData(
+      const v8.SemestersData(
         id: 'sem',
         deleted: 0,
         updatedAt: 1,
@@ -51,7 +52,7 @@ void main() {
       ),
     ]);
     expect(await db.select(db.courses).get(), [
-      const v7.CoursesData(
+      const v8.CoursesData(
         id: 'c1',
         deleted: 0,
         updatedAt: 1,
@@ -70,7 +71,7 @@ void main() {
       ),
     ]);
     expect(await db.select(db.outbox).get(), [
-      const v7.OutboxData(
+      const v8.OutboxData(
         seq: 1,
         tbl: 'courses',
         rowId: 'c1',
@@ -80,16 +81,16 @@ void main() {
       ),
     ]);
     expect(await db.select(db.syncMeta).get(), [
-      const v7.SyncMetaData(key: 'lastVersion', value: '42'),
+      const v8.SyncMetaData(key: 'lastVersion', value: '42'),
     ]);
   }
 
   test('data from v2.0.0-beta.2 (v1) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 1,
-      newVersion: 7,
+      newVersion: 8,
       createOld: v1.DatabaseAtV1.new,
-      createNew: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch
@@ -145,9 +146,9 @@ void main() {
   test('data from v2.0.0-beta.3 (v2) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 2,
-      newVersion: 7,
+      newVersion: 8,
       createOld: v2.DatabaseAtV2.new,
-      createNew: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch
@@ -204,9 +205,9 @@ void main() {
   test('data from v2.0.0-beta.10 (v3) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 3,
-      newVersion: 7,
+      newVersion: 8,
       createOld: v3.DatabaseAtV3.new,
-      createNew: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch
@@ -273,7 +274,7 @@ void main() {
         await expectKept(db);
         // Marked sessions still count.
         expect(await db.select(db.sessionOverrides).get(), [
-          const v7.SessionOverridesData(
+          const v8.SessionOverridesData(
             id: 'm1_20261018',
             deleted: 0,
             updatedAt: 1,
@@ -292,9 +293,9 @@ void main() {
   test('data from v2.0.0-beta.19 (v5) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 5,
-      newVersion: 7,
+      newVersion: 8,
       createOld: v5.DatabaseAtV5.new,
-      createNew: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch
@@ -335,7 +336,7 @@ void main() {
         // Links pasted before stay the user's; nothing found yet, no group
         // chosen yet.
         expect(await db.select(db.meetings).get(), [
-          const v7.MeetingsData(
+          const v8.MeetingsData(
             id: 'm1',
             deleted: 0,
             updatedAt: 1,
@@ -349,10 +350,11 @@ void main() {
             intervalWeeks: 1,
             links: '[]',
             panoptoGroup: '',
+            notRecorded: 0,
           ),
         ]);
         expect(await db.select(db.sessionOverrides).get(), [
-          const v7.SessionOverridesData(
+          const v8.SessionOverridesData(
             id: 'm1_20261105',
             deleted: 0,
             updatedAt: 1,
@@ -373,9 +375,9 @@ void main() {
   test('data from 2.3.0-beta (v6) survives the upgrade', () async {
     await verifier.testWithDataIntegrity(
       oldVersion: 6,
-      newVersion: 7,
+      newVersion: 8,
       createOld: v6.DatabaseAtV6.new,
-      createNew: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
       openTestedDatabase: AppDatabase.new,
       createItems: (batch, db) {
         batch.insert(
@@ -402,7 +404,7 @@ void main() {
       validateItems: (db) async {
         // Every field of the class as it was, and no subject yet.
         expect(await db.select(db.sessionOverrides).get(), [
-          const v7.SessionOverridesData(
+          const v8.SessionOverridesData(
             id: 'm1_20261105',
             deleted: 0,
             updatedAt: 1,
@@ -421,6 +423,75 @@ void main() {
             subject: '',
           ),
         ]);
+      },
+    );
+  });
+
+  test('data from 2.5.0-beta (v7) survives the upgrade', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 7,
+      newVersion: 8,
+      createOld: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, db) {
+        batch
+          ..insert(
+            db.meetings,
+            const v7.MeetingsData(
+              id: 'm1',
+              deleted: 0,
+              updatedAt: 1,
+              courseId: 'c1',
+              type: 'practice',
+              kind: 'weekly',
+              weekday: 4,
+              startMin: 600,
+              endMin: 705,
+              location: 'Sprinzak 27',
+              intervalWeeks: 2,
+              validFrom: '2026-10-22',
+              validUntil: '2027-01-14',
+              links: '[{"title":"Moodle","url":"https://example.com"}]',
+              panoptoGroup: 'ו',
+            ),
+          )
+          ..insert(
+            db.outbox,
+            const v7.OutboxData(
+              seq: 1,
+              tbl: 'meetings',
+              rowId: 'm1',
+              patch: '{"location":"Sprinzak 27"}',
+              hlc: 'h',
+              ifAbsent: 0,
+            ),
+          );
+      },
+      validateItems: (db) async {
+        // Every field as it was, and recorded like before.
+        expect(await db.select(db.meetings).get(), [
+          const v8.MeetingsData(
+            id: 'm1',
+            deleted: 0,
+            updatedAt: 1,
+            courseId: 'c1',
+            type: 'practice',
+            kind: 'weekly',
+            weekday: 4,
+            startMin: 600,
+            endMin: 705,
+            location: 'Sprinzak 27',
+            intervalWeeks: 2,
+            validFrom: '2026-10-22',
+            validUntil: '2027-01-14',
+            links: '[{"title":"Moodle","url":"https://example.com"}]',
+            panoptoGroup: 'ו',
+            notRecorded: 0,
+          ),
+        ]);
+        // A change waiting to sync still waits.
+        expect((await db.select(db.outbox).get()).single.rowId, 'm1');
       },
     );
   });

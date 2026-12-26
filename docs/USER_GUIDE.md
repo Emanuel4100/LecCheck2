@@ -210,6 +210,9 @@ Then:
   yours, it asks and remembers it. If you pasted a different link, it asks before replacing
   it. If nothing fits, it says why (not over yet, still processing, another group's
   recording…) and lets you **Pick a recording** from that day's.
+- A lecture, practice or lab that's never recorded: edit the course, tap it and turn on
+  **Never recorded**. LecCheck stops looking for its recordings; links it already has stay,
+  and you can still paste one.
 - Found links are marked **Found in Panopto** in the session. A link you paste always wins.
 - Removing a link asks what to do next: for a link you pasted, whether Panopto may fill in
   the recording; for one Panopto found, whether it was the wrong recording (**Put it back**

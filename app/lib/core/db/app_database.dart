@@ -48,7 +48,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   /// The newest schema this LecCheck knows.
-  static const currentVersion = 7;
+  static const currentVersion = 8;
 
   @override
   int get schemaVersion => currentVersion;
@@ -144,6 +144,9 @@ class AppDatabase extends _$AppDatabase {
         schema.sessionOverrides,
         schema.sessionOverrides.subject,
       );
+    },
+    from7To8: (m, schema) async {
+      await m.addColumn(schema.meetings, schema.meetings.notRecorded);
     },
   );
 

@@ -334,7 +334,8 @@ before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
    nothing and closes it. On every platform with reminders.
 4. **The Undo message on desktop** (built 2026-12-26): a small box in the bottom corner at the end side,
    as wide as its text. Phones stay as they are.
-5. **A meeting without a recording** ([plan](future/meeting-without-recording/PLAN.md)):
+5. **A meeting without a recording** (built 2026-12-26,
+   [plan](future/meeting-without-recording/PLAN.md)):
    the only database change (v8).
 6. **A shorter course page** ([plan](future/course-page/PLAN.md)).
 7. **A guest's data moving into an account**: checked end to end against a local server

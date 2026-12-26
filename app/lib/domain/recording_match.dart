@@ -412,6 +412,9 @@ enum SessionOutcome {
   removed,
   canceled,
 
+  /// Its meeting is set as never recorded.
+  notRecorded,
+
   /// Not over yet.
   notOver,
 
@@ -821,6 +824,9 @@ abstract final class RecordingMatcher {
       if (!s.hasEnded(now)) return SessionOutcome.notOver;
       if (s.isCanceled) return SessionOutcome.canceled;
       if (s.recordingUrl == '') return SessionOutcome.removed;
+      if (s.notRecorded && (s.recordingUrl == null || s.recordingAuto)) {
+        return SessionOutcome.notRecorded;
+      }
       return SessionOutcome.ownLink;
     }
 
@@ -927,18 +933,21 @@ abstract final class RecordingMatcher {
       s.hasEnded(now) && willWait(s);
 
   /// A session that will wait for a link once it's over: a class, not
-  /// canceled, without a link (pasted, found or removed).
+  /// canceled, of a meeting that is recorded, without a link (pasted, found
+  /// or removed).
   static bool willWait(Occurrence s) =>
       !s.isCanceled &&
+      !s.notRecorded &&
       s.type != SessionType.reception &&
       s.recordingUrl == null;
 
-  /// Sessions that may get a link: over, not canceled, real classes, and
+  /// Sessions that may get a link: over, not canceled, recorded classes, and
   /// either without a link or with one found automatically. A link cleared
   /// by hand is `''` and stays cleared.
   static bool _mayFill(Occurrence s, DateTime now) =>
       s.hasEnded(now) &&
       !s.isCanceled &&
+      !s.notRecorded &&
       s.type != SessionType.reception &&
       (s.recordingUrl == null || (s.recordingAuto && s.recordingUrl != ''));
 

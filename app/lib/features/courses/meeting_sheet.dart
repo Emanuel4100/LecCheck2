@@ -5,8 +5,10 @@ import '../../app/adaptive.dart';
 import '../../app/format.dart';
 import '../../app/labels.dart';
 import '../../app/providers.dart';
+import '../../app/recordings_controller.dart';
 import '../../app/widgets/weekday_row.dart';
 import '../../core/icons/lec_icons.dart';
+import '../../core/recordings/panopto_connection.dart';
 import '../../domain/local_date.dart';
 import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -44,6 +46,7 @@ class MeetingDraft {
     required this.validFrom,
     required this.validUntil,
     List<NamedLink> links = const [],
+    this.notRecorded = false,
   }) : location = TextEditingController(text: location),
        links = [for (final l in links) LinkDraft(l)];
 
@@ -60,6 +63,7 @@ class MeetingDraft {
     validFrom: m.validFrom,
     validUntil: m.validUntil,
     links: m.links,
+    notRecorded: m.notRecorded,
   );
 
   final String id;
@@ -74,6 +78,7 @@ class MeetingDraft {
   LocalDate? validFrom;
   LocalDate? validUntil;
   final List<LinkDraft> links;
+  bool notRecorded;
 
   bool get valid =>
       endMin > startMin && (kind == MeetingKind.weekly || date != null);
@@ -92,6 +97,7 @@ class MeetingDraft {
     validFrom: validFrom,
     validUntil: validUntil,
     links: [for (final l in links) ?l.toLink()],
+    notRecorded: notRecorded,
   );
 
   MeetingRule toRule(String courseId) => MeetingRule(
@@ -108,6 +114,7 @@ class MeetingDraft {
     validFrom: validFrom,
     validUntil: validUntil,
     links: [for (final l in links) ?l.toLink()],
+    notRecorded: notRecorded,
   );
 
   void dispose() {
@@ -205,7 +212,7 @@ Future<MeetingSheetResult?> showMeetingSheet(
 
 enum _Repeat { weekly, everyOtherWeek, everyOtherWeekFrom2, once }
 
-class _MeetingSheet extends StatefulWidget {
+class _MeetingSheet extends ConsumerStatefulWidget {
   const _MeetingSheet({
     required this.draft,
     required this.semester,
@@ -219,10 +226,10 @@ class _MeetingSheet extends StatefulWidget {
   final VoidCallback onChanged;
 
   @override
-  State<_MeetingSheet> createState() => _MeetingSheetState();
+  ConsumerState<_MeetingSheet> createState() => _MeetingSheetState();
 }
 
-class _MeetingSheetState extends State<_MeetingSheet> {
+class _MeetingSheetState extends ConsumerState<_MeetingSheet> {
   MeetingDraft get _draft => widget.draft;
   late final Set<int> _days = {_draft.weekday};
 
@@ -483,6 +490,23 @@ class _MeetingSheetState extends State<_MeetingSheet> {
               onChanged: _changed,
               addLabel: l.meetingLinks,
             ),
+            // Only means something where Panopto is searched, on this device
+            // or another one of the account.
+            if (d.type != SessionType.reception &&
+                (d.notRecorded ||
+                    ref.watch(panoptoProvider).status != PanoptoStatus.off ||
+                    (ref.watch(foundRecordingCountProvider).value ?? 0) > 0))
+              SwitchListTile.adaptive(
+                key: const ValueKey('never-recorded'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l.meetingNotRecorded),
+                subtitle: Text(l.meetingNotRecordedSubtitle),
+                value: d.notRecorded,
+                onChanged: (on) {
+                  d.notRecorded = on;
+                  _changed();
+                },
+              ),
             const SizedBox(height: 16),
             Row(
               children: [

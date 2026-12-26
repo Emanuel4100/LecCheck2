@@ -14,6 +14,9 @@
   what's missing (a day, the start or the end), and a time you left empty is skipped.
 - **After class**: the reminder has two buttons, Attended and Watch later. Watch later
   only closes it: nothing is marked, and the class waits under Needs marking.
+- **Never recorded**: a switch on each lecture, practice or lab for ones that aren't
+  recorded, so LecCheck stops looking for them in Panopto. Links already there stay, and
+  you can still paste one. It shows once Panopto is in use.
 - **Messages on a computer** ("Marked as Attended", Undo) are a small box in the bottom
   corner, as wide as their text, instead of a bar across the window.
 - **Undo goes after a few seconds**, on phones too. It used to stay until you pressed it.

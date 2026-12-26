@@ -1472,6 +1472,18 @@ abstract class AppLocalizations {
   /// **'Date'**
   String get date;
 
+  /// No description provided for @meetingNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Never recorded'**
+  String get meetingNotRecorded;
+
+  /// No description provided for @meetingNotRecordedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LecCheck won\'t look for its recordings in Panopto.'**
+  String get meetingNotRecordedSubtitle;
+
   /// No description provided for @startTime.
   ///
   /// In en, this message translates to:
@@ -5053,6 +5065,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The class is canceled.'**
   String get panoptoWhyCanceled;
+
+  /// No description provided for @panoptoWhyNotRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'This meeting is set as never recorded. You can change that when you edit the course.'**
+  String get panoptoWhyNotRecorded;
 
   /// No description provided for @panoptoWhyNoFolder.
   ///

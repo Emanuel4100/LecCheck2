@@ -25,6 +25,7 @@ class Occurrence {
     this.excluded = false,
     this.recordingAuto = false,
     this.subject = '',
+    this.notRecorded = false,
   });
 
   final String id;
@@ -67,6 +68,9 @@ class Occurrence {
   /// What the class was about, one line ("Chapter 3"), or ''.
   final String subject;
 
+  /// Its meeting is never recorded ([MeetingRule.notRecorded]).
+  final bool notRecorded;
+
   DateTime get start => date.at(startMin);
   DateTime get end => date.at(endMin);
 
@@ -99,7 +103,8 @@ class Occurrence {
       other.recordingUrl == recordingUrl &&
       other.recordingAuto == recordingAuto &&
       other.excluded == excluded &&
-      other.subject == subject;
+      other.subject == subject &&
+      other.notRecorded == notRecorded;
 
   @override
   int get hashCode => Object.hash(

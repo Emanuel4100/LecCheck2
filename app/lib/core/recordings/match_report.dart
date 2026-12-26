@@ -125,6 +125,7 @@ String sessionOutcomeText(SessionOutcome o) => switch (o) {
   SessionOutcome.ownLink => 'your link',
   SessionOutcome.removed => 'link removed',
   SessionOutcome.canceled => 'canceled',
+  SessionOutcome.notRecorded => 'meeting set as never recorded',
   SessionOutcome.notOver => 'not over',
   SessionOutcome.noRecording => 'nothing recorded at its time',
   SessionOutcome.processing => 'recording still processing',

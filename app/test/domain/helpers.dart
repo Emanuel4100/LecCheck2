@@ -31,6 +31,7 @@ MeetingRule weekly({
   String? validFrom,
   String? validUntil,
   String location = 'Room 101',
+  bool notRecorded = false,
 }) => MeetingRule(
   id: id,
   courseId: courseId,
@@ -43,6 +44,7 @@ MeetingRule weekly({
   validFrom: validFrom == null ? null : d(validFrom),
   validUntil: validUntil == null ? null : d(validUntil),
   location: location,
+  notRecorded: notRecorded,
 );
 
 MeetingRule once({

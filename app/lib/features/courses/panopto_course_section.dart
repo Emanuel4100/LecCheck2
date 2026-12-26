@@ -84,7 +84,9 @@ class PanoptoCourseSection extends ConsumerWidget {
             subtitle: Text(l.panoptoAskFolder),
           ),
         for (final q in questions)
-          if (meetings.where((m) => m.id == q.meetingId).firstOrNull
+          if (meetings
+                  .where((m) => m.id == q.meetingId && !m.notRecorded)
+                  .firstOrNull
               case final meeting?)
             _GroupQuestionCard(
               key: ValueKey(q.meetingId),
@@ -98,7 +100,13 @@ class PanoptoCourseSection extends ConsumerWidget {
               ),
             ),
         for (final m in meetings)
-          if ((groups[m.id] ?? '').isNotEmpty)
+          if (m.notRecorded)
+            ListTile(
+              leading: Icon(m.type.icon),
+              title: Text(label(m)),
+              subtitle: Text(l.meetingNotRecorded),
+            )
+          else if ((groups[m.id] ?? '').isNotEmpty)
             ListTile(
               leading: Icon(m.type.icon),
               title: Text(l.panoptoGroupChosen(label(m), groups[m.id]!)),

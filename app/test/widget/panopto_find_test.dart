@@ -376,6 +376,58 @@ void main() {
     expect((now.recordingUrl, now.recordingAuto), (other.viewerUrl, false));
   });
 
+  testWidgets('a meeting set as never recorded: the switch, the course page, '
+      'and Find says why', (tester) async {
+    final (container, repo, linker) = await _start(tester);
+    container.read(routerProvider).push('/course-editor?id=c1');
+    await _settle(tester);
+    final row = find.textContaining('Tuesday');
+    await tester.ensureVisible(row.first);
+    await _settle(tester);
+    await tester.tap(row.first);
+    await _settle(tester);
+    final toggle = find.byKey(const ValueKey('never-recorded'));
+    await tester.ensureVisible(toggle);
+    await _settle(tester);
+    await tester.tap(toggle);
+    await _settle(tester);
+    await tester.ensureVisible(find.text('Done'));
+    await _settle(tester);
+    await tester.tap(find.text('Done'));
+    await _settle(tester);
+    await tester.tap(find.text('Save'));
+    await _settle(tester);
+    final data = await tester.runAsync(() => repo.loadSemesterData('sem'));
+    expect(data!.meetings.single.notRecorded, isTrue);
+
+    container.read(routerProvider).go('/courses/c1');
+    await _settle(tester);
+    expect(find.text('Never recorded'), findsOneWidget);
+    // No group to choose for it.
+    expect(find.text('Choose group'), findsNothing);
+
+    container.read(routerProvider).go('/today');
+    await _settle(tester);
+    linker.answer = (_) async =>
+        const SessionCheck(outcome: SessionOutcome.notRecorded);
+    await _openSheet(tester, container);
+    await _tapFind(tester);
+    expect(find.textContaining('set as never recorded'), findsOneWidget);
+  });
+
+  testWidgets('without Panopto the meeting has no such switch', (tester) async {
+    final (container, _, _) = await _start(tester, connected: false);
+    container.read(routerProvider).push('/course-editor?id=c1');
+    await _settle(tester);
+    final row = find.textContaining('Tuesday');
+    await tester.ensureVisible(row.first);
+    await _settle(tester);
+    await tester.tap(row.first);
+    await _settle(tester);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.byKey(const ValueKey('never-recorded')), findsNothing);
+  });
+
   testWidgets('course page: Change switches the meeting to another group', (
     tester,
   ) async {

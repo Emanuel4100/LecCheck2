@@ -118,8 +118,8 @@ void main() {
   void breakLastStep() => raw(
     file,
     (db) => db.execute(
-      "ALTER TABLE session_overrides ADD COLUMN subject TEXT NOT NULL "
-      "DEFAULT ''",
+      'ALTER TABLE meetings ADD COLUMN not_recorded INTEGER NOT NULL '
+      'DEFAULT 0',
     ),
   );
 

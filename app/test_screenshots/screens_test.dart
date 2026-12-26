@@ -874,6 +874,28 @@ void main() {
     }
   }
 
+  // Where Panopto is in use, a meeting can be set as never recorded.
+  for (final locale in ['en', 'he']) {
+    testWidgets('Meeting, never recorded · $locale', (tester) async {
+      final c = await _pumpApp(
+        tester,
+        locale: locale,
+        mode: ThemeMode.light,
+        overrides: [
+          foundRecordingCountProvider.overrideWith((ref) => Stream.value(3)),
+        ],
+      );
+      await _go(tester, c, '/course-editor?id=calc');
+      await _openFirstMeeting(tester);
+      final toggle = find.byKey(const ValueKey('never-recorded'));
+      await tester.ensureVisible(toggle);
+      await _settle(tester);
+      await tester.tap(toggle);
+      await _settle(tester);
+      await _shot(tester, '${locale}_light_meeting_never_recorded');
+    });
+  }
+
   // A color of the user's own makes a whole look too (the system's accent
   // does the same).
   for (final (name, color) in [('orange', 0xFFF0623A), ('gray', 0xFF808080)]) {
