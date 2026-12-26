@@ -530,6 +530,18 @@ abstract class AppLocalizations {
   /// **'Choose the days and the hours. Several days at the same hours? Choose them all. None? Skip.'**
   String get builderMeetingsBody;
 
+  /// No description provided for @builderDaysMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least one day'**
+  String get builderDaysMissing;
+
+  /// No description provided for @builderTimeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a time'**
+  String get builderTimeMissing;
+
   /// No description provided for @builderAddTime.
   ///
   /// In en, this message translates to:

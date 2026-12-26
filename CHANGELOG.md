@@ -9,6 +9,8 @@
 - **Choosing a theme**: Settings → Appearance shows every theme at once, each as a small
   picture of LecCheck.
 - **Course colors** are the same in every theme; the theme's color no longer shifts them.
+- **Add course**: Next no longer turns gray when a class time is half filled in. It shows
+  what's missing (a day, the start or the end), and a time you left empty is skipped.
 
 ## 2.5.0-beta — 2026-12-26
 

@@ -231,7 +231,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get builderCodeBody =>
-      'לפיו LecCheck מוצא את ההקלטות של הקורס ב־Panopto. לא יודעים? דלגו: אפשר להוסיף אותו אחר כך.';
+      'לפיו LecCheck מוצא את ההקלטות של הקורס ב־Panopto. לא יודע? דלג: אפשר להוסיף אותו אחר כך.';
 
   @override
   String get builderLecturesTitle => 'מתי ההרצאות?';
@@ -244,16 +244,22 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get builderMeetingsBody =>
-      'בחרו ימים ושעות. כמה ימים באותן שעות? בחרו את כולם. אין? דלגו.';
+      'בחר ימים ושעות. כמה ימים באותן שעות? בחר את כולם. אין? דלג.';
 
   @override
-  String get builderAddTime => 'הוספת מועד';
+  String get builderDaysMissing => 'בחר לפחות יום אחד';
+
+  @override
+  String get builderTimeMissing => 'בחר שעה';
+
+  @override
+  String get builderAddTime => 'הוסף מועד';
 
   @override
   String get builderAnotherTime => 'מועד נוסף';
 
   @override
-  String get builderYourWeek => 'השבוע שלכם עד עכשיו';
+  String get builderYourWeek => 'השבוע שלך עד עכשיו';
 
   @override
   String builderDoneTitle(String name) {
@@ -262,16 +268,16 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get builderDoneBody =>
-      'הוסיפו את הקורס הבא, או סיימו כאן: תמיד אפשר להוסיף עוד מ„קורסים”.';
+      'הוסף את הקורס הבא, או סיים כאן: תמיד אפשר להוסיף עוד מ„קורסים”.';
 
   @override
-  String get builderAnother => 'הוספת קורס נוסף';
+  String get builderAnother => 'הוסף קורס נוסף';
 
   @override
   String get builderFinish => 'זהו, סיימתי';
 
   @override
-  String get builderEditDetails => 'עריכת פרטים';
+  String get builderEditDetails => 'ערוך פרטים';
 
   @override
   String get semesterName => 'שם הסמסטר';
@@ -801,7 +807,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String noMeetingsBody(String name) {
-    return '$name לא יופיע בבית ובשבוע עד שתוסיפו לו הרצאה, תרגול או מעבדה.';
+    return '$name לא יופיע בבית ובשבוע עד שתוסיף לו הרצאה, תרגול או מעבדה.';
   }
 
   @override

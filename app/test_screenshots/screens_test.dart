@@ -486,6 +486,32 @@ void main() {
     await _shot(tester, 'en_light_get_started');
   });
 
+  for (final locale in ['en', 'he']) {
+    testWidgets('course builder, what is missing · $locale', (tester) async {
+      final c = await _pumpApp(tester, locale: locale, mode: ThemeMode.light);
+      await _go(tester, c, '/course-builder');
+      await tester.enterText(
+        find.byType(TextField),
+        locale == 'he' ? 'אלגברה' : 'Algebra',
+      );
+      await _settle(tester);
+      final next = find.descendant(
+        of: find.byType(SafeArea).last,
+        matching: find.byType(FilledButton),
+      );
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(next);
+        await _settle(tester);
+      }
+      // A room only: no day, no hours.
+      await tester.enterText(find.byType(TextField), '201');
+      await _settle(tester);
+      await tester.tap(next);
+      await _settle(tester);
+      await _shot(tester, '${locale}_light_course_builder_missing');
+    });
+  }
+
   testWidgets('course builder', (tester) async {
     final c = await _pumpApp(tester, locale: 'en', mode: ThemeMode.light);
     await _go(tester, c, '/course-builder');

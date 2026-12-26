@@ -327,7 +327,7 @@ before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
 
 1. **Themes as full looks** ([plan](future/theme-looks/PLAN.md)): Paper, Lagoon, Forest,
    Blossom and Grape, picked by the owner on 2026-12-26.
-2. **Add course's gray button**: with a half-filled time it stays clickable and points at
+2. **Add course's gray button** (built 2026-12-26): with a half-filled time it stays clickable and points at
    what's missing (days, start, end); a time left completely empty is ignored. The
    builder's Hebrew addresses one student, like the rest.
 3. **After-class notification**: only Attended and Watch later; Watch later marks

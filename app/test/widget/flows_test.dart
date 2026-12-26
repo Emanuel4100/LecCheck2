@@ -868,8 +868,8 @@ void main() {
       await tapNext();
 
       expect(find.text('When are its lectures?'), findsOneWidget);
-      // A lecture time waits for its day and hours.
-      expect(next().onPressed, isNull);
+      // A lecture time waits for its day and hours: until then, Skip.
+      expect(find.text('Skip'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('weekday-1')));
       await tester.tap(find.byKey(const ValueKey('weekday-3')));
       await _settle(tester);
@@ -1053,6 +1053,76 @@ void main() {
       ))!;
       expect(courses.map((c) => c.name), contains('Seminar'));
       expect(meetings.where((m) => m.courseId != 'c1'), isEmpty);
+    });
+
+    testWidgets('a half-filled time says what is missing; an untouched one '
+        'is skipped', (tester) async {
+      final (container, db) = await _start(tester);
+      await openBuilder(tester, container);
+      await tester.enterText(find.byType(TextField), 'Lab');
+      await _settle(tester);
+      await tapNext(tester);
+      await tapNext(tester);
+
+      // The lecture time waiting to be filled in, left as it is: Skip.
+      Finder button(String label) => find.widgetWithText(FilledButton, label);
+      expect(button('Skip'), findsOneWidget);
+      await tapNext(tester);
+      expect(find.text('Does it have practices?'), findsOneWidget);
+      await tapNext(tester);
+
+      // Labs: several times, the first with a day only.
+      expect(find.text('And labs?'), findsOneWidget);
+      Future<void> add(String label) async {
+        final b = find.text(label);
+        await tester.ensureVisible(b);
+        await _settle(tester);
+        await tester.tap(b);
+        await _settle(tester);
+      }
+
+      await add('Add a time');
+      await tester.tap(find.byKey(const ValueKey('weekday-1')));
+      await _settle(tester);
+      for (var i = 0; i < 3; i++) {
+        await add('Another time');
+      }
+      expect(find.text('Choose a time'), findsNothing);
+      final first = find.byKey(const ValueKey('weekday-1')).first;
+      expect(first.hitTestable(), findsNothing);
+
+      await tapNext(tester);
+      expect(find.text('And labs?'), findsOneWidget);
+      // Scrolled back to it: start and end are missing, the day isn't, and
+      // the untouched times say nothing.
+      expect(first.hitTestable(), findsOneWidget);
+      expect(find.text('Choose a time'), findsNWidgets(2));
+      expect(find.text('Choose at least one day'), findsNothing);
+
+      // Hours, but no day any more: said right away, as it was pointed out.
+      await tester.tap(first);
+      await _settle(tester);
+      expect(find.text('Choose at least one day'), findsOneWidget);
+      for (final label in ['Start', 'End']) {
+        await tester.tap(find.widgetWithText(InputDecorator, label).first);
+        await _settle(tester);
+        await tester.tap(find.text('OK'));
+        await _settle(tester);
+      }
+      await tapNext(tester);
+      expect(find.text('Choose at least one day'), findsOneWidget);
+      expect(find.text('Choose a time'), findsNothing);
+
+      await tester.tap(first);
+      await _settle(tester);
+      expect(find.text('Choose at least one day'), findsNothing);
+      await tapNext(tester);
+      expect(find.text('Lab is in your timetable'), findsOneWidget);
+      final meetings = await tester.runAsync(
+        () => db.select(db.meetings).get(),
+      );
+      final added = meetings!.where((m) => m.courseId != 'c1').toList();
+      expect(added.map((m) => (m.type, m.weekday)), [('lab', 1)]);
     });
 
     testWidgets('closing with a course half done asks first', (tester) async {

@@ -92,6 +92,8 @@
   "builderPracticesTitle": "Does it have practices?",
   "builderLabsTitle": "And labs?",
   "builderMeetingsBody": "Choose the days and the hours. Several days at the same hours? Choose them all. None? Skip.",
+  "builderDaysMissing": "Choose at least one day",
+  "builderTimeMissing": "Choose a time",
   "builderAddTime": "Add a time",
   "builderAnotherTime": "Another time",
   "builderYourWeek": "Your week so far",

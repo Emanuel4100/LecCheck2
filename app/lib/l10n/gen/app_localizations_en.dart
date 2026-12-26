@@ -250,6 +250,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose the days and the hours. Several days at the same hours? Choose them all. None? Skip.';
 
   @override
+  String get builderDaysMissing => 'Choose at least one day';
+
+  @override
+  String get builderTimeMissing => 'Choose a time';
+
+  @override
   String get builderAddTime => 'Add a time';
 
   @override

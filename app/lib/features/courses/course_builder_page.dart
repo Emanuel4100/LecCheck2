@@ -8,6 +8,7 @@ import '../../app/adaptive.dart';
 import '../../app/format.dart';
 import '../../app/providers.dart';
 import '../../app/theme/colors.dart';
+import '../../app/theme/motion.dart';
 import '../../app/widgets/mini_week.dart';
 import '../../app/widgets/weekday_row.dart';
 import '../../core/db/schedule_repository.dart';
@@ -47,8 +48,22 @@ class _Slot {
   bool everyOtherWeek = false;
   final room = TextEditingController();
 
+  /// Its card, to scroll to.
+  final card = GlobalKey();
+
+  /// Next was pressed with this half filled in: its card says what's missing.
+  bool showMissing = false;
+
   bool get complete =>
       days.isNotEmpty && start != null && end != null && end! > start!;
+
+  /// Nothing in it yet: skipped, as if it weren't there.
+  bool get untouched =>
+      days.isEmpty &&
+      start == null &&
+      end == null &&
+      !everyOtherWeek &&
+      room.text.trim().isEmpty;
 }
 
 class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
@@ -165,6 +180,7 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
   /// The last step's Add course: asks first when the course has no
   /// meetings, which would show it nowhere.
   Future<void> _next() async {
+    if (_saving || _pointOutMissing()) return;
     if (_step != _Step.labs) return _go(_Step.values[_step.index + 1]);
     if (!_hasMeetings) {
       final save = await confirmNoMeetings(context, _name.text.trim());
@@ -180,6 +196,32 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
       }
     }
     await _save();
+  }
+
+  /// Whether this step has a time that's half filled in. Those cards then say
+  /// what's missing, and the first one scrolls into view.
+  bool _pointOutMissing() {
+    final missing = [
+      for (final s in _slots[_typeSteps[_step]] ?? const <_Slot>[])
+        if (!s.complete && !s.untouched) s,
+    ];
+    if (missing.isEmpty) return false;
+    setState(() {
+      for (final s in missing) {
+        s.showMissing = true;
+      }
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final card = missing.first.card.currentContext;
+      if (card == null || !card.mounted) return;
+      Scrollable.ensureVisible(
+        card,
+        alignment: 0.1,
+        duration: AppMotion.of(card).medium,
+        curve: Curves.easeOutCubic,
+      );
+    });
+    return true;
   }
 
   /// ✕, or Back on the first step: asks before dropping a course that
@@ -251,15 +293,14 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
 
     final canNext = switch (_step) {
       _Step.name => _name.text.trim().isNotEmpty,
-      _Step.code => true,
-      _Step.lectures ||
-      _Step.practices ||
-      _Step.labs => slots.every((s) => s.complete) && !_saving,
+      // Never gray: pressed too early, it says what's missing.
+      _Step.code || _Step.lectures || _Step.practices || _Step.labs => true,
       _Step.done => false,
     };
     final nextLabel = switch (_step) {
       _Step.code when _code.text.trim().isEmpty => l.skip,
-      _Step.lectures || _Step.practices when slots.isEmpty => l.skip,
+      _Step.lectures ||
+      _Step.practices when slots.every((s) => s.untouched) => l.skip,
       _Step.labs => l.addCourse,
       _ => l.next,
     };
@@ -322,7 +363,7 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
         const SizedBox(height: 16),
         for (final slot in slots)
           _SlotCard(
-            key: ObjectKey(slot),
+            key: slot.card,
             slot: slot,
             days: _orderedDays(semester),
             onChanged: () => setState(() {}),
@@ -409,10 +450,14 @@ class _CourseBuilderPageState extends ConsumerState<CourseBuilderPage> {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
+            // Not a lazy list: a card out of view can be scrolled to.
+            child: SingleChildScrollView(
               key: ValueKey(_step),
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-              children: content,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: content,
+              ),
             ),
           ),
         ),
@@ -488,7 +533,11 @@ class _SlotCard extends StatelessWidget {
           decoration: InputDecoration(
             labelText: label,
             prefixIcon: const Icon(LecIcons.time),
-            errorText: !start && badEnd ? l.endAfterStartError : null,
+            errorText: !start && badEnd
+                ? l.endAfterStartError
+                : value == null && slot.showMissing
+                ? l.builderTimeMissing
+                : null,
           ),
           child: Text(value == null ? l.timetableChoose : fmt.time(value)),
         ),
@@ -512,6 +561,19 @@ class _SlotCard extends StatelessWidget {
                 },
               ),
             ),
+            if (slot.showMissing && slot.days.isEmpty)
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
+                  child: Text(
+                    l.builderDaysMissing,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+              ),
             const SizedBox(height: 12),
             Padding(
               padding: const EdgeInsetsDirectional.only(end: 8),
@@ -529,6 +591,7 @@ class _SlotCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(end: 8),
               child: TextField(
                 controller: slot.room,
+                onChanged: (_) => onChanged(),
                 decoration: InputDecoration(
                   labelText: l.location,
                   prefixIcon: const Icon(LecIcons.location),
