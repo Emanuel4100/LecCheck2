@@ -474,6 +474,9 @@ void main() {
     await tester.tap(next);
     await _settle(tester);
     await _shot(tester, 'en_light_timetable_import');
+    await tester.tap(find.text('Calculus 1'));
+    await _settle(tester);
+    await _shot(tester, 'en_light_timetable_course');
   });
 
   testWidgets('the import guide, in Hebrew and dark', (tester) async {
@@ -491,6 +494,27 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 1450));
     await _shot(tester, 'he_dark_timetable_answer');
+
+    // An answer that can't be read, then one with gaps, to its end.
+    await tester.enterText(find.byType(TextField), '{"courses": 1}');
+    await _settle(tester);
+    await _shot(tester, 'he_dark_timetable_unreadable');
+    await tester.enterText(
+      find.byType(TextField),
+      timetableExample
+          .replaceAll('Calculus 1', 'חדו"א 1')
+          .replaceAll('Calc', 'חדו"א')
+          .replaceAll('"code": "104031",', '')
+          .replaceAll('Winter break', 'חופשת חורף')
+          .replaceAll(', "firstWeek": 2', ''),
+    );
+    await _settle(tester);
+    await tester.tap(find.byType(FilledButton).last);
+    await _settle(tester);
+    await _shot(tester, 'he_dark_timetable_check');
+    await tester.drag(find.byType(ListView), const Offset(0, -2000));
+    await _settle(tester);
+    await _shot(tester, 'he_dark_timetable_check_end');
   });
 
   testWidgets('classes that already happened', (tester) async {

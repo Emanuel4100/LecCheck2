@@ -1,7 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -76,13 +75,9 @@ class _SemesterFormPageState extends ConsumerState<SemesterFormPage> {
     // Locale-aware defaults: Israeli week (Sun–Thu) for Hebrew.
     final hebrew = Localizations.localeOf(context).languageCode == 'he';
     _inIsrael = hebrew;
-    FlutterTimezone.getLocalTimezone().then((zone) {
-      final israel = const {
-        'Asia/Jerusalem',
-        'Asia/Tel_Aviv',
-      }.contains(zone.identifier);
+    deviceInIsrael().then((israel) {
       if (israel && mounted) setState(() => _inIsrael = true);
-    }, onError: (Object _) {});
+    });
     _name.text = AppLocalizations.of(context).semesterDefaultName;
     _weekStart = hebrew ? DateTime.sunday : DateTime.monday;
     _days = hebrew ? {7, 1, 2, 3, 4} : {1, 2, 3, 4, 5};
@@ -291,11 +286,7 @@ class _SemesterFormPageState extends ConsumerState<SemesterFormPage> {
                   initialValue: _weekStart,
                   decoration: InputDecoration(labelText: l.weekStartsOn),
                   items: [
-                    for (final d in const [
-                      DateTime.saturday,
-                      DateTime.sunday,
-                      DateTime.monday,
-                    ])
+                    for (final d in SemesterInfo.weekStarts)
                       DropdownMenuItem(
                         value: d,
                         child: Text(fmt.isoWeekdayName(d)),

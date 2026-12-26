@@ -4,11 +4,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/app/format.dart';
+import 'package:leccheck/app/providers.dart';
 import 'package:leccheck/app/theme/app_theme.dart';
 import 'package:leccheck/app/theme/colors.dart';
 import 'package:leccheck/app/widgets/mini_week.dart';
 import 'package:leccheck/core/backup/timetable_import.dart';
 import 'package:leccheck/core/icons/lec_icons.dart';
+import 'package:leccheck/domain/local_date.dart';
+import 'package:leccheck/domain/schedule_types.dart';
 import 'package:leccheck/features/settings/timetable_import_page.dart';
 import 'package:leccheck/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +27,10 @@ Map<String, dynamic> _lecture(Map<String, dynamic> json) =>
     ((json['courses'] as List).first as Map<String, dynamic>)['meetings'][0]
         as Map<String, dynamic>;
 
+/// "10:00–12:00", with the marks that keep it in order in Hebrew.
+String _time(double from, double to) =>
+    Fmt('en', use24h: true).timeRange((from * 60).round(), (to * 60).round());
+
 final _replyBox = find.widgetWithText(TextField, "Chatbot's reply");
 
 /// The clipboard, as the page sees it.
@@ -35,6 +42,7 @@ Future<void> _open(
   WidgetTester tester, {
   bool moving = false,
   String locale = 'en',
+  SemesterInfo? into,
 }) async {
   if (!moving) {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
@@ -59,6 +67,10 @@ Future<void> _open(
   );
   await tester.pumpWidget(
     ProviderScope(
+      // No database: only which semesters there are matters here.
+      overrides: [
+        semestersProvider.overrideWith((ref) => Stream.value([?into])),
+      ],
       child: MaterialApp(
         theme: AppTheme.build(
           preset: ThemePreset.paper,
@@ -72,10 +84,11 @@ Future<void> _open(
         locale: Locale(locale),
         builder: (context, child) =>
             FmtScope(fmt: Fmt(locale, use24h: true), child: child!),
-        home: const TimetableImportPage(),
+        home: TimetableImportPage(semesterId: into?.id),
       ),
     ),
   );
+  await tester.pump();
 }
 
 Future<void> _next(WidgetTester tester) async {
@@ -112,7 +125,7 @@ void main() {
     }
     await tester.tap(find.text('Copy instructions'));
     await tester.pump();
-    expect(_clipboard, timetablePrompt);
+    expect(_clipboard, timetableInstructions());
 
     await _next(tester);
     expect(find.text('Bring back its answer'), findsOneWidget);
@@ -143,20 +156,104 @@ void main() {
     await tester.tap(find.text('Paste the answer'));
     await tester.pumpAndSettle();
     expect(find.text('Check it'), findsOneWidget);
-    // The name is isolated, so a name ending in a letter or digit of the
-    // other direction keeps the count after it ("חדו\"א I: 3 מפגשים").
-    expect(find.text('${isolated('Calculus 1')}: 4 meetings'), findsOneWidget);
+    expect(find.widgetWithText(ExpansionTile, 'Calculus 1'), findsOneWidget);
+    expect(find.text('4 meetings'), findsOneWidget);
     expect(_canAdd(tester), isTrue);
   });
 
-  testWidgets('an answer that cannot be read says what to ask', (tester) async {
+  testWidgets('an answer that can\'t be read: a message to the chatbot', (
+    tester,
+  ) async {
     await _open(tester);
     await _next(tester);
     await _next(tester);
-    await tester.enterText(_replyBox, 'Sorry, I can only describe it.');
+    // It asked something, or only described the timetable.
+    await tester.enterText(_replyBox, 'Which practice group is yours?');
     await tester.pump();
-    expect(find.textContaining("can't be imported"), findsOneWidget);
-    expect(find.textContaining('Write the whole file again'), findsOneWidget);
+    expect(find.textContaining("There's no file in this answer"), findsOne);
+    await tester.tap(find.text('Copy a message to the chatbot'));
+    await tester.pump();
+    expect(_clipboard, startsWith('Write the file now'));
+
+    // A file with something wrong: the message says what.
+    await tester.enterText(
+      _replyBox,
+      timetableExample.replaceFirst('"courses"', '"classes"'),
+    );
+    await tester.pump();
+    expect(find.textContaining("LecCheck can't read this answer"), findsOne);
+    await tester.tap(find.text('Copy a message to the chatbot'));
+    await tester.pump();
+    expect(_clipboard, contains('The problem: No courses.'));
+    expect(_clipboard, contains('Write the whole file again'));
+  });
+
+  testWidgets('back from the chatbot, its answer is next: once', (
+    tester,
+  ) async {
+    Future<void> away() async {
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
+    }
+
+    await _open(tester);
+    await _next(tester);
+    // Leaving for anything else changes nothing.
+    await away();
+    expect(find.text('Send it to a chatbot'), findsOneWidget);
+
+    await tester.tap(find.text('Gemini'));
+    await tester.pump();
+    expect(_clipboard, timetableInstructions());
+    await away();
+    expect(find.text('Bring back its answer'), findsOneWidget);
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    await away();
+    expect(find.text('Send it to a chatbot'), findsOneWidget);
+  });
+
+  testWidgets('the instructions are in the app\'s language', (tester) async {
+    await _open(tester, locale: 'he');
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(LecIcons.copy).last);
+    await tester.pump();
+    expect(_clipboard, timetableInstructions(language: 'Hebrew'));
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('courses for a semester that exists: nothing else is asked', (
+    tester,
+  ) async {
+    final into = SemesterInfo(
+      id: 'mine',
+      name: 'Autumn',
+      start: LocalDate(2026, 10, 18),
+      end: LocalDate(2027, 1, 22),
+    );
+    await _open(tester, into: into);
+    await _next(tester);
+    await tester.tap(find.text('Copy instructions'));
+    await tester.pump();
+    expect(_clipboard, timetableInstructions(semester: into));
+    await _next(tester);
+    _clipboard = timetableExample;
+    await tester.tap(find.text('Paste the answer'));
+    await tester.pumpAndSettle();
+    // Its days off and holidays are its own.
+    expect(find.text('Autumn'), findsOneWidget);
+    expect(find.text('Winter break'), findsNothing);
+    expect(find.byType(SwitchListTile), findsNothing);
+    expect(find.widgetWithText(FilledButton, 'Add courses'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
   testWidgets('pasting the instructions back says where they go', (
@@ -165,7 +262,7 @@ void main() {
     await _open(tester);
     await _next(tester);
     await _next(tester);
-    _clipboard = timetablePrompt;
+    _clipboard = timetableInstructions();
     await tester.tap(find.text('Paste the answer'));
     await tester.pumpAndSettle();
     expect(find.text('Check it'), findsNothing);
@@ -173,7 +270,7 @@ void main() {
       find.textContaining("These are LecCheck's instructions"),
       findsOneWidget,
     );
-    expect(find.textContaining('Write the whole file again'), findsNothing);
+    expect(find.text('Copy a message to the chatbot'), findsNothing);
     expect(
       tester
           .widget<FilledButton>(find.widgetWithText(FilledButton, 'Next'))
@@ -242,6 +339,106 @@ void main() {
 
     expect(day, findsOneWidget);
     expect(_canAdd(tester), isTrue);
+  });
+
+  testWidgets('a course opens to everything the chatbot wrote', (tester) async {
+    await _pump(tester, timetableExample);
+    expect(find.text('Dr. Dana Levi'), findsNothing);
+    await tester.tap(find.text('Calculus 1'));
+    await tester.pumpAndSettle();
+    for (final text in [
+      'Lecture · Sunday',
+      'Practice · Tuesday',
+      '${_time(14, 15.5)} · Every other week, from week 2',
+      'Reception hours · Wednesday',
+      '104031',
+      'Dr. Dana Levi',
+      'Noam Katz',
+      'Teaching assistant',
+      'Course website',
+    ]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    expect(find.textContaining('zoom.us/j/123456789'), findsOneWidget);
+    expect(find.textContaining('dana@example.edu'), findsOneWidget);
+    expect(find.textContaining('Until Dec 16'), findsOneWidget);
+    expect(find.textContaining('80% · Practice'), findsOneWidget);
+  });
+
+  testWidgets('a course without a name is typed in', (tester) async {
+    await _pump(
+      tester,
+      _reply((j) => ((j['courses'] as List).first as Map).remove('name')),
+    );
+    expect(_canAdd(tester), isFalse);
+    final name = find.widgetWithText(TextFormField, 'Course name');
+    // Which course it is.
+    expect(find.text('Lecture · Sunday ${_time(10, 12)}'), findsOneWidget);
+    await tester.enterText(name, 'Calculus');
+    await tester.pump();
+    expect(name, findsOneWidget);
+    expect(find.widgetWithText(ExpansionTile, 'Calculus'), findsOneWidget);
+    expect(_canAdd(tester), isTrue);
+  });
+
+  testWidgets('every other week: from which week, if it wasn\'t said', (
+    tester,
+  ) async {
+    await _pump(tester, _reply((j) => _lecture(j)['everyOtherWeek'] = true));
+    expect(find.text('Classes every other week'), findsOneWidget);
+    // Optional: from the first week, unless changed.
+    expect(_canAdd(tester), isTrue);
+    await tester.tap(find.text('Every other week, from week 1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Every other week, from week 2').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ExpansionTile, 'Calculus 1'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(
+        '${_time(10, 12)} · Taub 2 · Every other week, from week 2',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a last class before the semester is asked about', (
+    tester,
+  ) async {
+    await _pump(tester, _reply((j) => _lecture(j)['lastDate'] = '2026-10-01'));
+    expect(find.text('Last class'), findsOneWidget);
+    expect(find.text("Not within the semester's dates"), findsOneWidget);
+    expect(_canAdd(tester), isFalse);
+  });
+
+  testWidgets('days off can be left out; holidays follow the language', (
+    tester,
+  ) async {
+    bool holidays() =>
+        tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
+    await _pump(tester, timetableExample);
+    final dayOff = find.widgetWithText(CheckboxListTile, 'Winter break');
+    expect(tester.widget<CheckboxListTile>(dayOff).value, isTrue);
+    await tester.tap(dayOff);
+    await tester.pump();
+    expect(tester.widget<CheckboxListTile>(dayOff).value, isFalse);
+    expect(_canAdd(tester), isTrue);
+
+    expect(holidays(), isFalse);
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pump();
+    expect(holidays(), isTrue);
+
+    await tester.pumpWidget(const SizedBox());
+    await _open(tester, locale: 'he');
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pumpAndSettle();
+    }
+    _clipboard = timetableExample;
+    await tester.tap(find.byIcon(LecIcons.paste).last);
+    await tester.pumpAndSettle();
+    expect(holidays(), isTrue);
   });
 
   group('the moving pictures', () {
@@ -326,7 +523,7 @@ void main() {
       await tester.tap(find.text('Paste the answer'));
       await tester.pump(const Duration(seconds: 2));
       await tester.pump(const Duration(seconds: 2));
-      expect(find.textContaining("can't be imported"), findsOneWidget);
+      expect(find.textContaining("There's no file"), findsOneWidget);
       expect(tester.hasRunningAnimations, isFalse);
       await tester.tap(find.byTooltip('Clear'));
       await tester.pump(const Duration(seconds: 2));

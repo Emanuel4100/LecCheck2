@@ -7,13 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../app/adaptive.dart';
-import '../../app/format.dart';
-import '../../app/labels.dart';
 import '../../app/providers.dart';
-import '../../app/theme/colors.dart';
-import '../../app/theme/motion.dart';
-import '../../app/widgets/mini_week.dart';
 import '../../core/backup/snapshot_service.dart';
 import '../../core/backup/timetable_import.dart';
 import '../../core/icons/lec_icons.dart';
@@ -22,6 +16,8 @@ import '../../domain/schedule_types.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../onboarding/first_run.dart';
 import '../session/session_actions.dart';
+import 'holidays_sheet.dart';
+import 'timetable_check.dart';
 import 'timetable_sketches.dart';
 
 /// Import a timetable through the user's own chatbot, as a wizard: a
@@ -52,20 +48,39 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
   final _text = TextEditingController();
   var _step = _Step.picture;
   TimetableDraft? _draft;
-  String? _error;
 
-  /// What was pasted is LecCheck's instructions, not the chatbot's answer.
-  bool _pastedInstructions = false;
+  /// Why the answer can't be read.
+  FormatException? _error;
   bool _saving = false;
 
+  /// A chatbot was opened from here: coming back goes on to its answer, once.
+  bool _awaiting = false;
+  late final _lifecycle = AppLifecycleListener(onResume: _back);
+
+  /// Whether to add the usual Jewish and Israeli days off to a new semester:
+  /// as in the semester form, until the user chooses.
+  bool? _holidays;
+  bool _inIsrael = false;
+
   /// Every field the check step has asked for, as (kind, course, meeting),
-  /// and the courses the chatbot wrote without a number. Kept here, for the
-  /// draft, so a field stays when the user goes Back and Next again.
+  /// and what the chatbot left out that's optional. Kept here, for the draft,
+  /// so a field stays when the user goes Back and Next again.
   final _asked = <(TimetableGapKind, int?, int?)>{};
   List<int> _missingCodes = const [];
+  List<(int, int)> _missingWeeks = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+    deviceInIsrael().then((israel) {
+      if (israel && mounted) setState(() => _inIsrael = true);
+    });
+  }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _text.dispose();
     super.dispose();
   }
@@ -79,28 +94,44 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     _step = step;
   });
 
+  /// The semester the courses go into, if not a new one.
+  SemesterInfo? get _into => ref
+      .read(semestersProvider)
+      .value
+      ?.firstWhereOrNull((s) => s.id == widget.semesterId);
+
+  /// What the chatbot is told, in the app's language.
+  String get _instructions => timetableInstructions(
+    language: switch (Localizations.localeOf(context).languageCode) {
+      'he' => 'Hebrew',
+      _ => 'English',
+    },
+    semester: _into,
+  );
+
+  /// Back in LecCheck after opening a chatbot.
+  void _back() {
+    if (!_awaiting || !mounted) return;
+    _awaiting = false;
+    if (_step == _Step.chatbot) _go(_Step.answer);
+  }
+
   void _read(String text) {
     setState(() {
       _draft = null;
       _landed = false;
       _error = null;
-      _pastedInstructions = false;
       _asked.clear();
       _missingCodes = const [];
+      _missingWeeks = const [];
       if (text.trim().isEmpty) return;
       try {
         final draft = _draft = TimetableDraft.read(text);
-        final into = ref
-            .read(semestersProvider)
-            .value
-            ?.firstWhereOrNull((s) => s.id == widget.semesterId);
-        if (into != null) draft.addTo(into);
+        if (_into case final into?) draft.addTo(into);
         _missingCodes = draft.coursesWithoutCode.toList();
-      } on PastedInstructions catch (e) {
-        _error = e.message;
-        _pastedInstructions = true;
+        _missingWeeks = draft.meetingsWithoutFirstWeek.toList();
       } on FormatException catch (e) {
-        _error = e.message;
+        _error = e;
       }
     });
   }
@@ -118,23 +149,39 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     if (_draft != null) _go(_Step.check);
   }
 
-  Future<void> _copy() async {
-    final l = AppLocalizations.of(context);
+  /// Copies [text] for the chat, and says so.
+  Future<void> _copy(String text, String copied) async {
     final messenger = ScaffoldMessenger.of(context);
-    await Clipboard.setData(const ClipboardData(text: timetablePrompt));
-    messenger.showSnackBar(SnackBar(content: Text(l.timetableWizCopied)));
+    await Clipboard.setData(ClipboardData(text: text));
+    messenger.showSnackBar(SnackBar(content: Text(copied)));
   }
+
+  Future<void> _copyInstructions() =>
+      _copy(_instructions, AppLocalizations.of(context).timetableWizCopied);
 
   /// Copies the instructions, then opens the chatbot to paste them in.
   Future<void> _openChatbot(String url) async {
-    await _copy();
-    if (mounted) await openUrl(url, context: context);
+    await _copyInstructions();
+    if (!mounted) return;
+    _awaiting = true;
+    await openUrl(url, context: context);
+  }
+
+  /// Copies what to tell the chatbot about an answer that can't be read.
+  Future<void> _copyFix(FormatException error) {
+    final l = AppLocalizations.of(context);
+    return _copy(
+      error is NoFileInReply
+          ? l.timetableAskFile
+          : l.timetableFixMessage(error.message),
+      l.timetableFixCopied,
+    );
   }
 
   Future<void> _download() async {
     await FilePicker.saveFile(
       fileName: 'leccheck-timetable-prompt.md',
-      bytes: utf8.encode(timetablePrompt),
+      bytes: utf8.encode(_instructions),
       allowedExtensions: const ['md'],
     );
   }
@@ -161,7 +208,7 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
       if (!mounted) return;
       setState(() {
         _draft = null;
-        _error = "The file isn't text.";
+        _error = const FormatException("The file isn't text.");
       });
       return;
     }
@@ -172,10 +219,18 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
+    final holidays = timetable.base == null && _addHolidays
+        ? presetHolidays(
+            ref.read(sharedPrefsProvider),
+            timetable.semester.start,
+            timetable.semester.end,
+            l,
+          )
+        : const <LocalDate, String>{};
     setState(() => _saving = true);
     try {
       await ref.read(snapshotServiceProvider).take(SnapshotReason.beforeImport);
-      await timetable.save(ref.read(repositoryProvider));
+      await timetable.save(ref.read(repositoryProvider), holidays: holidays);
     } on Object catch (e) {
       debugPrint('Timetable import failed: $e');
       messenger.showSnackBar(SnackBar(content: Text(l.timetableSaveFailed)));
@@ -194,11 +249,18 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     router.go('/today');
   }
 
+  bool get _addHolidays =>
+      _holidays ??
+      (_inIsrael || Localizations.localeOf(context).languageCode == 'he');
+
   @override
   Widget build(BuildContext context) {
+    // Keeps the semesters loaded: [_into] only reads them.
+    ref.watch(semestersProvider);
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final draft = _draft;
+    final error = _error;
     final steps = _Step.values.length;
 
     Widget heading(String title, String body) => Column(
@@ -257,7 +319,7 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
           spacing: 8,
           children: [
             TextButton.icon(
-              onPressed: _copy,
+              onPressed: _copyInstructions,
               icon: const Icon(LecIcons.copy),
               label: Text(l.timetableWizCopy),
             ),
@@ -302,12 +364,13 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
                   48,
                   16,
                 ),
-                errorText: _error == null
-                    ? null
-                    : _pastedInstructions
-                    ? l.timetablePastedInstructions
-                    : l.timetableInvalid(_error!),
-                errorMaxLines: 4,
+                errorText: switch (error) {
+                  null => null,
+                  PastedInstructions() => l.timetablePastedInstructions,
+                  NoFileInReply() => l.timetableNoFile,
+                  _ => l.timetableUnreadable,
+                },
+                errorMaxLines: 6,
               ),
               onChanged: _read,
             ),
@@ -323,7 +386,18 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
               ),
           ],
         ),
-        if (_error != null && !_pastedInstructions) tip(l.timetableWizAgain),
+        if (error != null && error is! PastedInstructions)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: FilledButton.tonalIcon(
+                onPressed: () => _copyFix(error),
+                icon: const Icon(LecIcons.copy),
+                label: Text(l.timetableFix),
+              ),
+            ),
+          ),
       ],
       _Step.check => [
         heading(l.timetableWizCheckTitle, l.timetableWizCheckBody),
@@ -333,15 +407,18 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
             margin: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
-              child: _DraftWeek(draft: draft, land: !_landed),
+              child: DraftWeek(draft: draft, land: !_landed),
             ),
           ),
           const SizedBox(height: 16),
-          _Preview(
+          TimetableCheck(
             key: ObjectKey(draft),
             draft: draft,
             asked: _asked,
             missingCodes: _missingCodes,
+            missingWeeks: _missingWeeks,
+            holidays: _addHolidays,
+            onHolidays: (on) => setState(() => _holidays = on),
             saving: _saving,
             onChanged: () => setState(() {}),
             onAdd: () => _add(draft.build()),
@@ -414,386 +491,3 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     );
   }
 }
-
-/// The chatbot's weekly meetings as a week, beside the user's own timetable.
-/// Its classes drop in when it's first shown ([land]).
-class _DraftWeek extends StatefulWidget {
-  const _DraftWeek({required this.draft, required this.land});
-
-  final TimetableDraft draft;
-  final bool land;
-
-  @override
-  State<_DraftWeek> createState() => _DraftWeekState();
-}
-
-class _DraftWeekState extends State<_DraftWeek>
-    with SingleTickerProviderStateMixin {
-  late final _landing = AnimationController(
-    vsync: this,
-    duration: MiniWeek.landingTime(widget.draft.meetingCount),
-    value: widget.land ? 0 : 1,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (AppMotion.of(context).reduced) {
-      _landing.value = 1;
-    } else if (_landing.value == 0) {
-      _landing.forward();
-    }
-  }
-
-  @override
-  void dispose() {
-    _landing.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final draft = widget.draft;
-    final palette = coursePaletteSeeds.keys.toList();
-    final blocks = [
-      for (final (i, c) in draft.courses.indexed)
-        for (final m in c.meetings)
-          if (!m.oneTime &&
-              m.weekday != null &&
-              m.startMin != null &&
-              m.endMin != null &&
-              m.endMin! > m.startMin!)
-            MiniWeekBlock(
-              weekday: m.weekday!,
-              startMin: m.startMin!,
-              endMin: m.endMin!,
-              colorKey: palette[i % palette.length],
-              label: c.shortName.isNotEmpty ? c.shortName : c.name,
-              faint: m.type == SessionType.reception,
-            ),
-    ];
-    // The usual school days, and any other day a meeting needs.
-    final usual = draft.weekStart == DateTime.monday
-        ? {1, 2, 3, 4, 5}
-        : {7, 1, 2, 3, 4};
-    final used = {...usual, for (final b in blocks) b.weekday};
-    final days = [for (var i = 0; i < 7; i++) (draft.weekStart - 1 + i) % 7 + 1]
-        .where(used.contains)
-        .toList();
-    return MiniWeek(days: days, blocks: blocks, landing: _landing);
-  }
-}
-
-/// What the chatbot's file adds, with fields for whatever it left out.
-class _Preview extends StatefulWidget {
-  const _Preview({
-    super.key,
-    required this.draft,
-    required this.asked,
-    required this.missingCodes,
-    required this.saving,
-    required this.onChanged,
-    required this.onAdd,
-  });
-
-  final TimetableDraft draft;
-
-  /// Every field asked for so far, as (kind, course, meeting): the page's,
-  /// added to here. A field stays once shown: one that went away as soon as
-  /// it was filled took the keyboard with it, and the next letters landed in
-  /// the reply.
-  final Set<(TimetableGapKind, int?, int?)> asked;
-
-  /// Courses the chatbot wrote without a number, kept for the same reason.
-  final List<int> missingCodes;
-  final bool saving;
-  final VoidCallback onChanged;
-  final VoidCallback onAdd;
-
-  @override
-  State<_Preview> createState() => _PreviewState();
-}
-
-class _PreviewState extends State<_Preview> {
-  Set<(TimetableGapKind, int?, int?)> get _asked => widget.asked;
-
-  @override
-  void initState() {
-    super.initState();
-    _note();
-  }
-
-  /// Adds what's missing now: changing the semester's dates can put a
-  /// one-time meeting outside them.
-  void _note() => _asked.addAll([
-    for (final g in widget.draft.gaps) (g.kind, g.course, g.meeting),
-  ]);
-
-  void _changed() {
-    _note();
-    widget.onChanged();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final fmt = Fmt.of(context);
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(
-      color: theme.colorScheme.onSurfaceVariant,
-    );
-    final draft = widget.draft;
-    final saving = widget.saving;
-    final onAdd = widget.onAdd;
-    final onChanged = _changed;
-    // What's still missing decides the errors and Add; what was asked
-    // decides the fields.
-    final gaps = draft.gaps;
-    final kinds = {for (final a in _asked) a.$1};
-    final start = draft.start;
-    final end = draft.end;
-    final missingCodes = widget.missingCodes;
-    // A new semester's name is always a field (at the top), whether the
-    // chatbot wrote one or not; the rest is asked only when missing.
-    final newSemester = draft.into == null;
-    final askedBelow = {
-      for (final a in _asked)
-        if (a.$1 != TimetableGapKind.semesterName) a,
-    };
-
-    // Meetings with something to fill in, each once, in order.
-    final meetings = <(int, int)>{
-      for (final a in _asked)
-        if (a.$2 != null) (a.$2!, a.$3!),
-    }.toList()..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : a.$2 - b.$2);
-    Set<TimetableGapKind> kindsOf((int, int) m) => {
-      for (final a in _asked)
-        if (a.$2 == m.$1 && a.$3 == m.$2) a.$1,
-    };
-    bool stillMissing((int, int) m, TimetableGapKind kind) => gaps.any(
-      (g) => g.kind == kind && g.course == m.$1 && g.meeting == m.$2,
-    );
-
-    Future<void> chooseDate(
-      LocalDate? current,
-      void Function(LocalDate) set,
-    ) async {
-      final picked = await pickDate(
-        context,
-        current ?? draft.start ?? LocalDate.today(),
-      );
-      if (picked == null) return;
-      set(picked);
-      onChanged();
-    }
-
-    Future<void> chooseTime(int? current, void Function(int) set) async {
-      final picked = await pickTime(context, current ?? 10 * 60);
-      if (picked == null) return;
-      set(picked);
-      onChanged();
-    }
-
-    Widget field(
-      String label,
-      String value,
-      VoidCallback onTap, {
-      String? error,
-    }) => Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(4),
-        child: InputDecorator(
-          decoration: InputDecoration(
-            labelText: label,
-            errorText: error,
-            suffixIcon: const Icon(LecIcons.chevronEnd),
-          ),
-          child: Text(value.isEmpty ? l.timetableChoose : value),
-        ),
-      ),
-    );
-
-    // The semester's visible weekdays in its order, for the day menu.
-    final weekdays = [
-      for (var i = 0; i < 7; i++) (draft.weekStart - 1 + i) % 7 + 1,
-    ];
-    String dayName(int weekday) =>
-        fmt.weekdayName(_aWeek.addDays((weekday - _aWeek.weekday) % 7));
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (newSemester)
-              TextFormField(
-                key: const ValueKey('timetable-semester-name'),
-                initialValue: draft.semesterName,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: l.semesterName,
-                  errorText: draft.semesterName.trim().isEmpty
-                      ? l.semesterNameRequired
-                      : null,
-                ),
-                onChanged: (v) {
-                  draft.semesterName = v;
-                  onChanged();
-                },
-              )
-            else
-              Text(draft.semesterName, style: theme.textTheme.titleMedium),
-            if (start != null &&
-                end != null &&
-                !kinds.contains(TimetableGapKind.semesterEnd))
-              Text('${fmt.dayMonth(start)} – ${fmt.dayMonth(end)}'),
-            const SizedBox(height: 8),
-            for (final c in draft.courses)
-              Text(
-                '${isolated(c.name)}: '
-                '${l.timetableMeetings(c.meetings.length)}',
-              ),
-            if (askedBelow.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text(l.timetableMissingTitle, style: theme.textTheme.titleSmall),
-              Text(l.timetableMissingBody, style: muted),
-              if (kinds.contains(TimetableGapKind.semesterStart) ||
-                  kinds.contains(TimetableGapKind.semesterEnd)) ...[
-                field(
-                  l.startDate,
-                  start == null ? '' : fmt.dayMonth(start),
-                  () => chooseDate(start, (d) => draft.start = d),
-                ),
-                field(
-                  l.endDate,
-                  end == null ? '' : fmt.dayMonth(end),
-                  () => chooseDate(end, (d) => draft.end = d),
-                  error: end != null && start != null && end.isBefore(start)
-                      ? l.timetableEndsBeforeStart
-                      : null,
-                ),
-              ],
-              for (final m in meetings) ...[
-                const SizedBox(height: 12),
-                Builder(
-                  builder: (context) {
-                    final meeting = draft.courses[m.$1].meetings[m.$2];
-                    final need = kindsOf(m);
-                    final date = meeting.date;
-                    final from = meeting.startMin;
-                    final to = meeting.endMin;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${meeting.course} · ${meeting.type.label(l)}',
-                          style: theme.textTheme.labelLarge,
-                        ),
-                        if (need.contains(TimetableGapKind.meetingDay))
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: DropdownButtonFormField<int>(
-                              initialValue: meeting.weekday,
-                              decoration: InputDecoration(labelText: l.weekday),
-                              items: [
-                                for (final d in weekdays)
-                                  DropdownMenuItem(
-                                    value: d,
-                                    child: Text(dayName(d)),
-                                  ),
-                              ],
-                              onChanged: (d) {
-                                meeting.weekday = d;
-                                onChanged();
-                              },
-                            ),
-                          ),
-                        if (need.contains(TimetableGapKind.meetingDate))
-                          field(
-                            l.date,
-                            date == null ? '' : fmt.weekdayDayMonth(date),
-                            () => chooseDate(date, (d) => meeting.date = d),
-                            error:
-                                date != null &&
-                                    stillMissing(
-                                      m,
-                                      TimetableGapKind.meetingDate,
-                                    )
-                                ? l.timetableOutsideSemester
-                                : null,
-                          ),
-                        if (need.contains(TimetableGapKind.meetingStart) ||
-                            need.contains(TimetableGapKind.meetingEnd)) ...[
-                          field(
-                            l.startTime,
-                            from == null ? '' : fmt.time(from),
-                            () => chooseTime(from, (t) => meeting.startMin = t),
-                          ),
-                          field(
-                            l.endTime,
-                            to == null ? '' : fmt.time(to),
-                            // An hour after the start, as a first guess.
-                            () => chooseTime(to ?? (from ?? 9 * 60) + 60, (t) {
-                              meeting.endMin = t;
-                            }),
-                            error: from != null && to != null && to <= from
-                                ? l.timetableEndsBeforeStart
-                                : null,
-                          ),
-                        ],
-                      ],
-                    );
-                  },
-                ),
-              ],
-            ],
-            if (missingCodes.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text(l.timetableCodesTitle, style: theme.textTheme.titleSmall),
-              Text(l.timetableCodesBody, style: muted),
-              for (final i in missingCodes)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: TextFormField(
-                    key: ValueKey('code$i'),
-                    initialValue: draft.courses[i].code,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: draft.courses[i].name,
-                      hintText: l.courseCode,
-                    ),
-                    onChanged: (v) => draft.courses[i].code = v,
-                  ),
-                ),
-            ],
-            const SizedBox(height: 12),
-            Text(
-              draft.into == null
-                  ? l.timetableAddsSemester
-                  : l.timetableAddsToSemester(draft.into!.name),
-              style: muted,
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              onPressed: saving || gaps.isNotEmpty ? null : onAdd,
-              child: Text(
-                draft.into == null ? l.timetableAdd : l.timetableAddCourses,
-              ),
-            ),
-            if (gaps.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(l.timetableFillIn, style: muted),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A known Sunday, to name weekdays.
-final _aWeek = LocalDate(2026, 11, 15);

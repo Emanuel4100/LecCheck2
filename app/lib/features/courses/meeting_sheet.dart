@@ -11,8 +11,8 @@ import '../../core/icons/lec_icons.dart';
 import '../../core/recordings/panopto_connection.dart';
 import '../../domain/local_date.dart';
 import '../../domain/schedule_types.dart';
+import '../../domain/semester_calendar.dart';
 import '../../l10n/gen/app_localizations.dart';
-import 'meeting_summary.dart';
 
 class LinkDraft {
   LinkDraft([NamedLink? link])

@@ -2543,15 +2543,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nothing to paste yet: copy the chatbot\'s answer first.';
 
   @override
-  String get timetableWizAgain =>
-      'Ask the chatbot: “Write the whole file again, as one JSON code block.”';
-
-  @override
   String get timetableWizCheckTitle => 'Check it';
 
   @override
   String get timetableWizCheckBody =>
-      'Compare it with your timetable, since chatbots make mistakes. You can change anything later.';
+      'Compare it with your timetable, since chatbots make mistakes. Open a course to see all of it. You can change anything later.';
 
   @override
   String get timetableSavePrompt => 'Save as .md';
@@ -2561,11 +2557,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timetableChooseFile => 'Choose file';
-
-  @override
-  String timetableInvalid(String reason) {
-    return 'This can\'t be imported: $reason';
-  }
 
   @override
   String timetableMeetings(int count) {
@@ -2611,6 +2602,52 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get timetablePastedInstructions =>
       'These are LecCheck\'s instructions, not the chatbot\'s answer. Paste them into the chatbot, then paste its answer here.';
+
+  @override
+  String get timetableUnreadable =>
+      'LecCheck can\'t read this answer. Copy a message that tells the chatbot what to fix, and paste it in the chat.';
+
+  @override
+  String get timetableNoFile =>
+      'There\'s no file in this answer. If the chatbot asked you something, answer it in the chat, then bring its next answer here.';
+
+  @override
+  String get timetableFix => 'Copy a message to the chatbot';
+
+  @override
+  String get timetableFixCopied => 'Message copied: paste it in the chat';
+
+  @override
+  String timetableFixMessage(String reason) {
+    return 'LecCheck couldn\'t read your file. The problem: $reason\nWrite the whole file again, as one JSON code block in the format from my instructions.';
+  }
+
+  @override
+  String get timetableAskFile =>
+      'Write the file now, as one JSON code block in the format from my instructions. Leave out anything you don\'t know.';
+
+  @override
+  String get timetableSeeBelow => 'Something is missing: fill it in below';
+
+  @override
+  String get timetableFirstClass => 'First class';
+
+  @override
+  String get timetableLastClass => 'Last class';
+
+  @override
+  String get timetableWeeksTitle => 'Classes every other week';
+
+  @override
+  String get timetableWeeksBody =>
+      'The chatbot didn\'t write when they start. Week 1 is the week the semester starts in.';
+
+  @override
+  String get timetableDaysOffTitle => 'Days without classes';
+
+  @override
+  String get timetableDaysOffBody =>
+      'Your schedule shows these. Uncheck the ones that do have classes.';
 
   @override
   String get timetableAdd => 'Add semester';

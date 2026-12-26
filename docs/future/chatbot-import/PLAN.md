@@ -1,7 +1,7 @@
 # A better chatbot import, and pictures that move
 
-**Status:** building for 2.6.0-beta; approved by the owner on 2026-12-26, with animation A
-(built the same day). Still to build: parts 1 to 4.
+**Status:** building for 2.6.0-beta: all of it is built (2026-12-26, approved that day, with
+animation A). Still to do: a try with real chatbots, and the Hebrew review.
 **Research:** [RESEARCH.md](RESEARCH.md).
 
 ## In simple words
@@ -70,11 +70,12 @@ https://claude.ai/artifact/8UoEHKNdK3JM8eySazH7iq (private).
 
 ## Steps
 
-1. Reading: `app/lib/core/backup/timetable_import.dart`, with a test per kind of answer in
+1. Reading: `app/lib/core/backup/timetable_import.dart`, with the file's own slips put right
+   in `loose_json.dart`, and a test per kind of answer in
    `test/backup/timetable_import_test.dart`.
 2. The instructions and the new fields, saved through `saveCourse` and
    `saveNoClassRange`; the example in the instructions stays tested against the reader.
-3. The check step and the holidays switch: `timetable_import_page.dart`.
+3. The check step and the holidays switch: `timetable_check.dart`.
 4. Fewer steps, with widget tests.
 5. The animations (built first, 2026-12-26): `timetable_sketches.dart`, and the classes
    landing in `mini_week.dart`. Tests that settle the import page must turn animations
@@ -83,3 +84,12 @@ https://claude.ai/artifact/8UoEHKNdK3JM8eySazH7iq (private).
    The import's older Hebrew speaks to several students; the texts touched here speak to one.
 
 No database change: every detail already has a place.
+
+## What stays a question, or is refused
+
+- Days written as numbers (1 is Sunday to some, Monday to others) and dates like 01/12
+  are asked about on the check step, never guessed.
+- Links and emails that aren't one, days off without dates, and attendance rules without a
+  number are left out: they're optional, and the student sees what was read.
+- Another app's file, a newer version of the format, or no courses at all: refused, with a
+  message to copy to the chatbot.

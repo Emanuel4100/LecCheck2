@@ -84,6 +84,13 @@ class SemesterInfo {
     this.visibleDays = const {1, 2, 3, 4, 5, 6, 7},
   });
 
+  /// The days a week can start on.
+  static const weekStarts = [
+    DateTime.saturday,
+    DateTime.sunday,
+    DateTime.monday,
+  ];
+
   final String id;
   final String name;
   final LocalDate start;

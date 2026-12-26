@@ -16,7 +16,6 @@ import 'package:leccheck/domain/recording_match.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:leccheck/app/app.dart';
-import 'package:leccheck/app/format.dart' show isolated;
 import 'package:leccheck/app/last_undo.dart';
 import 'package:leccheck/app/providers.dart';
 import 'package:leccheck/app/recordings_controller.dart';
@@ -35,6 +34,7 @@ import 'package:leccheck/features/session/session_sheet.dart';
 import 'package:leccheck/features/today/today_page.dart';
 import 'package:leccheck/core/update/update_service.dart';
 import 'package:leccheck/core/icons/lec_icons.dart';
+import 'package:leccheck/domain/holidays/jewish_holidays.dart';
 import 'package:leccheck/domain/local_date.dart';
 import 'package:leccheck/domain/schedule_types.dart';
 import 'package:leccheck/features/session/session_tile.dart';
@@ -1252,10 +1252,8 @@ void main() {
         200,
         scrollable: page,
       );
-      expect(
-        find.text('${isolated('Calculus 1')}: 4 meetings'),
-        findsOneWidget,
-      );
+      expect(find.text('Calculus 1'), findsOneWidget);
+      expect(find.text('4 meetings'), findsOneWidget);
       await tester.ensureVisible(find.text('Add semester'));
       await _settle(tester);
       await tester.tap(find.text('Add semester'));
@@ -1282,6 +1280,62 @@ void main() {
       }
     });
 
+    testWidgets('people, attendance, days off and holidays are saved too', (
+      tester,
+    ) async {
+      final (container, db) = await _start(tester);
+      final before = container.read(semesterDataProvider).value!.semester.id;
+      final json = jsonDecode(timetableExample) as Map<String, dynamic>;
+      json['semester']
+        ..['start'] = '2027-03-14'
+        ..['end'] = '2027-06-25'
+        ..['daysOff'] = [
+          {'name': 'Student day', 'start': '2027-06-02'},
+        ];
+      ((json['courses'] as List).first as Map<String, dynamic>)['meetings'] = [
+        {'type': 'lecture', 'day': 'sunday', 'start': '10:00', 'end': '12:00'},
+      ];
+      container.read(routerProvider).push('/timetable-import');
+      await _settle(tester);
+      await _typeAnswer(tester, jsonEncode(json));
+      await _settle(tester);
+      for (final target in [
+        find.text('Add Jewish and Israeli holidays'),
+        find.text('Add semester'),
+      ]) {
+        await tester.scrollUntilVisible(
+          target,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(target);
+        await _settle(tester);
+        await tester.tap(target);
+        await _settle(tester);
+      }
+      for (var i = 0; i < 40; i++) {
+        await _settle(tester);
+        if (container.read(semesterDataProvider).value?.semester.id != before) {
+          break;
+        }
+      }
+      final data = container.read(semesterDataProvider).value!;
+      expect(data.semester.id, isNot(before));
+      final course = data.courses.single;
+      expect(course.contacts.map((c) => c.name), [
+        'Dr. Dana Levi',
+        'Noam Katz',
+      ]);
+      expect(data.requirementsOf(course.id).single.minPercent, 80);
+      final off = data.noClassRanges;
+      expect(
+        off.where((r) => !isGeneratedHoliday(r)).single.label,
+        'Student day',
+      );
+      // Passover, Independence Day…
+      expect(off.where(isGeneratedHoliday), isNotEmpty);
+    });
+
     testWidgets('asks for what the chatbot left out before adding', (
       tester,
     ) async {
@@ -1295,8 +1349,11 @@ void main() {
       ((course['meetings'] as List).first as Map<String, dynamic>).remove(
         'end',
       );
-      // Picking today for both dates leaves no room for the one-time class.
-      (course['meetings'] as List).removeLast();
+      // Picking today for both dates leaves no room for the one-time class,
+      // nor for reception hours that end on a date of their own.
+      (course['meetings'] as List)
+        ..removeLast()
+        ..removeLast();
       container.read(routerProvider).push('/timetable-import');
       await _settle(tester);
       await _typeAnswer(tester, jsonEncode(json));
@@ -1348,7 +1405,7 @@ void main() {
       await _settle(tester);
       await _typeAnswer(tester, '{"format": "other"}');
       await _settle(tester);
-      expect(find.textContaining("can't be imported"), findsOneWidget);
+      expect(find.textContaining("can't read this answer"), findsOneWidget);
       expect(find.text('Add semester'), findsNothing);
     });
 
@@ -1366,14 +1423,14 @@ void main() {
 
       await tester.enterText(find.byType(TextField), '{"format": "other"}');
       await _settle(tester);
-      expect(find.textContaining("can't be imported"), findsOneWidget);
+      expect(find.textContaining("can't read this answer"), findsOneWidget);
       await tester.tap(find.byTooltip('Clear'));
       await _settle(tester);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         isEmpty,
       );
-      expect(find.textContaining("can't be imported"), findsNothing);
+      expect(find.textContaining("can't read this answer"), findsNothing);
       expect(find.byTooltip('Clear'), findsNothing);
 
       // A good answer still reads after it.

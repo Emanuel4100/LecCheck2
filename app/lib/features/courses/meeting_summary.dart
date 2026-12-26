@@ -1,6 +1,5 @@
 import '../../app/format.dart';
 import '../../app/labels.dart';
-import '../../domain/local_date.dart';
 import '../../domain/schedule_types.dart';
 import '../../domain/semester_calendar.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -46,8 +45,3 @@ String meetingDetails(
     },
   ].where((p) => p.isNotEmpty).join(' · ');
 }
-
-/// The first day of the semester's second week: where "every other week,
-/// from week 2" starts.
-LocalDate secondWeekStart(SemesterInfo semester) =>
-    startOfWeek(semester.start, semester.weekStart).addDays(7);

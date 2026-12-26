@@ -4244,12 +4244,6 @@ abstract class AppLocalizations {
   /// **'Nothing to paste yet: copy the chatbot\'s answer first.'**
   String get timetableWizNothing;
 
-  /// No description provided for @timetableWizAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Ask the chatbot: “Write the whole file again, as one JSON code block.”'**
-  String get timetableWizAgain;
-
   /// No description provided for @timetableWizCheckTitle.
   ///
   /// In en, this message translates to:
@@ -4259,7 +4253,7 @@ abstract class AppLocalizations {
   /// No description provided for @timetableWizCheckBody.
   ///
   /// In en, this message translates to:
-  /// **'Compare it with your timetable, since chatbots make mistakes. You can change anything later.'**
+  /// **'Compare it with your timetable, since chatbots make mistakes. Open a course to see all of it. You can change anything later.'**
   String get timetableWizCheckBody;
 
   /// No description provided for @timetableSavePrompt.
@@ -4279,12 +4273,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose file'**
   String get timetableChooseFile;
-
-  /// No description provided for @timetableInvalid.
-  ///
-  /// In en, this message translates to:
-  /// **'This can\'t be imported: {reason}'**
-  String timetableInvalid(String reason);
 
   /// No description provided for @timetableMeetings.
   ///
@@ -4351,6 +4339,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These are LecCheck\'s instructions, not the chatbot\'s answer. Paste them into the chatbot, then paste its answer here.'**
   String get timetablePastedInstructions;
+
+  /// No description provided for @timetableUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'LecCheck can\'t read this answer. Copy a message that tells the chatbot what to fix, and paste it in the chat.'**
+  String get timetableUnreadable;
+
+  /// No description provided for @timetableNoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no file in this answer. If the chatbot asked you something, answer it in the chat, then bring its next answer here.'**
+  String get timetableNoFile;
+
+  /// No description provided for @timetableFix.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy a message to the chatbot'**
+  String get timetableFix;
+
+  /// No description provided for @timetableFixCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied: paste it in the chat'**
+  String get timetableFixCopied;
+
+  /// No description provided for @timetableFixMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'LecCheck couldn\'t read your file. The problem: {reason}\nWrite the whole file again, as one JSON code block in the format from my instructions.'**
+  String timetableFixMessage(String reason);
+
+  /// No description provided for @timetableAskFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the file now, as one JSON code block in the format from my instructions. Leave out anything you don\'t know.'**
+  String get timetableAskFile;
+
+  /// No description provided for @timetableSeeBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is missing: fill it in below'**
+  String get timetableSeeBelow;
+
+  /// No description provided for @timetableFirstClass.
+  ///
+  /// In en, this message translates to:
+  /// **'First class'**
+  String get timetableFirstClass;
+
+  /// No description provided for @timetableLastClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Last class'**
+  String get timetableLastClass;
+
+  /// No description provided for @timetableWeeksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes every other week'**
+  String get timetableWeeksTitle;
+
+  /// No description provided for @timetableWeeksBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The chatbot didn\'t write when they start. Week 1 is the week the semester starts in.'**
+  String get timetableWeeksBody;
+
+  /// No description provided for @timetableDaysOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Days without classes'**
+  String get timetableDaysOffTitle;
+
+  /// No description provided for @timetableDaysOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your schedule shows these. Uncheck the ones that do have classes.'**
+  String get timetableDaysOffBody;
 
   /// No description provided for @timetableAdd.
   ///

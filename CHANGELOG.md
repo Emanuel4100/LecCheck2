@@ -24,6 +24,17 @@
   screenshot of the week; pastes, attaches and sends in the chat; and carries the copied
   answer onto the Paste button. Then your classes drop into the week, one by one. The
   pictures stand still when your device asks for less motion.
+- **The chatbot import understands more answers**: names with quotation marks (חדו"א,
+  ד"ר), course numbers without quotes, days in Hebrew, and small slips in the file no
+  longer stop it. If an answer still can't be read, a button copies a message that tells
+  the chatbot what to fix.
+- **More from the chatbot**: lecturers and assistants with their emails, the course
+  website, Zoom links, classes held in part of the semester, which week an every-other-week
+  class starts in, days off, and required attendance. It talks to you in LecCheck's
+  language.
+- **Check everything before adding it**: tap a course to see all the chatbot wrote, leave
+  out days off that aren't, and add the Jewish and Israeli holidays, as in a semester made
+  by hand. Coming back from the chatbot goes straight to pasting its answer.
 - **Messages on a computer** ("Marked as Attended", Undo) are a small box in the bottom
   corner, as wide as their text, instead of a bar across the window.
 - **Undo goes after a few seconds**, on phones too. It used to stay until you pressed it.

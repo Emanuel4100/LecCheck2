@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +18,32 @@ const _inIsraelKey = 'holidays.inIsrael';
 bool holidaysInIsrael(SharedPreferencesWithCache prefs) =>
     prefs.getBool(_inIsraelKey) ?? true;
 
+/// Whether the device is set to Israel's time zone: new semesters then get
+/// the holidays unless the user says otherwise.
+Future<bool> deviceInIsrael() async {
+  try {
+    final zone = await FlutterTimezone.getLocalTimezone();
+    return const {'Asia/Jerusalem', 'Asia/Tel_Aviv'}.contains(zone.identifier);
+  } on Object {
+    return false;
+  }
+}
+
+/// The preset's days off between [start] and [end], with their names.
+Map<LocalDate, String> presetHolidays(
+  SharedPreferencesWithCache prefs,
+  LocalDate start,
+  LocalDate end,
+  AppLocalizations l,
+) => {
+  for (final day in jewishHolidays(
+    start,
+    end,
+    inIsrael: holidaysInIsrael(prefs),
+  ))
+    if (day.holiday.preset) day.date: l.holidayName(day.name),
+};
+
 /// Adds the preset's holidays to a new semester (semester form).
 Future<void> applyHolidayPreset(
   ScheduleRepository repo,
@@ -25,14 +52,7 @@ Future<void> applyHolidayPreset(
   AppLocalizations l,
 ) => repo.applyHolidays(
   semester.id,
-  add: {
-    for (final day in jewishHolidays(
-      semester.start,
-      semester.end,
-      inIsrael: holidaysInIsrael(prefs),
-    ))
-      if (day.holiday.preset) day.date: l.holidayName(day.name),
-  },
+  add: presetHolidays(prefs, semester.start, semester.end, l),
 );
 
 /// Settings → Semester → holidays: tick the Jewish and Israeli holidays

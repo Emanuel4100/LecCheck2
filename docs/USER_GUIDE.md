@@ -48,16 +48,25 @@ each step shows what to do (it stands still with "remove animations"). Four step
    help LecCheck find Panopto recordings later.
 2. **Send it to a chatbot**: tap **ChatGPT**, **Gemini** or **Claude**. LecCheck copies its
    instructions and opens that chatbot; paste them, attach the picture and send. For
-   another chatbot, **Copy instructions** (or **Save as .md**). It may first ask about
-   the semester's dates or which group is yours.
-3. **Bring back its answer**: copy the chatbot's whole answer, come back and tap **Paste
-   the answer** (or **Choose file**, or paste it in the box). If it can't be read,
-   LecCheck says why, and you can ask the chatbot to write the whole file again. The ✕
-   in the box's corner empties it, after a wrong paste.
-4. **Check it**: the courses on a small week to compare with your picture, then whatever
-   the chatbot left out (a date, a day, a time) to fill in. **Add semester** adds a new
-   semester and changes nothing else; from an empty semester's Today, **Add courses**
-   adds them to that semester and keeps its name and dates.
+   another chatbot, **Copy instructions** (or **Save as .md**). It talks to you in
+   LecCheck's language, and may first ask about the semester's dates or which group is
+   yours. You can skip the optional questions: course numbers, and whether attendance is
+   required.
+3. **Bring back its answer**: copy the chatbot's whole answer and come back; LecCheck is
+   already on this step. Tap **Paste the answer** (or **Choose file**, or paste it in the
+   box). If it can't be read, **Copy a message to the chatbot** copies what to tell it;
+   paste that in the chat, then bring the new answer. The ✕ in the box's corner empties it,
+   after a wrong paste.
+4. **Check it**: the courses on a small week to compare with your picture. Tap a course to
+   see everything the chatbot wrote: when and where, links, people and their emails, the
+   website, required attendance. Then:
+   - fill in whatever it left out (a name, a date, a day, a time);
+   - choose which week an every-other-week class starts in, if it didn't say;
+   - uncheck days off that do have classes;
+   - turn **Add Jewish and Israeli holidays** on or off.
+
+   **Add semester** adds a new semester and changes nothing else; from an empty semester's
+   Today, **Add courses** adds them to that semester and keeps its name, dates and days off.
 
 ## Courses and meetings
 

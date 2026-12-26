@@ -2469,10 +2469,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timetableImportSubtitle =>
-      'הפכו צילום מסך או קובץ של המערכת לסמסטר';
+      'הפוך צילום מסך או קובץ של המערכת לסמסטר';
 
   @override
-  String get timetableWizPictureTitle => 'צלמו את מערכת השעות';
+  String get timetableWizPictureTitle => 'צלם את מערכת השעות';
 
   @override
   String get timetableWizPictureBody =>
@@ -2486,11 +2486,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'מספרי קורסים בתמונה עוזרים: לפיהם LecCheck מוצא את ההקלטות ב־Panopto.';
 
   @override
-  String get timetableWizChatTitle => 'שלחו אותה לצ׳אטבוט';
+  String get timetableWizChatTitle => 'שלח אותה לצ׳אטבוט';
 
   @override
   String get timetableWizChatBody =>
-      'בחרו צ׳אטבוט: LecCheck מעתיק בשבילו את ההוראות ופותח אותו. בצ׳אט הדביקו אותן, צרפו את התמונה ושלחו.';
+      'בחר צ׳אטבוט: LecCheck מעתיק בשבילו את ההוראות ופותח אותו. בצ׳אט הדבק אותן, צרף את התמונה ושלח.';
 
   @override
   String get timetableMovePaste => 'הדבק';
@@ -2503,56 +2503,47 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timetableWizChatOther =>
-      'צ׳אטבוט אחר? העתיקו את ההוראות והדביקו אותן שם.';
+      'צ׳אטבוט אחר? העתק את ההוראות והדבק אותן שם.';
 
   @override
-  String get timetableWizCopy => 'העתקת ההוראות';
+  String get timetableWizCopy => 'העתק את ההוראות';
 
   @override
-  String get timetableWizCopied => 'ההוראות הועתקו: הדביקו אותן בצ׳אט';
+  String get timetableWizCopied => 'ההוראות הועתקו: הדבק אותן בצ׳אט';
 
   @override
   String get timetableWizChatQuestions =>
-      'ייתכן שהוא ישאל קודם שאלה או שתיים, כמו תאריכי הסמסטר או איזו קבוצת תרגול שלכם. ענו, והוא יכתוב את מערכת השעות.';
+      'ייתכן שהוא ישאל קודם שאלה או שתיים, כמו תאריכי הסמסטר או איזו קבוצת תרגול שלך. ענה, והוא יכתוב את מערכת השעות.';
 
   @override
-  String get timetableWizAnswerTitle => 'החזירו את התשובה שלו';
+  String get timetableWizAnswerTitle => 'הבא לכאן את התשובה שלו';
 
   @override
   String get timetableWizAnswerBody =>
-      'כשהוא מסיים, העתיקו את כל התשובה (בכפתור ההעתקה שמתחתיה) וחזרו לכאן.';
+      'כשהוא מסיים, העתק את כל התשובה (בכפתור ההעתקה שמתחתיה) וחזור לכאן.';
 
   @override
-  String get timetableWizPaste => 'הדבקת התשובה';
+  String get timetableWizPaste => 'הדבק את התשובה';
 
   @override
   String get timetableWizNothing =>
-      'אין עדיין מה להדביק: העתיקו קודם את התשובה של הצ׳אטבוט.';
+      'אין עדיין מה להדביק: העתק קודם את התשובה של הצ׳אטבוט.';
 
   @override
-  String get timetableWizAgain =>
-      'בקשו מהצ׳אטבוט: „כתוב שוב את כל הקובץ, כבלוק קוד JSON אחד.”';
-
-  @override
-  String get timetableWizCheckTitle => 'בדקו את התוצאה';
+  String get timetableWizCheckTitle => 'בדוק את התוצאה';
 
   @override
   String get timetableWizCheckBody =>
-      'השוו אותה למערכת השעות שלכם, כי צ׳אטבוטים טועים. אפשר לשנות הכול גם אחר כך.';
+      'השווה אותה למערכת השעות שלך, כי צ׳אטבוטים טועים. פתח קורס כדי לראות את כל הפרטים שלו. אפשר לשנות הכול גם אחר כך.';
 
   @override
-  String get timetableSavePrompt => 'שמירה כ־md.';
+  String get timetableSavePrompt => 'שמור כ-md.';
 
   @override
   String get timetablePaste => 'התשובה של הצ׳אטבוט';
 
   @override
-  String get timetableChooseFile => 'בחירת קובץ';
-
-  @override
-  String timetableInvalid(String reason) {
-    return 'אי אפשר לייבא את זה: $reason';
-  }
+  String get timetableChooseFile => 'בחר קובץ';
 
   @override
   String timetableMeetings(int count) {
@@ -2575,10 +2566,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timetableMissingBody =>
-      'הצ׳אטבוט לא כתב אותם. השלימו אותם כדי להוסיף את הסמסטר.';
+      'הצ׳אטבוט לא כתב אותם. השלם אותם כדי להוסיף את הסמסטר.';
 
   @override
-  String get timetableChoose => 'בחירה';
+  String get timetableChoose => 'בחר';
 
   @override
   String get timetableEndsBeforeStart => 'מסתיים לפני שמתחיל';
@@ -2594,14 +2585,60 @@ class AppLocalizationsHe extends AppLocalizations {
       'LecCheck מוצא את ההקלטות של כל קורס ב־Panopto לפי המספר שלו. אפשר להוסיף אותם גם אחר כך.';
 
   @override
-  String get timetableFillIn => 'השלימו את מה שחסר כדי להוסיף את הסמסטר.';
+  String get timetableFillIn => 'השלם את מה שחסר כדי להוסיף את הסמסטר.';
 
   @override
   String get timetablePastedInstructions =>
-      'אלה ההוראות של LecCheck, לא התשובה של הצ׳אטבוט. הדביקו אותן בצ׳אטבוט, ואז הדביקו כאן את התשובה שלו.';
+      'אלה ההוראות של LecCheck, לא התשובה של הצ׳אטבוט. הדבק אותן בצ׳אטבוט, ואז הדבק כאן את התשובה שלו.';
 
   @override
-  String get timetableAdd => 'הוספת הסמסטר';
+  String get timetableUnreadable =>
+      'LecCheck לא מצליח לקרוא את התשובה הזו. העתק הודעה שמסבירה לצ׳אטבוט מה לתקן, והדבק אותה בצ׳אט.';
+
+  @override
+  String get timetableNoFile =>
+      'אין קובץ בתשובה הזו. אם הצ׳אטבוט שאל אותך משהו, ענה לו בצ׳אט, ואז הבא לכאן את התשובה הבאה שלו.';
+
+  @override
+  String get timetableFix => 'העתק הודעה לצ׳אטבוט';
+
+  @override
+  String get timetableFixCopied => 'ההודעה הועתקה: הדבק אותה בצ׳אט';
+
+  @override
+  String timetableFixMessage(String reason) {
+    return 'LecCheck לא הצליח לקרוא את הקובץ שלך. הבעיה: $reason\nכתוב שוב את כל הקובץ, כבלוק קוד JSON אחד בפורמט שבהוראות שלי.';
+  }
+
+  @override
+  String get timetableAskFile =>
+      'כתוב עכשיו את הקובץ, כבלוק קוד JSON אחד בפורמט שבהוראות שלי. אל תכתוב בו מה שלא ידוע לך.';
+
+  @override
+  String get timetableSeeBelow => 'חסר כאן משהו: השלם אותו למטה';
+
+  @override
+  String get timetableFirstClass => 'השיעור הראשון';
+
+  @override
+  String get timetableLastClass => 'השיעור האחרון';
+
+  @override
+  String get timetableWeeksTitle => 'שיעורים שמתקיימים פעם בשבועיים';
+
+  @override
+  String get timetableWeeksBody =>
+      'הצ׳אטבוט לא כתב מתי הם מתחילים. שבוע 1 הוא השבוע שבו הסמסטר מתחיל.';
+
+  @override
+  String get timetableDaysOffTitle => 'ימים בלי שיעורים';
+
+  @override
+  String get timetableDaysOffBody =>
+      'הם מופיעים במערכת השעות שלך. בטל את הסימון של ימים שיש בהם שיעורים.';
+
+  @override
+  String get timetableAdd => 'הוסף את הסמסטר';
 
   @override
   String timetableAddsToSemester(String name) {
@@ -2609,7 +2646,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get timetableAddCourses => 'הוספת הקורסים';
+  String get timetableAddCourses => 'הוסף את הקורסים';
 
   @override
   String timetableAdded(String name) {

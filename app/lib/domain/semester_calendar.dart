@@ -6,6 +6,11 @@ import 'schedule_types.dart';
 LocalDate startOfWeek(LocalDate date, int weekStart) =>
     date.addDays(-((date.weekday - weekStart + 7) % 7));
 
+/// The first day of the semester's second week: where "every other week,
+/// from week 2" starts.
+LocalDate secondWeekStart(SemesterInfo semester) =>
+    startOfWeek(semester.start, semester.weekStart).addDays(7);
+
 /// Week math for one semester. Week 1 is the week containing the start date.
 class SemesterCalendar {
   const SemesterCalendar(this.semester);
