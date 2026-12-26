@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LecCheck theme looks</title>
+<meta name="claude:search" content="A review page with eight theme designs for the LecCheck lecture-attendance app. Pick a theme from a grid of small previews to see it on the Home, Week and Courses phone screens in light, dark and pure black, then mark each one keep, change or drop, write a note and copy the answers. The whole page takes on the chosen theme's colors.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 56px}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:26px;line-height:1.15;margin:0;font-weight:700}
+p{margin:0;max-width:66ch;color:var(--sub)}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:end}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--card);border-radius:24px;padding:4px}
+.seg button{min-height:44px;padding:0 clamp(12px,1.6vw,18px);border-radius:22px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--ac);color:var(--on)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;margin:26px 0 34px}
+@media(min-width:1000px){#grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:420px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#grid button{padding:0;text-align:start;font-weight:600}
+.pv{display:grid;gap:6px;padding:10px;height:124px;border-radius:20px;background:var(--bg);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 22%,transparent);grid-template-rows:8px 38px 1fr}
+[aria-pressed=true]>.pv{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ac)}
+.pv i{border-radius:9px;display:block}
+.pv .a{background:var(--ac);width:55%}.pv .b{background:var(--card);padding:9px;display:grid;gap:5px;align-content:center}
+.pv .b b{height:5px;border-radius:3px;background:var(--ink);width:70%}.pv .b b+b{background:var(--sub);width:45%}
+.pv .w{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.pv .w i{border-radius:5px}
+#grid span{display:block;padding:10px 4px 0;font-size:15px}
+#grid small{font-size:13px;font-weight:500;color:var(--psub)}
+.stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,32px);margin-top:20px}
+@media(max-width:640px){.stage{grid-template-columns:repeat(3,82vw);overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:2px 16px 12px}.ph{scroll-snap-align:center}}
+.ph{container-type:inline-size;border-radius:32px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 26%,transparent),0 14px 34px #0003}
+.sc{font-size:calc(100cqi/24.5);line-height:1.35;height:47em;display:flex;flex-direction:column}
+.in{flex:1;overflow:hidden;padding:1.6em 1.1em 0}
+.t{font-size:1.5em;font-weight:600;margin-bottom:.7em}
+.r{display:flex;justify-content:space-between;align-items:center;gap:.6em}
+.s{color:var(--sub);font-size:.86em}
+.br{height:.5em;border-radius:1em;background:var(--hi);margin:.5em 0 1em}.br i{display:block;height:100%;width:26%;border-radius:1em;background:var(--ac)}
+.he{border-radius:1.6em;padding:1.1em;background:var(--c);color:var(--o)}
+.he .n{background:var(--k);color:var(--c);padding:.35em .9em;border-radius:2em;font-weight:600;font-size:.86em}
+.he strong{display:block;font-size:1.45em;font-weight:600;margin-top:.5em}
+.he .bt{background:color-mix(in srgb,var(--k) 22%,var(--c));border-radius:2em;padding:.65em;margin-top:.8em;display:flex;gap:.5em;justify-content:center;align-items:center;font-weight:600}
+.h{color:var(--ac);font-weight:600;margin:1.2em 0 .6em}
+.ch{display:flex;gap:.5em;margin-bottom:.7em;font-size:.86em;font-weight:600}
+.ch span{border:1px solid var(--line);border-radius:.8em;padding:.45em .85em;white-space:nowrap}.ch span:first-child{background:var(--sel);border-color:var(--sel)}
+.cd{background:var(--card);border-radius:1.5em;padding:.9em 1em;display:flex;gap:.8em;align-items:center;margin-bottom:.6em}
+.cd>i{width:.32em;align-self:stretch;border-radius:1em;background:var(--k)}
+.cd>div{flex:1}.cd strong{font-weight:600;font-size:1.05em;display:block}
+.ck{background:var(--hi);border-radius:2em;padding:.6em .8em}
+svg.q{width:1.4em;height:1.4em}
+.nv{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);padding:.7em .4em 1em;text-align:center;font-size:.8em;font-weight:500}
+.nv svg{width:1.6em;height:1.6em;margin:auto}.nv span{display:block;width:3.9em;margin:0 auto .25em;padding:.35em 0;border-radius:2em}
+.nv .on{font-weight:700}.nv .on span{background:var(--sel)}
+.wk{display:grid;grid-template-columns:2.2em repeat(5,1fr);font-size:.78em;height:100%;align-content:start}
+.dh{text-align:center;color:var(--sub);padding-bottom:.6em}.dh b{display:block;margin:.25em auto 0;width:2em;line-height:2em;border-radius:50%;color:var(--ink);font-weight:600}.dh.on b{background:var(--ac);color:var(--on)}
+.cl{position:relative;height:42em;border-inline-start:1px solid var(--line);background:repeating-linear-gradient(var(--line) 0 1px,transparent 1px 5.2em)}
+.cl.td{background-color:color-mix(in srgb,var(--ac) 7%,transparent)}
+.hr{position:relative;height:42em;color:var(--sub)}.hr i{position:absolute;font-style:normal;transform:translateY(-50%)}
+.ev{position:absolute;inset-inline:.15em;border-radius:.6em;background:var(--c);color:var(--o);border-inline-start:.28em solid var(--k);padding:.4em .2em .4em .3em;overflow:hidden;line-height:1.25;font-size:.8em}.ev b{font-weight:600;display:block}
+.nw{position:absolute;inset-inline:0;height:2px;background:var(--bad)}
+.av{width:2.9em;height:2.9em;border-radius:.9em;background:var(--c);color:var(--o);display:grid;place-items:center;font-weight:700}
+.ring{width:3.1em;height:3.1em;border-radius:50%;display:grid;place-items:center;font-size:.86em;font-weight:600;background:radial-gradient(var(--card) 57%,transparent 59%),conic-gradient(var(--k) calc(var(--p)*1%),var(--hi) 0)}
+.st{display:flex;gap:.8em;flex-wrap:wrap;font-size:.86em;font-weight:600}.st span{display:flex;gap:.35em;align-items:center}
+.vote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px 32px;background:var(--card);border-radius:28px;padding:24px;margin-top:32px}
+.vote .seg{background:var(--bg);margin-top:14px}
+textarea{width:100%;min-height:112px;border:1px solid var(--sub);border-radius:16px;background:var(--bg);padding:12px 14px;resize:vertical}
+label{font-weight:600;display:block;margin-bottom:6px}
+.end{margin-top:40px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start}
+#sum{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 24px}
+#sum li{padding:8px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}#sum b{font-weight:600}
+.go{background:var(--ac);color:var(--on);min-height:48px;padding:0 24px;border-radius:24px;font-weight:600}
+.fine{font-size:14px;margin-top:26px}
+@media(max-width:700px){.vote,.end{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<div class="top"><div><h1>LecCheck theme looks</h1><p>Eight themes, each with its own background, cards and accent. Pick one and the whole page wears it.</p></div>
+<div class="seg" id="mode" role="group" aria-label="Mode"></div></div>
+<div id="grid" role="group" aria-label="Themes"></div>
+<h2 id="nm"></h2><p id="ds"></p>
+<div class="stage" id="stage"></div>
+<section class="vote"><div><h2 id="vt"></h2><div class="seg" id="vote" role="group" aria-label="Your answer"></div></div>
+<div><label for="note">What would you change?</label><textarea id="note" placeholder="For example: a darker background, a calmer accent"></textarea></div></section>
+<section class="end"><div><h2>Your answers</h2><ul id="sum"></ul></div><button class="go" id="copy">Copy my answers</button></section>
+<p class="fine">The classes are made-up. These are drawings of LecCheck, so small details differ from the app. Course colors keep their meaning in every theme. Your answers stay in this browser until you copy them and paste them in the chat.</p>
+</main>
+<script src="themes.js"></script>
+<script>{
+const $=i=>document.getElementById(i),{T,look}=ThemeLooks;
+const M=[['light','Light'],['dark','Dark'],['black','Pure black']],V=[['keep','Keep'],['change','Change'],['drop','Drop']];
+let S={t:'paper',m:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',v:{},n:{}};
+const dt=document.documentElement.dataset.theme;if(dt)S.m=dt==='dark'?'dark':'light';
+try{const o=JSON.parse(localStorage.getItem('leccheck-looks'));if(o&&T.some(t=>t.id===o.t)&&o.v&&o.n)S={...S,...o}}catch{}
+const save=()=>{try{localStorage.setItem('leccheck-looks',JSON.stringify(S))}catch{}};
+const C={light:{calc:['#d3e3ff','#0062ad','#00234a'],data:['#e3dfff','#5654bb','#1b1188'],lin:['#bdedd7','#006e51','#00251a'],phy:['#f5e09a','#6e5d00','#2b2300']},
+dark:{calc:['#28496e','#9cc8ff','#dbe9ff'],data:['#434078','#c4c1ff','#eae7ff'],lin:['#0f5040','#6fdbb3','#d0f7e4'],phy:['#574600','#e9c42f','#fff1c9']}};
+const vars=(id,m)=>Object.entries(look(id,m)).map(([k,v])=>`--${k}:${v}`).join(';');
+const c=k=>{const[a,b,d]=C[S.m==='light'?'light':'dark'][k];return`--c:${a};--k:${b};--o:${d}`};
+const ic=(d,x='')=>`<svg class="q" viewBox="0 0 24 24" aria-hidden="true" ${x}>${d}</svg>`;
+const ok='<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',no='<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>',pl='<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>';
+const nav=on=>'<div class="nv">'+[['Home','<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>'],['Week','<path d="M4 6h16v14H4zM4 10h16M8 3v4m8-4v4M9 10v10m6-10v10"/>'],['Courses','<path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zv13"/>'],['Stats','<path d="M5 20v-6m7 6V9m7 11V4" stroke-width="4"/>']].map(([n,d])=>`<div class="${n===on?'on':''}"><span>${ic(d)}</span>${n}</div>`).join('')+'</div>';
+const cls=(k,n,a,b)=>`<div class="cd" style="${c(k)}"><i></i><div><strong>${n}</strong><div class="s">${a}</div><div class="s">${b}</div></div><span class="ck">${ic(ok)}</span></div>`;
+const home=()=>`<div class="in"><div class="t">Tuesday, November 10</div><div class="r s"><b>Week 4 of 14</b><b>Semester A</b></div><div class="br"><i></i></div>
+<div class="he" style="${c('data')}"><span class="n">Now</span> &nbsp;<b style="font-weight:500">Ends in 1h 15m</b><strong>Data Structures</strong>Lecture 4 · 10:30–12:30 · Taub 2<div class="bt">${ic(ok)}Attended</div></div>
+<div class="h">Needs marking</div><div class="ch"><span>All courses</span><span>Calculus 1</span><span>Physics 1M</span></div>
+${cls('phy','Physics 1M','Lecture 3 · Mon, Nov 2','12:00–14:00 · Ullmann 1')}${cls('calc','Calculus 1','Lecture 2 · Sun, Oct 25','10:00–12:00 · 201')}</div>`+nav('Home');
+const E=[[0,'calc','Calculus 1',2,2],[0,'lin','Linear Algebra',6,1],[1,'phy','Physics 1M',4,2],[2,'data','Data Structures',2.5,2],[2,'calc','Calculus 1',6,1.5],[4,'lin','Linear Algebra',2,2],[4,'data','Data Structures',0,1.2]];
+const week=()=>`<div class="in"><div class="t" style="margin-bottom:.4em">Week 4</div><div class="wk"><div></div>${['Sun','Mon','Tue','Wed','Thu'].map((d,i)=>`<div class="dh${i===2?' on':''}">${d}<b>${8+i}</b></div>`).join('')}
+<div class="hr">${[9,10,11,12,13,14,15].map((h,i)=>`<i style="top:${(i+1)*5.2}em">${h}</i>`).join('')}</div>${[0,1,2,3,4].map(d=>`<div class="cl${d===2?' td':''}">${E.filter(e=>e[0]===d).map(e=>`<div class="ev" style="${c(e[1])};top:${e[3]*5.2/.8}em;height:${e[4]*5.2/.8}em"><b>${e[2]}</b></div>`).join('')}${d===2?'<div class="nw" style="top:16.9em"></div>':''}</div>`).join('')}</div></div>`+nav('Week');
+const crs=()=>`<div class="in"><div class="t">Courses</div>${[['calc','Calculus 1','Next: today, 14:00',67],['data','Data Structures','Next: Thu, 8:00',83],['lin','Linear Algebra','Next: Thu, 10:00',57],['phy','Physics 1M','Next: Mon, 12:00',100]].map(([k,n,a,p])=>`<div class="cd" style="${c(k)};--p:${p}"><span class="av">${n[0]}</span><div><strong>${n}</strong><div class="s">${a}</div></div><span class="ring">${p}%</span></div>`).join('')}
+<div class="h">Marks</div><div class="cd"><div class="st"><span style="color:var(--good)">${ic(ok)}Attended</span><span style="color:var(--seen)">${ic(pl)}Watched</span><span style="color:var(--bad)">${ic(no)}Missed</span></div></div>
+<div class="he" style="--c:var(--ac);--o:var(--on);--k:var(--on);text-align:center;border-radius:2em;padding:.8em;font-weight:600">Add course</div></div>`+nav('Courses');
+const seg=(el,list,cur,f)=>{el.innerHTML=list.map(([k,n])=>`<button id="${el.id}-${k}" aria-pressed="${k===cur}">${n}</button>`).join('');list.forEach(([k])=>$(el.id+'-'+k).onclick=()=>{f(k);save();draw();$(el.id+'-'+k).focus()})};
+const say=t=>V.find(v=>v[0]===S.v[t.id])?.[1]||'Not marked';
+const sum=()=>{$('sum').replaceChildren(...T.map(t=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=t.name+': ';li.append(b,say(t)+(S.n[t.id]?' – '+S.n[t.id]:''));return li}))};
+function draw(){const t=T.find(x=>x.id===S.t);document.documentElement.style.cssText=vars(S.t,S.m)+`;color-scheme:${S.m==='light'?'light':'dark'}`;
+seg($('mode'),M,S.m,k=>S.m=k);
+$('grid').innerHTML=T.map(x=>`<button id="g-${x.id}" aria-pressed="${x.id===S.t}"><div class="pv" style="${vars(x.id,S.m)}"><i class="a"></i><i class="b"><b></b><b></b></i><div class="w">${[['calc',0,30],['phy',35,0],['data',15,10],['lin',0,45]].map(([k,a,b])=>`<i style="${c(k)};background:var(--c);margin:${a*.4}px 0 ${b*.4}px"></i>`).join('')}</div></div><span>${x.name}</span></button>`).join('');
+T.forEach(x=>$('g-'+x.id).onclick=()=>{S.t=x.id;save();draw();$('g-'+x.id).focus()});
+$('nm').textContent=t.name;$('ds').textContent=t.desc;
+[home,week,crs].forEach((f,i)=>{const p=$('stage').children[i]||$('stage').appendChild(Object.assign(document.createElement('div'),{className:'ph'}));p.innerHTML='<div class="sc">'+f()+'</div>'});
+$('vt').textContent=`Keep ${t.name}?`;seg($('vote'),V,S.v[S.t],k=>S.v[S.t]=S.v[S.t]===k?undefined:k);$('note').value=S.n[S.t]||'';sum()}
+$('note').oninput=e=>{S.n[S.t]=e.target.value;save();sum()};
+$('copy').onclick=async()=>{const x=T.map(t=>`${t.name}: ${say(t)}${S.n[t.id]?' – '+S.n[t.id]:''}`).join('\n');try{await navigator.clipboard.writeText(x);$('copy').textContent='Copied'}catch{$('copy').textContent='Select the list and copy it'}setTimeout(()=>$('copy').textContent='Copy my answers',2500)};
+draw()}</script></body></html>

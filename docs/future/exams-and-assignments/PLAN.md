@@ -1,6 +1,6 @@
 # Exams and assignments
 
-**Status:** planned (2.6.0-beta), chosen by the owner on 2026-12-21 (assignments). **Research:**
+**Status:** on hold since 2026-12-26 (the owner: not for now); chosen on 2026-12-21. **Research:**
 2026-12-21, below. Ask the owner the open questions before planning the steps.
 
 ## In simple words

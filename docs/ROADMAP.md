@@ -320,15 +320,35 @@ These are built and compile, but have only been exercised in tests so far:
   phone's beta.20 connection moves into the vault after updating, then pairs the Linux
   app.
 
-## Next: 2.6.0-beta, assignments (schema v8)
+## Next: 2.6.0-beta, looks and the course page (schema v8)
 
-The way to the **open beta** before March 7, 2027 ([plan](future/open-beta/PLAN.md),
-2026-12-25):
+Decided with the owner on 2026-12-26, from their note. On the way to the **open beta**
+before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
 
-- **2.6.0-beta, assignments** ([plan](future/exams-and-assignments/PLAN.md), schema v8):
-  the first new table since 2.0, one row per assignment. To ask the owner before planning:
-  homework only or exams too (Moed A and B), which details, a reminder the day before.
-- **2.7.0-beta, the open beta**: fixes only.
+1. **Themes as full looks** ([plan](future/theme-looks/PLAN.md)): Paper, Lagoon, Forest,
+   Blossom and Grape, picked by the owner on 2026-12-26.
+2. **Add course's gray button**: with a half-filled time it stays clickable and points at
+   what's missing (days, start, end); a time left completely empty is ignored. The
+   builder's Hebrew addresses one student, like the rest.
+3. **After-class notification**: only Attended and Watch later; Watch later marks
+   nothing and closes it. On every platform with reminders.
+4. **The Undo message on desktop**: a small box in the bottom corner at the end side,
+   as wide as its text. Phones stay as they are.
+5. **A meeting without a recording** ([plan](future/meeting-without-recording/PLAN.md)):
+   the only database change (v8).
+6. **A shorter course page** ([plan](future/course-page/PLAN.md)).
+7. **A guest's data moving into an account**: checked end to end against a local server
+   (sign-in's choices are tested in `test/core/sign_in_test.dart`, without real sync):
+   an empty account, one with data (keep both, use the account's), offline at sign-in,
+   and a connection lost halfway. Fix what it finds.
+
+If there's time: delete old files in `damaged/`, a test for names that must never change,
+Saturday as the week's start in the chatbot's prompt.
+
+Then **2.7.0-beta, the open beta**: fixes only.
+
+Taken out of 2.6.0-beta on 2026-12-26 (the owner's choice): **assignments**
+([plan](future/exams-and-assignments/PLAN.md), on hold), exams with them.
 
 Taken out of 2.4.0-beta on 2026-12-22 (the owner's choice): **"Count as attended"**
 ([plan](future/count-as-attended/PLAN.md), on hold, decided and kept as it is), a switch

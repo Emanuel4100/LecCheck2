@@ -10,8 +10,8 @@ mostly what happens when something goes wrong for a stranger who can't ask the d
 
 ## Decided by the owner (2026-12-25)
 
-- Safety first, then assignments. If assignments run late, they wait until after the
-  opening.
+- Safety first, then assignments (put on hold on 2026-12-26; 2.6.0-beta has the owner's
+  note instead). What runs late waits until after the opening.
 - Android from the website (the Play Store later, as its own step), Linux, and Windows as
   experimental. iPhone isn't offered.
 - No paid domain: Google's sign-in window may show the server's address.
@@ -22,7 +22,7 @@ mostly what happens when something goes wrong for a stranger who can't ask the d
 |---|---|---|
 | January 20 (ready December 26) | **2.5.0-beta, safe data** ([CHANGELOG](../../../CHANGELOG.md#250-beta--2026-12-26)) | The steps below, all built |
 | February 10 | **The server** | Measure real use (goal: 500 users in half of the free limits); a switch that pauses new accounts; limit abuse |
-| February 14 | **2.6.0-beta, assignments and exams** | [Plan](../exams-and-assignments/PLAN.md), schema v8. Not released by February 18: after the opening |
+| February 14 | **2.6.0-beta, looks and the course page** | [ROADMAP](../../ROADMAP.md) "Next", schema v8. What isn't ready by February 18 waits until after the opening |
 | February 28 | **2.7.0-beta, the open beta** | Fixes only: tried by 3-5 new students, semester A to B, large text and screen readers, real devices, Hebrew, the website's text |
 | March 1-4 | **Opening** | The monitoring removed (ROADMAP "Still open"), the new privacy policy, one course first, everyone two days later |
 
