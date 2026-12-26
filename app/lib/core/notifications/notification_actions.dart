@@ -42,6 +42,12 @@ class ReminderPayload {
   final bool test;
 }
 
+/// "Watch later" on "how was class?": closes it and marks nothing, so the
+/// session stays under Needs marking.
+const watchLaterAction = 'watch_later';
+
+/// The status a button records. Missed and Watched are from 2.5.0-beta and
+/// older: such a notification may still be on screen after an update.
 AttendanceStatus? statusForAction(String? actionId) => switch (actionId) {
   'attended' => AttendanceStatus.attended,
   'missed' => AttendanceStatus.missed,
@@ -49,7 +55,7 @@ AttendanceStatus? statusForAction(String? actionId) => switch (actionId) {
   _ => null,
 };
 
-/// Applies an "Attended / Missed / Watched" action. True if one was applied.
+/// Applies a button that records a status ([statusForAction]). True if one was applied.
 Future<bool> markFromNotification(
   NotificationResponse response,
   ScheduleRepository repo,

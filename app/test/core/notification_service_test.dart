@@ -99,6 +99,38 @@ void main() {
     ]);
   });
 
+  test('"how was class?" offers Attended and Watch later', () {
+    const labels = NotificationLabels(
+      channelBefore: '',
+      channelAfter: '',
+      attended: 'Attended',
+      watchLater: 'Watch later',
+      openLink: 'Open link',
+    );
+    expect(NotificationService.buttonsOf(ReminderKind.after, labels), [
+      ('attended', 'Attended'),
+      ('watch_later', 'Watch later'),
+    ]);
+    expect(NotificationService.buttonsOf(ReminderKind.before, labels), isEmpty);
+  });
+
+  test('reminders scheduled by 2.5.0-beta get the new buttons', () async {
+    final all = plan();
+    for (final r in all) {
+      // Its signature had no buttons in it.
+      os.listed[r.id] =
+          '${r.kind.name}|${r.at.millisecondsSinceEpoch}|${r.title}|'
+          '${r.body}|${r.link ?? ''}';
+      os.alarms!.add(r.id);
+    }
+    await service.apply(all);
+    expect(os.scheduled, [
+      for (final r in all)
+        if (r.kind == ReminderKind.after) r.id,
+    ]);
+    expect(os.scheduled, isNotEmpty);
+  });
+
   test('re-arms reminders whose alarm a force stop dropped', () async {
     await service.apply(plan());
     os.forceStop();

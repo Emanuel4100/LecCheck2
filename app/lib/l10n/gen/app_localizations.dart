@@ -2762,6 +2762,12 @@ abstract class AppLocalizations {
   /// **'How was {course}?'**
   String notifyAfterTitle(String course);
 
+  /// No description provided for @notifyWatchLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch later'**
+  String get notifyWatchLater;
+
   /// No description provided for @notifyTestTitle.
   ///
   /// In en, this message translates to:

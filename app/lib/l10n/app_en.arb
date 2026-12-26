@@ -832,6 +832,7 @@
       }
     }
   },
+  "notifyWatchLater": "Watch later",
   "notifyTestTitle": "LecCheck reminders are on",
   "notifyTestBody": "You'll get reminders like this before and after class.",
   "channelBefore": "Before class",

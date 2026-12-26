@@ -120,8 +120,7 @@ NotificationLabels notificationLabels(AppLocalizations l) => NotificationLabels(
   channelBefore: l.channelBefore,
   channelAfter: l.channelAfter,
   attended: l.markAttended,
-  missed: l.markMissed,
-  watched: l.markWatched,
+  watchLater: l.notifyWatchLater,
   openLink: l.openLink,
 );
 
@@ -317,6 +316,8 @@ class NotificationController {
   Future<void> respond(NotificationResponse response) => _onResponse(response);
 
   Future<void> _onResponse(NotificationResponse response) async {
+    // The system closed it; LecCheck stays where it is.
+    if (response.actionId == watchLaterAction) return;
     final payload = ReminderPayload.parse(response.payload);
     if (response.actionId == 'open_link' && payload?.link != null) {
       await openUrl(payload!.link!);

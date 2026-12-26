@@ -1647,6 +1647,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notifyWatchLater => 'Watch later';
+
+  @override
   String get notifyTestTitle => 'LecCheck reminders are on';
 
   @override

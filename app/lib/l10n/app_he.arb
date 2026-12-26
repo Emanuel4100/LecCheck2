@@ -675,6 +675,7 @@
       }
     }
   },
+  "notifyWatchLater": "אצפה אחר כך",
   "notifyTestTitle": "התזכורות של LecCheck פעילות",
   "notifyTestBody": "כך ייראו התזכורות לפני ואחרי השיעור.",
   "channelBefore": "לפני השיעור",

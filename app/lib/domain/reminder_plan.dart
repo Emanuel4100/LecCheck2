@@ -68,9 +68,14 @@ class PlannedReminder {
   final String body;
   final String? link;
 
+  /// The buttons "how was class?" has, for [signature]: change it with them,
+  /// or reminders scheduled before an update keep the old ones.
+  static const _afterButtons = 'attended,watch_later';
+
   /// Changes whenever the notification would look or fire differently.
   String get signature =>
-      '${kind.name}|${at.millisecondsSinceEpoch}|$title|$body|${link ?? ''}';
+      '${kind.name}|${at.millisecondsSinceEpoch}|$title|$body|${link ?? ''}'
+      '${kind == ReminderKind.after ? '|$_afterButtons' : ''}';
 }
 
 /// Texts for reminders, supplied by the UI layer (localized).

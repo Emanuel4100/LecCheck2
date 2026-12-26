@@ -330,7 +330,7 @@ before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
 2. **Add course's gray button** (built 2026-12-26): with a half-filled time it stays clickable and points at
    what's missing (days, start, end); a time left completely empty is ignored. The
    builder's Hebrew addresses one student, like the rest.
-3. **After-class notification**: only Attended and Watch later; Watch later marks
+3. **After-class notification** (built 2026-12-26): only Attended and Watch later; Watch later marks
    nothing and closes it. On every platform with reminders.
 4. **The Undo message on desktop**: a small box in the bottom corner at the end side,
    as wide as its text. Phones stay as they are.

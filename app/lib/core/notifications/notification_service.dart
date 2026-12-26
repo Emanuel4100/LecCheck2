@@ -11,6 +11,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../domain/reminder_plan.dart';
 import 'android_device.dart';
+import 'notification_actions.dart';
 
 /// Localized labels registered with the OS (channels, action buttons).
 class NotificationLabels {
@@ -18,16 +19,14 @@ class NotificationLabels {
     required this.channelBefore,
     required this.channelAfter,
     required this.attended,
-    required this.missed,
-    required this.watched,
+    required this.watchLater,
     required this.openLink,
   });
 
   final String channelBefore;
   final String channelAfter;
   final String attended;
-  final String missed;
-  final String watched;
+  final String watchLater;
   final String openLink;
 }
 
@@ -281,9 +280,8 @@ class NotificationService {
         DarwinNotificationCategory(
           'after_class',
           actions: [
-            DarwinNotificationAction.plain('attended', labels.attended),
-            DarwinNotificationAction.plain('missed', labels.missed),
-            DarwinNotificationAction.plain('watched', labels.watched),
+            for (final (id, label) in buttonsOf(ReminderKind.after, labels))
+              DarwinNotificationAction.plain(id, label),
           ],
         ),
         DarwinNotificationCategory(
@@ -738,17 +736,25 @@ class NotificationService {
       ? AndroidScheduleMode.exactAllowWhileIdle
       : AndroidScheduleMode.inexactAllowWhileIdle;
 
+  /// A reminder's buttons, as (action id, label).
+  @visibleForTesting
+  static List<(String, String)> buttonsOf(
+    ReminderKind kind,
+    NotificationLabels labels, {
+    String? link,
+  }) => switch (kind) {
+    ReminderKind.before => [if (link != null) ('open_link', labels.openLink)],
+    // Change PlannedReminder's list of them too.
+    ReminderKind.after => [
+      ('attended', labels.attended),
+      (watchLaterAction, labels.watchLater),
+    ],
+  };
+
   NotificationDetails _details(ReminderKind kind, {String? link}) {
     final labels = _labels!;
     final after = kind == ReminderKind.after;
-    final statusActions = [
-      ('attended', labels.attended),
-      ('missed', labels.missed),
-      ('watched', labels.watched),
-    ];
-    final actions = after
-        ? statusActions
-        : [if (link != null) ('open_link', labels.openLink)];
+    final actions = buttonsOf(kind, labels, link: link);
     return NotificationDetails(
       android: AndroidNotificationDetails(
         after ? 'after_class' : 'before_class',

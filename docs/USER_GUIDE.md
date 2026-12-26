@@ -312,9 +312,10 @@ to your other devices like any no-class day.
 
 - **Before class** — 5, 10, 15 or 30 minutes before each session, with the room and an
   **Open link** button when the course or meeting has a link.
-- **After class: how was it?** — 0–30 minutes after a session ends, with **Attended /
-  Missed / Watched** buttons. Tapping one records the status without opening the app
-  (and syncs if you're signed in). Only sessions still pending get this reminder, and
+- **After class: how was it?** — 0–30 minutes after a session ends, with **Attended**
+  and **Watch later** buttons. Attended is recorded without opening the app (and syncs if
+  you're signed in). Watch later only closes the reminder: nothing is marked, and the
+  class waits under Needs marking. Only sessions still pending get this reminder, and
   marking a session in the app takes its reminder off the screen.
 - **Send a test notification** to check it works. If nothing can be shown, it says why.
 - **Per course**: a course page has **Reminders for this course**, to turn them off for

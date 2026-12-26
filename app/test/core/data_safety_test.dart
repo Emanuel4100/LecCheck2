@@ -1542,28 +1542,48 @@ void main() {
     });
   });
 
-  test('buttons of test notifications change nothing', () async {
-    NotificationResponse press(Map<String, Object?> payload) =>
-        NotificationResponse(
-          notificationResponseType:
-              NotificationResponseType.selectedNotificationAction,
-          actionId: 'attended',
-          payload: jsonEncode({
-            'kind': 'after',
-            'meeting': 'm1',
-            'date': '2026-10-18',
-            ...payload,
-          }),
-        );
-    expect(await markFromNotification(press({'test': true}), repo), isFalse);
-    expect(await db.select(db.sessionOverrides).get(), isEmpty);
-    // The same button on a real reminder marks the session.
-    expect(await markFromNotification(press({}), repo), isTrue);
-    expect(
-      (await db.select(db.sessionOverrides).get()).single.status,
-      'attended',
-    );
-  });
+  test(
+    'buttons of test notifications and Watch later change nothing',
+    () async {
+      NotificationResponse press(
+        Map<String, Object?> payload, {
+        String action = 'attended',
+      }) => NotificationResponse(
+        notificationResponseType:
+            NotificationResponseType.selectedNotificationAction,
+        actionId: action,
+        payload: jsonEncode({
+          'kind': 'after',
+          'meeting': 'm1',
+          'date': '2026-10-18',
+          ...payload,
+        }),
+      );
+      expect(await markFromNotification(press({'test': true}), repo), isFalse);
+      expect(await db.select(db.sessionOverrides).get(), isEmpty);
+      // Nor does Watch later, on a real one too.
+      expect(
+        await markFromNotification(press({}, action: 'watch_later'), repo),
+        isFalse,
+      );
+      expect(await db.select(db.sessionOverrides).get(), isEmpty);
+      // A notification shown before the update still has Missed.
+      expect(
+        await markFromNotification(press({}, action: 'missed'), repo),
+        isTrue,
+      );
+      expect(
+        (await db.select(db.sessionOverrides).get()).single.status,
+        'missed',
+      );
+      // The same button on a real reminder marks the session.
+      expect(await markFromNotification(press({}), repo), isTrue);
+      expect(
+        (await db.select(db.sessionOverrides).get()).single.status,
+        'attended',
+      );
+    },
+  );
 }
 
 Map<String, Object?> _row(DataClass row) => row.toJson()..remove('updatedAt');

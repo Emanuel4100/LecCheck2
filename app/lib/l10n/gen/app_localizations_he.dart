@@ -1635,6 +1635,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get notifyWatchLater => 'אצפה אחר כך';
+
+  @override
   String get notifyTestTitle => 'התזכורות של LecCheck פעילות';
 
   @override

@@ -11,6 +11,8 @@
 - **Course colors** are the same in every theme; the theme's color no longer shifts them.
 - **Add course**: Next no longer turns gray when a class time is half filled in. It shows
   what's missing (a day, the start or the end), and a time you left empty is skipped.
+- **After class**: the reminder has two buttons, Attended and Watch later. Watch later
+  only closes it: nothing is marked, and the class waits under Needs marking.
 
 ## 2.5.0-beta — 2026-12-26
 

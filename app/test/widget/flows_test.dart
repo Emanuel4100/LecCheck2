@@ -1485,6 +1485,41 @@ void main() {
     expect(find.byType(SessionSheet), findsOneWidget);
   });
 
+  testWidgets('Watch later marks nothing and stays on the screen it is on', (
+    tester,
+  ) async {
+    final (container, db) = await _start(tester);
+    final controller = NotificationController(
+      container,
+      service: NotificationService.forTesting(FakeReminderOs()),
+    );
+    container.read(routerProvider).go('/courses');
+    await _settle(tester);
+    unawaited(
+      controller.respond(
+        NotificationResponse(
+          notificationResponseType:
+              NotificationResponseType.selectedNotificationAction,
+          actionId: 'watch_later',
+          payload: jsonEncode({
+            'kind': 'after',
+            'session': 'm1_20261020',
+            'meeting': 'm1',
+            'date': '2026-10-20',
+            'sig': '',
+          }),
+        ),
+      ),
+    );
+    await _settle(tester);
+    expect(container.read(routerProvider).state.uri.path, '/courses');
+    expect(find.byType(SessionSheet), findsNothing);
+    final rows = await tester.runAsync(
+      () => db.select(db.sessionOverrides).get(),
+    );
+    expect(rows, isEmpty);
+  });
+
   testWidgets('long course names end with … and the buttons wrap', (
     tester,
   ) async {

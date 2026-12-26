@@ -42,7 +42,7 @@ fields in the background — so it is instant, works offline, and never loses ed
   summaries counted apart, and one square per class for each course, colored by what
   happened. Plus a catch-up list of missed sessions that have a recording.
 - **Reminders** — before class (room + link), and after class "How was class?" with
-  Attended / Missed / Watched buttons that work **without opening the app**.
+  Attended / Watch later buttons that work **without opening the app**.
 - **Android home-screen widget** — today's classes with ✓ / ✗ buttons.
 - **Sync** — sign in with Google (optional); changes reach your other devices in ~0.2 s.
   Edits made offline on two devices merge field by field.
