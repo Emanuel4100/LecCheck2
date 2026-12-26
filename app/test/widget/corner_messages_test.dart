@@ -134,8 +134,17 @@ void main() {
     }, variant: linux);
   });
 
-  testWidgets('phones keep the bar across the screen', (tester) async {
+  testWidgets('phones keep the bar across the screen, which goes after a few '
+      'seconds too', (tester) async {
     await show(tester);
     expect(box(tester, text).width, greaterThan(window.width - 60));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text(text), findsNothing);
+
+    await show(tester, screenReader: true);
+    await tester.pump(const Duration(seconds: 20));
+    await tester.pumpAndSettle();
+    expect(find.text(text), findsOneWidget);
   }, variant: TargetPlatformVariant.mobile());
 }

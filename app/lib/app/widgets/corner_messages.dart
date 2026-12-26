@@ -20,24 +20,46 @@ class _AppMessengerState extends ScaffoldMessengerState {
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showSnackBar(
     SnackBar snackBar, {
     AnimationStyle? snackBarAnimationStyle,
-  }) => super.showSnackBar(
-    AppIdiom.isDesktop
-        ? _CornerMessage(
-            key: snackBar.key,
-            content: snackBar.content,
-            action: snackBar.action,
-            showCloseIcon: snackBar.showCloseIcon,
-            duration: snackBar.duration,
-            onVisible: snackBar.onVisible,
-            // Flutter keeps a message with a button until it's pressed. Here
-            // it goes after its few seconds too, except with a screen reader.
-            persist:
-                snackBar.action != null &&
-                MediaQuery.accessibleNavigationOf(context),
-          )
-        : snackBar,
-    snackBarAnimationStyle: snackBarAnimationStyle,
-  );
+  }) {
+    // Flutter keeps a message with a button until it's pressed. Here it goes
+    // after its few seconds too, except with a screen reader.
+    final persist =
+        snackBar.action != null && MediaQuery.accessibleNavigationOf(context);
+    return super.showSnackBar(
+      AppIdiom.isDesktop
+          ? _CornerMessage(
+              key: snackBar.key,
+              content: snackBar.content,
+              action: snackBar.action,
+              showCloseIcon: snackBar.showCloseIcon,
+              duration: snackBar.duration,
+              onVisible: snackBar.onVisible,
+              persist: persist,
+            )
+          : SnackBar(
+              key: snackBar.key,
+              content: snackBar.content,
+              backgroundColor: snackBar.backgroundColor,
+              elevation: snackBar.elevation,
+              margin: snackBar.margin,
+              padding: snackBar.padding,
+              width: snackBar.width,
+              shape: snackBar.shape,
+              hitTestBehavior: snackBar.hitTestBehavior,
+              behavior: snackBar.behavior,
+              action: snackBar.action,
+              actionOverflowThreshold: snackBar.actionOverflowThreshold,
+              showCloseIcon: snackBar.showCloseIcon,
+              closeIconColor: snackBar.closeIconColor,
+              duration: snackBar.duration,
+              persist: persist,
+              onVisible: snackBar.onVisible,
+              dismissDirection: snackBar.dismissDirection,
+              clipBehavior: snackBar.clipBehavior,
+            ),
+      snackBarAnimationStyle: snackBarAnimationStyle,
+    );
+  }
 }
 
 /// A [SnackBar] that draws itself: Flutter's own is always as wide as the
