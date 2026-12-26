@@ -300,6 +300,7 @@ Future<ProviderContainer> _pumpApp(
   required ThemeMode mode,
   ThemePreset preset = ThemePreset.paper,
   bool pureBlack = false,
+  int? customColor,
   Size size = const Size(412, 915),
   double pixelRatio = 2.6,
   bool longNames = false,
@@ -319,6 +320,9 @@ Future<ProviderContainer> _pumpApp(
   await prefs.setString('appearance.mode', mode.name);
   await prefs.setString('appearance.preset', preset.name);
   await prefs.setBool('appearance.pureBlack', pureBlack);
+  if (customColor != null) {
+    await prefs.setInt('appearance.customSeed', customColor);
+  }
   if (weekDirection != null) {
     await prefs.setString('week.direction', weekDirection);
   }
@@ -866,6 +870,31 @@ void main() {
         );
         await _go(tester, c, page);
         await _shot(tester, 'look_${preset.name}_$name');
+      });
+    }
+  }
+
+  // A color of the user's own makes a whole look too (the system's accent
+  // does the same).
+  for (final (name, color) in [('orange', 0xFFF0623A), ('gray', 0xFF808080)]) {
+    for (final (mode, black, page) in [
+      (ThemeMode.light, false, '/today'),
+      (ThemeMode.dark, false, '/week'),
+      (ThemeMode.dark, true, '/courses'),
+    ]) {
+      final modeName = black ? 'black' : mode.name;
+      testWidgets('Look · custom $name · $modeName', (tester) async {
+        final c = await _pumpApp(
+          tester,
+          locale: 'en',
+          mode: mode,
+          preset: ThemePreset.custom,
+          customColor: color,
+          pureBlack: black,
+          pixelRatio: 1.3,
+        );
+        await _go(tester, c, page);
+        await _shot(tester, 'look_custom_${name}_$modeName');
       });
     }
   }

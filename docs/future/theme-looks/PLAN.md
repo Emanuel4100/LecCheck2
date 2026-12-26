@@ -20,7 +20,8 @@ picker shows them all as a grid of small LecCheck previews.
 
 - Five looks, picked by the owner from eight drafts: **Paper, Lagoon, Forest, Blossom,
   Grape**, with the colors in `themes.js` as they are. Dropped: Negev, Sunset, Graphite.
-- The system accent (Wallpaper on Android) and the custom color stay.
+- The system accent (Wallpaper on Android) and the custom color stay, and make a whole
+  look too since 2026-12-26 (`ThemeLook.fromSeed`).
 - A grid of previews: a class card and a bit of Week in the look's colors, no sideways
   scrolling.
 - Not now: corners and card shapes that change with the theme.

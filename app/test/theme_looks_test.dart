@@ -14,6 +14,45 @@ double _contrast(Color a, Color b) {
 double _distance(Color a, Color b) =>
     sqrt(pow(a.r - b.r, 2) + pow(a.g - b.g, 2) + pow(a.b - b.b, 2));
 
+/// Every text, icon and stripe of [s] stands out from what it's on.
+void _checkReadable(ColorScheme s, String theme) {
+  void check(String what, Color text, Color on, [double least = 4.5]) => expect(
+    _contrast(text, on),
+    greaterThanOrEqualTo(least),
+    reason: '$theme: $what',
+  );
+  final backgrounds = {
+    'page': s.surface,
+    'card': s.surfaceContainerLow,
+    'bar': s.surfaceContainer,
+    'dialog': s.surfaceContainerHigh,
+    'field': s.surfaceContainerHighest,
+  };
+  for (final MapEntry(key: name, value: on) in backgrounds.entries) {
+    check('text on $name', s.onSurface, on);
+    check('second text on $name', s.onSurfaceVariant, on);
+    check('accent on $name', s.primary, on);
+    check('error on $name', s.error, on);
+  }
+  check('on accent', s.onPrimary, s.primary);
+  check('chosen', s.onSecondaryContainer, s.secondaryContainer);
+  check('primary container', s.onPrimaryContainer, s.primaryContainer);
+  check('snackbar', s.onInverseSurface, s.inverseSurface);
+  check('snackbar button', s.inversePrimary, s.inverseSurface);
+
+  final status = StatusColors.build(s);
+  for (final a in AttendanceStatus.values) {
+    check('$a icon', status[a].accent, s.surfaceContainerLow, 3);
+    check('$a text', status[a].onContainer, status[a].container);
+  }
+  final courses = CourseColors.build(s.brightness);
+  for (final key in courses.keys) {
+    final tone = courses.tone(key);
+    check('$key stripe', tone.accent, s.surfaceContainerLow, 3);
+    check('$key text', tone.onContainer, tone.container);
+  }
+}
+
 void main() {
   final looks = [
     for (final p in ThemePreset.values)
@@ -28,50 +67,80 @@ void main() {
   for (final preset in looks) {
     for (final (mode, brightness, black) in modes) {
       test('${preset.name}, $mode: everything can be read', () {
-        final s = AppTheme.scheme(
-          preset: preset,
-          brightness: brightness,
-          pureBlack: black,
+        _checkReadable(
+          AppTheme.scheme(
+            preset: preset,
+            brightness: brightness,
+            pureBlack: black,
+          ),
+          preset.name,
         );
-        void check(String what, Color text, Color on, [double least = 4.5]) =>
-            expect(
-              _contrast(text, on),
-              greaterThanOrEqualTo(least),
-              reason: what,
-            );
-        final backgrounds = {
-          'page': s.surface,
-          'card': s.surfaceContainerLow,
-          'bar': s.surfaceContainer,
-          'dialog': s.surfaceContainerHigh,
-          'field': s.surfaceContainerHighest,
-        };
-        for (final MapEntry(key: name, value: on) in backgrounds.entries) {
-          check('text on $name', s.onSurface, on);
-          check('second text on $name', s.onSurfaceVariant, on);
-          check('accent on $name', s.primary, on);
-          check('error on $name', s.error, on);
-        }
-        check('on accent', s.onPrimary, s.primary);
-        check('chosen', s.onSecondaryContainer, s.secondaryContainer);
-        check('primary container', s.onPrimaryContainer, s.primaryContainer);
-        check('snackbar', s.onInverseSurface, s.inverseSurface);
-        check('snackbar button', s.inversePrimary, s.inverseSurface);
-
-        final status = StatusColors.build(s);
-        for (final a in AttendanceStatus.values) {
-          check('$a icon', status[a].accent, s.surfaceContainerLow, 3);
-          check('$a text', status[a].onContainer, status[a].container);
-        }
-        final courses = CourseColors.build(brightness);
-        for (final key in courses.keys) {
-          final tone = courses.tone(key);
-          check('$key stripe', tone.accent, s.surfaceContainerLow, 3);
-          check('$key text', tone.onContainer, tone.container);
-        }
       });
     }
   }
+
+  for (final (mode, brightness, black) in modes) {
+    test('any custom color or system accent, $mode: everything can be '
+        'read', () {
+      final seeds = [
+        for (var hue = 0; hue < 360; hue += 15)
+          for (final (saturation, value) in [
+            (1.0, 1.0),
+            (0.6, 0.5),
+            (0.2, 0.9),
+          ])
+            HSVColor.fromAHSV(1, hue.toDouble(), saturation, value).toColor(),
+        Colors.black,
+        Colors.white,
+        Colors.grey,
+      ];
+      for (final seed in seeds) {
+        final custom = AppTheme.scheme(
+          preset: ThemePreset.custom,
+          brightness: brightness,
+          customSeed: seed,
+          pureBlack: black,
+        );
+        _checkReadable(custom, '$seed');
+        // The system's accent is treated the same.
+        expect(
+          AppTheme.scheme(
+            preset: ThemePreset.wallpaper,
+            brightness: brightness,
+            wallpaperScheme: const ColorScheme.light().copyWith(primary: seed),
+            pureBlack: black,
+          ),
+          custom,
+        );
+      }
+    });
+  }
+
+  test('a custom color tints the page and cards; gray stays gray', () {
+    double tint(Color c) => max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+    for (final (mode, brightness, black) in modes) {
+      ColorScheme custom(Color seed) => AppTheme.scheme(
+        preset: ThemePreset.custom,
+        brightness: brightness,
+        customSeed: seed,
+        pureBlack: black,
+      );
+      final orange = custom(const Color(0xFFF0623A));
+      expect(
+        tint(orange.surfaceContainerLow),
+        greaterThan(0.015),
+        reason: mode,
+      );
+      if (black) {
+        expect(orange.surface, Colors.black);
+      } else {
+        expect(tint(orange.surface), greaterThan(0.05), reason: mode);
+      }
+      final gray = custom(Colors.grey);
+      expect(tint(gray.surface), lessThan(0.02), reason: mode);
+      expect(tint(gray.surfaceContainerLow), lessThan(0.02), reason: mode);
+    }
+  });
 
   test('course and status colors are the same in every theme', () {
     for (final (mode, brightness, black) in modes) {

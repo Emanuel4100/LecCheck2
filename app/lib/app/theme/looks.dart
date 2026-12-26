@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One mode's colors of a [ThemeLook].
@@ -29,6 +32,31 @@ class LookColors {
 @immutable
 class ThemeLook {
   const ThemeLook({required this.light, required this.dark});
+
+  /// A look made from one color (the user's own, or the system's accent):
+  /// as light and dark as the drawn ones, in [seed]'s hue. The grayer the
+  /// color, the grayer the look.
+  factory ThemeLook.fromSeed(Color seed) {
+    final hct = Hct.fromInt(seed.toARGB32());
+    Color tone(double tone, double maxChroma) =>
+        Color(Hct.from(hct.hue, min(hct.chroma, maxChroma), tone).toInt());
+    return ThemeLook(
+      light: LookColors(
+        page: tone(92, 12),
+        card: tone(98, 5),
+        ink: tone(13, 20),
+        accent: tone(35, 60),
+        onAccent: Colors.white,
+      ),
+      dark: LookColors(
+        page: tone(9, 14),
+        card: tone(17, 18),
+        ink: tone(93, 8),
+        accent: tone(80, 48),
+        onAccent: tone(18, 40),
+      ),
+    );
+  }
 
   final LookColors light;
   final LookColors dark;

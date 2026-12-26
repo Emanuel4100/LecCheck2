@@ -35,7 +35,8 @@ abstract final class AppTheme {
   }
 
   /// The color scheme of [preset] (cached). [wallpaperScheme] is what the
-  /// platform gives [ThemePreset.wallpaper]; without it, its fallback.
+  /// platform gives [ThemePreset.wallpaper], whose accent makes a look;
+  /// without it, its fallback.
   static ColorScheme scheme({
     required ThemePreset preset,
     required Brightness brightness,
@@ -44,29 +45,23 @@ abstract final class AppTheme {
     bool pureBlack = false,
   }) {
     final black = pureBlack && brightness == Brightness.dark;
-    if (preset == ThemePreset.wallpaper && wallpaperScheme != null) {
-      return black ? _blackened(wallpaperScheme) : wallpaperScheme;
-    }
-    final look = preset.look;
-    final seed = look == null ? customSeed ?? ThemePreset.defaultSeed : null;
-    return _cached(_schemes, (look, seed, brightness, black), () {
-      if (look != null) return look.scheme(brightness, pureBlack: black);
-      final scheme = ColorScheme.fromSeed(
-        seedColor: seed!,
-        brightness: brightness,
-      );
-      return black ? _blackened(scheme) : scheme;
-    });
+    final (look, seed) = switch (preset) {
+      ThemePreset.wallpaper when wallpaperScheme != null => (
+        null,
+        wallpaperScheme.primary,
+      ),
+      ThemePreset.custom => (null, customSeed ?? ThemePreset.defaultSeed),
+      _ => (preset.look, null),
+    };
+    return _cached(
+      _schemes,
+      (look, seed, brightness, black),
+      () => (look ?? ThemeLook.fromSeed(seed!)).scheme(
+        brightness,
+        pureBlack: black,
+      ),
+    );
   }
-
-  static ColorScheme _blackened(ColorScheme scheme) => scheme.copyWith(
-    surface: Colors.black,
-    surfaceContainerLowest: Colors.black,
-    surfaceContainerLow: const Color(0xFF0B0B0D),
-    surfaceContainer: const Color(0xFF111114),
-    surfaceContainerHigh: const Color(0xFF18181C),
-    surfaceContainerHighest: const Color(0xFF212126),
-  );
 
   static ThemeData build({
     required ThemePreset preset,

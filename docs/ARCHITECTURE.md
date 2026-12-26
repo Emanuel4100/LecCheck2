@@ -413,7 +413,8 @@ semester?". The semester list is re-read from the database there, not from the
   (`core/update/windows_install.dart`) and quits, and the setup opens the new version.
 - **Theme** (`app/theme`): `material_ui` (the standalone Material package). A theme is a
   look (`looks.dart`: page, card, text and accent, in light and dark; the other roles are
-  mixed from them), or a `ColorScheme.fromSeed` of the user's color or the system's.
+  mixed from them), or one made from the user's color or the
+  system's accent (`ThemeLook.fromSeed`: the same lightness, that hue).
   `test/theme_looks_test.dart` checks that everything can be read in each look, pure black
   too. `StatusColors` and `CourseColors` are light/dark tones in HCT, the same in every
   theme (one fixed reference color), so a course keeps its color; `AppMotion` holds Material 3 Expressive spring curves. A theme change
