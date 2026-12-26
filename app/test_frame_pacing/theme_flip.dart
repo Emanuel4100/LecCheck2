@@ -200,11 +200,11 @@ int _countElements() {
 /// What each frame of the switch pays before any widget builds.
 void _microbenchmarks() {
   final light = AppTheme.build(
-    preset: ThemePreset.ocean,
+    preset: ThemePreset.paper,
     brightness: Brightness.light,
   );
   final dark = AppTheme.build(
-    preset: ThemePreset.ocean,
+    preset: ThemePreset.paper,
     brightness: Brightness.dark,
   );
   double time(int n, void Function(int i) run) {

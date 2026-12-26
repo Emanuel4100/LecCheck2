@@ -2,32 +2,45 @@ import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/schedule_types.dart';
+import 'looks.dart';
 
-/// Built-in color themes, in the picker's order (saved by name, so the order
-/// can change). [wallpaper] uses Material You colors where the platform
-/// provides them and falls back to [ocean]; [custom] is built from the color
-/// the user picked (`AppearanceSettings.customSeed`), [ocean]'s until then.
+/// The themes, in the picker's order (saved by name, so the order can
+/// change). [wallpaper] uses Material You colors where the platform provides
+/// them and falls back to [paper]; [custom] is built from the color the user
+/// picked (`AppearanceSettings.customSeed`), [defaultSeed] until then.
 enum ThemePreset {
-  wallpaper(Color(0xFF2A7BCC), DynamicSchemeVariant.tonalSpot),
-  ocean(Color(0xFF2A7BCC), DynamicSchemeVariant.tonalSpot),
-  teal(Color(0xFF0F9E8E), DynamicSchemeVariant.tonalSpot),
-  forest(Color(0xFF2E7D4F), DynamicSchemeVariant.tonalSpot),
-  amber(Color(0xFFE2A013), DynamicSchemeVariant.tonalSpot),
-  sunset(Color(0xFFF0623A), DynamicSchemeVariant.vibrant),
-  rose(Color(0xFFD9467A), DynamicSchemeVariant.tonalSpot),
-  grape(Color(0xFF7B4FD6), DynamicSchemeVariant.expressive),
-  indigo(Color(0xFF4858D6), DynamicSchemeVariant.tonalSpot),
-  mono(Color(0xFF5F6368), DynamicSchemeVariant.monochrome),
-  custom(Color(0xFF2A7BCC), DynamicSchemeVariant.tonalSpot);
+  wallpaper(ThemeLook.paper),
+  paper(ThemeLook.paper),
+  lagoon(ThemeLook.lagoon),
+  forest(ThemeLook.forest),
+  blossom(ThemeLook.blossom),
+  grape(ThemeLook.grape),
+  custom(null);
 
-  const ThemePreset(this.seed, this.variant);
-  final Color seed;
-  final DynamicSchemeVariant variant;
+  const ThemePreset(this.look);
 
-  static ThemePreset fromName(String? name) => ThemePreset.values.firstWhere(
-    (p) => p.name == name,
-    orElse: () => ThemePreset.ocean,
-  );
+  /// Null: made from the user's color.
+  final ThemeLook? look;
+
+  static const defaultSeed = Color(0xFF2A7BCC);
+
+  /// The themes until 2.5.0-beta, by saved name, and the look each became.
+  static const _before = {
+    'ocean': paper,
+    'indigo': paper,
+    'mono': paper,
+    'teal': lagoon,
+    'rose': blossom,
+  };
+
+  /// The themes until 2.5.0-beta with no look close to them: they became
+  /// [custom] with the color they had.
+  static const customBefore = {'amber': 0xFFE2A013, 'sunset': 0xFFF0623A};
+
+  static ThemePreset fromName(String? name) =>
+      ThemePreset.values.asNameMap()[name] ??
+      _before[name] ??
+      (customBefore.containsKey(name) ? custom : paper);
 }
 
 /// Accent / container / on-container triple for one semantic color.
@@ -45,8 +58,15 @@ class ToneSet {
   );
 }
 
-ToneSet _toneSet(int argb, Brightness brightness, int primary) {
-  final harmonized = Blend.harmonize(argb, primary);
+/// Course and status colors are the same in every theme, so a course is known
+/// by its color: harmonized with this blue (Ocean's, the default theme until
+/// 2.5.0-beta), not with the theme's accent, which turned greens olive and
+/// yellows orange.
+int _reference(Brightness brightness) =>
+    brightness == Brightness.dark ? 0xFFA3C9FE : 0xFF3A608F;
+
+ToneSet _toneSet(int argb, Brightness brightness) {
+  final harmonized = Blend.harmonize(argb, _reference(brightness));
   final hct = Hct.fromInt(harmonized);
   final dark = brightness == Brightness.dark;
   Color tone(double chroma, double t) =>
@@ -64,8 +84,7 @@ class StatusColors extends ThemeExtension<StatusColors> {
   const StatusColors(this._tones);
 
   factory StatusColors.build(ColorScheme scheme) {
-    final primary = scheme.primary.toARGB32();
-    ToneSet t(int argb) => _toneSet(argb, scheme.brightness, primary);
+    ToneSet t(int argb) => _toneSet(argb, scheme.brightness);
     return StatusColors({
       AttendanceStatus.attended: t(0xFF2E9D4F),
       AttendanceStatus.watched: t(0xFF1E88B8),
@@ -125,13 +144,17 @@ const coursePaletteSeeds = <String, int>{
 class CourseColors extends ThemeExtension<CourseColors> {
   const CourseColors(this._tones);
 
-  factory CourseColors.build(ColorScheme scheme) {
-    final primary = scheme.primary.toARGB32();
-    return CourseColors({
-      for (final e in coursePaletteSeeds.entries)
-        e.key: _toneSet(e.value, scheme.brightness, primary),
-    });
-  }
+  /// Light's or dark's colors, the same in every theme (made once each).
+  factory CourseColors.build(Brightness brightness) =>
+      brightness == Brightness.dark ? _dark : _light;
+
+  static final _light = _make(Brightness.light);
+  static final _dark = _make(Brightness.dark);
+
+  static CourseColors _make(Brightness brightness) => CourseColors({
+    for (final e in coursePaletteSeeds.entries)
+      e.key: _toneSet(e.value, brightness),
+  });
 
   final Map<String, ToneSet> _tones;
 

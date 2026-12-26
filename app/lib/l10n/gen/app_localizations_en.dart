@@ -1190,31 +1190,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetWallpaper => 'Wallpaper';
 
   @override
-  String get presetOcean => 'Ocean';
+  String get presetPaper => 'Paper';
 
   @override
-  String get presetSunset => 'Sunset';
+  String get presetLagoon => 'Lagoon';
+
+  @override
+  String get presetBlossom => 'Blossom';
 
   @override
   String get presetForest => 'Forest';
 
   @override
   String get presetGrape => 'Grape';
-
-  @override
-  String get presetRose => 'Rose';
-
-  @override
-  String get presetMono => 'Mono';
-
-  @override
-  String get presetTeal => 'Teal';
-
-  @override
-  String get presetAmber => 'Amber';
-
-  @override
-  String get presetIndigo => 'Indigo';
 
   @override
   String get presetCustom => 'Custom';

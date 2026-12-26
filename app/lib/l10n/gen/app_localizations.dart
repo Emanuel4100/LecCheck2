@@ -2072,17 +2072,23 @@ abstract class AppLocalizations {
   /// **'Wallpaper'**
   String get presetWallpaper;
 
-  /// No description provided for @presetOcean.
+  /// No description provided for @presetPaper.
   ///
   /// In en, this message translates to:
-  /// **'Ocean'**
-  String get presetOcean;
+  /// **'Paper'**
+  String get presetPaper;
 
-  /// No description provided for @presetSunset.
+  /// No description provided for @presetLagoon.
   ///
   /// In en, this message translates to:
-  /// **'Sunset'**
-  String get presetSunset;
+  /// **'Lagoon'**
+  String get presetLagoon;
+
+  /// No description provided for @presetBlossom.
+  ///
+  /// In en, this message translates to:
+  /// **'Blossom'**
+  String get presetBlossom;
 
   /// No description provided for @presetForest.
   ///
@@ -2095,36 +2101,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Grape'**
   String get presetGrape;
-
-  /// No description provided for @presetRose.
-  ///
-  /// In en, this message translates to:
-  /// **'Rose'**
-  String get presetRose;
-
-  /// No description provided for @presetMono.
-  ///
-  /// In en, this message translates to:
-  /// **'Mono'**
-  String get presetMono;
-
-  /// No description provided for @presetTeal.
-  ///
-  /// In en, this message translates to:
-  /// **'Teal'**
-  String get presetTeal;
-
-  /// No description provided for @presetAmber.
-  ///
-  /// In en, this message translates to:
-  /// **'Amber'**
-  String get presetAmber;
-
-  /// No description provided for @presetIndigo.
-  ///
-  /// In en, this message translates to:
-  /// **'Indigo'**
-  String get presetIndigo;
 
   /// No description provided for @presetCustom.
   ///

@@ -411,10 +411,12 @@ semester?". The semester list is re-read from the database there, not from the
   2.0.0-beta.15) move to the Flatpak instead (`app/move_controller.dart`). Windows
   downloads and checks the setup like an APK; Restart starts it
   (`core/update/windows_install.dart`) and quits, and the setup opens the new version.
-- **Theme** (`app/theme`): `material_ui` (the standalone Material package). Presets build
-  a `ColorScheme.fromSeed` with a per-preset scheme variant; `StatusColors` and
-  `CourseColors` theme extensions compute light/dark tones in HCT and harmonize them with
-  the primary color; `AppMotion` holds Material 3 Expressive spring curves. A theme change
+- **Theme** (`app/theme`): `material_ui` (the standalone Material package). A theme is a
+  look (`looks.dart`: page, card, text and accent, in light and dark; the other roles are
+  mixed from them), or a `ColorScheme.fromSeed` of the user's color or the system's.
+  `test/theme_looks_test.dart` checks that everything can be read in each look, pure black
+  too. `StatusColors` and `CourseColors` are light/dark tones in HCT, the same in every
+  theme (one fixed reference color), so a course keeps its color; `AppMotion` holds Material 3 Expressive spring curves. A theme change
   (light/dark, preset, pure black) is built in one frame and `ThemeCrossFade` fades a
   picture of the old look out over 400 ms: MaterialApp's own animation (`AnimatedTheme`)
   rebuilt the whole app on every frame of it, and lost frames. Rubik is

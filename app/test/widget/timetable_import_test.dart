@@ -48,7 +48,7 @@ Future<void> _open(WidgetTester tester) async {
     ProviderScope(
       child: MaterialApp(
         theme: AppTheme.build(
-          preset: ThemePreset.ocean,
+          preset: ThemePreset.paper,
           brightness: Brightness.light,
         ),
         localizationsDelegates: const [

@@ -129,7 +129,7 @@ void main() {
     tester,
   ) async {
     final container = await _appearance(tester);
-    container.read(appearanceProvider.notifier).setPreset(ThemePreset.teal);
+    container.read(appearanceProvider.notifier).setPreset(ThemePreset.lagoon);
     await tester.pump();
     expect(_picture, findsOneWidget);
     await _settle(tester);

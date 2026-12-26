@@ -159,7 +159,7 @@ final recentlyDeletedProvider = StreamProvider<List<DeletedItem>>(
 @immutable
 class AppearanceSettings {
   const AppearanceSettings({
-    this.preset = ThemePreset.ocean,
+    this.preset = ThemePreset.paper,
     this.mode = ThemeMode.system,
     this.pureBlack = false,
     this.localeCode,
@@ -222,7 +222,21 @@ class AppearanceController extends Notifier<AppearanceSettings> {
   SharedPreferencesWithCache get _prefs => ref.read(sharedPrefsProvider);
 
   @override
-  AppearanceSettings build() => AppearanceSettings(
+  AppearanceSettings build() {
+    _moveOldTheme();
+    return _saved();
+  }
+
+  /// Amber and Sunset (until 2.5.0-beta) are the custom color now. Saved, so
+  /// the color stays in Custom after another theme is picked.
+  void _moveOldTheme() {
+    final color = ThemePreset.customBefore[_prefs.getString(_preset)];
+    if (color == null) return;
+    _prefs.setInt(_custom, color);
+    _prefs.setString(_preset, ThemePreset.custom.name);
+  }
+
+  AppearanceSettings _saved() => AppearanceSettings(
     preset: ThemePreset.fromName(_prefs.getString(_preset)),
     mode: ThemeMode.values.firstWhere(
       (m) => m.name == _prefs.getString(_mode),

@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -15,9 +14,6 @@ import '../../app/shell.dart';
 import '../../app/update_controller.dart';
 import '../../app/week_direction.dart';
 import '../../app/shortcuts.dart';
-import '../../app/theme/app_theme.dart';
-import '../../app/theme/colors.dart';
-import '../../app/theme/motion.dart';
 import '../../app/widgets/common.dart';
 import '../../app/widgets/tab_app_bar.dart';
 import '../../core/backup/backup_service.dart';
@@ -44,6 +40,7 @@ import 'update_dialog.dart';
 import 'notifications_section.dart';
 import 'panopto_section.dart';
 import 'snapshot_picker.dart';
+import 'theme_picker.dart';
 
 final _versionProvider = FutureProvider<String>((ref) async {
   final info = await PackageInfo.fromPlatform();
@@ -113,7 +110,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         AccountSection(),
       ]),
       _Section(LecIcons.palette, l.appearance, l.appearanceSummary, const [
-        _ThemePresetPicker(),
+        ThemePicker(),
         _ModeAndLanguage(),
       ]),
       _Section(
@@ -500,260 +497,6 @@ class _DeviceSection extends ConsumerWidget {
             title: Text(l.altStoreRefresh),
             subtitle: Text(l.altStoreRefreshSubtitle),
           ),
-      ],
-    );
-  }
-}
-
-class _ThemePresetPicker extends ConsumerWidget {
-  const _ThemePresetPicker();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l = AppLocalizations.of(context);
-    final selected = ref.watch(appearanceProvider.select((a) => a.preset));
-    final custom = ref.watch(appearanceProvider.select((a) => a.customColor));
-    // Not Theme.of: it changes on every frame of the 400 ms theme animation,
-    // which rebuilt every tile per frame.
-    final brightness = switch (ref.watch(
-      appearanceProvider.select((a) => a.mode),
-    )) {
-      ThemeMode.light => Brightness.light,
-      ThemeMode.dark => Brightness.dark,
-      ThemeMode.system => MediaQuery.platformBrightnessOf(context),
-    };
-    // iPhone has no wallpaper colors; desktops offer their accent color.
-    final presets = [
-      for (final p in ThemePreset.values)
-        if (p != ThemePreset.wallpaper || !AppIdiom.isIOS) p,
-    ];
-    String name(ThemePreset p) => switch (p) {
-      ThemePreset.wallpaper =>
-        AppIdiom.isDesktop ? l.presetAccent : l.presetWallpaper,
-      ThemePreset.ocean => l.presetOcean,
-      ThemePreset.teal => l.presetTeal,
-      ThemePreset.forest => l.presetForest,
-      ThemePreset.amber => l.presetAmber,
-      ThemePreset.sunset => l.presetSunset,
-      ThemePreset.rose => l.presetRose,
-      ThemePreset.grape => l.presetGrape,
-      ThemePreset.indigo => l.presetIndigo,
-      ThemePreset.mono => l.presetMono,
-      ThemePreset.custom => l.presetCustom,
-    };
-
-    Future<void> pickCustom() async {
-      final color = await showDialog<Color>(
-        context: context,
-        builder: (_) => _CustomColorDialog(initial: custom),
-      );
-      if (color != null) {
-        ref.read(appearanceProvider.notifier).setCustom(color);
-      }
-    }
-
-    return SizedBox(
-      height: 116,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        scrollDirection: Axis.horizontal,
-        itemCount: presets.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (context, i) {
-          final preset = presets[i];
-          final isSelected = preset == selected;
-          final tile = _PresetTile(
-            // The accent/wallpaper tile shows the live theme's colors.
-            scheme: preset == ThemePreset.wallpaper
-                ? null
-                : AppTheme.scheme(
-                    preset: preset,
-                    brightness: brightness,
-                    customSeed: custom,
-                  ),
-            selected: isSelected,
-            // Custom before a color was picked: an icon instead of colors.
-            unpicked: preset == ThemePreset.custom && custom == null,
-            label: name(preset),
-          );
-          return RepaintBoundary(
-            child: GestureDetector(
-              key: ValueKey('preset-${preset.name}'),
-              onTap: preset == ThemePreset.custom
-                  ? pickCustom
-                  : () =>
-                        ref.read(appearanceProvider.notifier).setPreset(preset),
-              child: tile,
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// One theme in the picker: its colors in a tile that rounds into a squircle
-/// when chosen, and its name.
-class _PresetTile extends StatelessWidget {
-  const _PresetTile({
-    required this.scheme,
-    required this.selected,
-    required this.unpicked,
-    required this.label,
-  });
-
-  /// Null: the app's current scheme (the accent/wallpaper preset).
-  final ColorScheme? scheme;
-  final bool selected;
-  final bool unpicked;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = this.scheme ?? theme.colorScheme;
-    final motion = AppMotion.of(context);
-    return Column(
-      children: [
-        AnimatedContainer(
-          duration: motion.medium,
-          curve: motion.spatialFast,
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(selected ? 20 : 36),
-            border: Border.all(
-              color: selected ? scheme.primary : scheme.outlineVariant,
-              width: selected ? 3 : 1,
-            ),
-          ),
-          padding: const EdgeInsets.all(12),
-          child: unpicked
-              ? Icon(LecIcons.palette, color: scheme.primary, size: 28)
-              : _Swatches(scheme),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: theme.textTheme.labelMedium?.copyWith(
-            fontWeight: selected ? FontWeight.w700 : null,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A scheme's primary, tertiary and secondary container side by side: what
-/// the theme tiles and the custom color's preview show.
-class _Swatches extends StatelessWidget {
-  const _Swatches(this.scheme);
-
-  final ColorScheme scheme;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      for (final c in [
-        scheme.primary,
-        scheme.tertiary,
-        scheme.secondaryContainer,
-      ])
-        Expanded(
-          child: Container(
-            margin: const EdgeInsets.all(1.5),
-            decoration: BoxDecoration(
-              color: c,
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-        ),
-    ],
-  );
-}
-
-/// Picks the Custom theme's color: a hue slider over a rainbow, and the
-/// theme it makes. Returns the color on Save, null on Cancel.
-class _CustomColorDialog extends StatefulWidget {
-  const _CustomColorDialog({this.initial});
-
-  final Color? initial;
-
-  @override
-  State<_CustomColorDialog> createState() => _CustomColorDialogState();
-}
-
-class _CustomColorDialogState extends State<_CustomColorDialog> {
-  late double _hue = Hct.fromInt(
-    (widget.initial ?? ThemePreset.ocean.seed).toARGB32(),
-  ).hue;
-
-  /// A vivid color of [hue]: the theme is built from it, so chroma and
-  /// tone only need to be lively enough for every hue.
-  static Color _color(double hue) => Color(Hct.from(hue, 48, 50).toInt());
-
-  @override
-  Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context);
-    final color = _color(_hue);
-    // Only the scheme, not a whole theme, on every slider step. Uncached:
-    // dragging would fill the cache with hues nobody keeps.
-    final scheme = ColorScheme.fromSeed(
-      seedColor: color,
-      brightness: Theme.of(context).brightness,
-      dynamicSchemeVariant: ThemePreset.custom.variant,
-    );
-    return AlertDialog(
-      title: Text(l.customColorTitle),
-      content: SizedBox(
-        width: 320,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              height: 72,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: scheme.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: _Swatches(scheme),
-            ),
-            const SizedBox(height: 20),
-            Padding(
-              // Lines the rainbow up with the slider's track.
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Container(
-                height: 12,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  gradient: LinearGradient(
-                    colors: [
-                      for (var h = 0; h <= 360; h += 30) _color(h.toDouble()),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Slider(
-              value: _hue,
-              max: 360,
-              activeColor: color,
-              onChanged: (v) => setState(() => _hue = v),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l.cancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(color),
-          child: Text(l.save),
-        ),
       ],
     );
   }

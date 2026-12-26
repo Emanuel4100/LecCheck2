@@ -4,22 +4,18 @@ import 'package:leccheck/app/theme/colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  test('schemes are cached and match fromSeed', () {
-    final a = AppTheme.scheme(
-      preset: ThemePreset.forest,
+  test('schemes are cached; a custom color is fromSeed', () {
+    ColorScheme custom() => AppTheme.scheme(
+      preset: ThemePreset.custom,
       brightness: Brightness.dark,
+      customSeed: const Color(0xFF33AA55),
     );
-    final b = AppTheme.scheme(
-      preset: ThemePreset.forest,
-      brightness: Brightness.dark,
-    );
-    expect(identical(a, b), isTrue);
+    expect(identical(custom(), custom()), isTrue);
     expect(
-      a,
+      custom(),
       ColorScheme.fromSeed(
-        seedColor: ThemePreset.forest.seed,
+        seedColor: const Color(0xFF33AA55),
         brightness: Brightness.dark,
-        dynamicSchemeVariant: ThemePreset.forest.variant,
       ),
     );
   });

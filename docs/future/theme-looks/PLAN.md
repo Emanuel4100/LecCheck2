@@ -29,14 +29,15 @@ picker shows them all as a grid of small LecCheck previews.
 
 1. Done 2026-12-26: eight drafts drawn on Home, Week and Courses (`review.html`, on
    https://claude.ai/artifact/6zu89csGwe9ZcVFhi5qBjb), and the owner's picks.
-2. The looks in `colors.dart` and `app_theme.dart`. Then the owner sees
+2. Built 2026-12-26 (`looks.dart`). The looks in `colors.dart` and `app_theme.dart`. Then the owner sees
    them on LecCheck's real screens (goldens) before the rest. Saved themes keep working.
    Approved by the owner on 2026-12-26: ocean and indigo → Paper, teal → Lagoon, forest →
    Forest, rose → Blossom, grape → Grape, mono → Paper; amber and sunset, with no close
    look, become the custom color with their old color. New users start on Paper.
-3. Pure black: the background stays black, but cards keep a tint of the look.
-4. The picker's grid, on phone and desktop. The Android widget follows the look, as it
-   follows the preset today.
+3. Built 2026-12-26. Pure black: the background stays black, but cards keep a tint of the look.
+4. Built 2026-12-26. The picker's grid, on phone and desktop. The Android widget stays as it is (it isn't
+   themed by the app).
+   Course and status colors no longer follow the accent: the same in every theme.
 5. Tests: text contrast of every look in light, dark and pure black (4.5:1); status and
    course colors stay tellable apart on each background; the old names' mapping; goldens.
    Measure a switch with `scripts/frame_pacing/theme_switch.sh`.

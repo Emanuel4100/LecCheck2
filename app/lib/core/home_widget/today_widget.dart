@@ -5,7 +5,6 @@ import 'dart:ui' show DartPluginRegistrant, Locale, PlatformDispatcher;
 import 'package:flutter/foundation.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:material_ui/material_ui.dart' show ColorScheme;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../app/background_reminders.dart';
@@ -66,9 +65,7 @@ abstract final class TodayWidget {
   }) {
     final today = LocalDate.fromDateTime(now);
     // Widgets aren't themed by the app; use the light course tones.
-    final palette = CourseColors.build(
-      ColorScheme.fromSeed(seedColor: ThemePreset.ocean.seed),
-    );
+    final palette = CourseColors.build(Brightness.light);
     Map<String, Object?> session(Occurrence o) {
       final course = window.courses[o.courseId];
       return {

@@ -297,7 +297,8 @@ Future<ProviderContainer> _pumpApp(
   WidgetTester tester, {
   required String locale,
   required ThemeMode mode,
-  ThemePreset preset = ThemePreset.ocean,
+  ThemePreset preset = ThemePreset.paper,
+  bool pureBlack = false,
   Size size = const Size(412, 915),
   double pixelRatio = 2.6,
   bool longNames = false,
@@ -316,6 +317,7 @@ Future<ProviderContainer> _pumpApp(
   await prefs.setString('appearance.locale', locale);
   await prefs.setString('appearance.mode', mode.name);
   await prefs.setString('appearance.preset', preset.name);
+  await prefs.setBool('appearance.pureBlack', pureBlack);
   if (weekDirection != null) {
     await prefs.setString('week.direction', weekDirection);
   }
@@ -739,13 +741,6 @@ void main() {
     await _settle(tester);
     await _shot(tester, 'en_light_settings_appearance');
     final custom = find.byKey(const ValueKey('preset-custom'));
-    await tester.scrollUntilVisible(
-      custom,
-      200,
-      scrollable: find.byWidgetPredicate(
-        (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
-      ),
-    );
     await tester.tap(custom);
     await _settle(tester);
     await _shot(tester, 'en_light_custom_color');
@@ -821,6 +816,32 @@ void main() {
     await _settle(tester);
     await _shot(tester, 'desktop_dark_week');
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  // Every look: Home in light, Week in dark, a course in pure black.
+  for (final preset in [
+    for (final p in ThemePreset.values)
+      if (p.look != null && p != ThemePreset.wallpaper) p,
+  ]) {
+    for (final (mode, black, page) in [
+      (ThemeMode.light, false, '/today'),
+      (ThemeMode.dark, false, '/week'),
+      (ThemeMode.dark, true, '/courses'),
+    ]) {
+      final name = black ? 'black' : mode.name;
+      testWidgets('Look · ${preset.name} · $name', (tester) async {
+        final c = await _pumpApp(
+          tester,
+          locale: 'en',
+          mode: mode,
+          preset: preset,
+          pureBlack: black,
+          pixelRatio: 1.3,
+        );
+        await _go(tester, c, page);
+        await _shot(tester, 'look_${preset.name}_$name');
+      });
+    }
+  }
 
   // Settings → Appearance → Week direction, against the language: the days
   // and hours flip, the classes read as the language does.

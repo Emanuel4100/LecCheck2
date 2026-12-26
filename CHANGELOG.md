@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **New themes**: Paper, Lagoon, Forest, Blossom and Grape, each with a background, cards
+  and accent of its own, in light and dark. With Pure black on, the cards keep a tint of
+  the theme. The system's color and your own color are still there. Your theme becomes the
+  closest new one; Amber and Sunset become your own color, in the same shade.
+- **Choosing a theme**: Settings → Appearance shows every theme at once, each as a small
+  picture of LecCheck.
+- **Course colors** are the same in every theme; the theme's color no longer shifts them.
+
 ## 2.5.0-beta — 2026-12-26
 
 - **Getting your data back**: when the file with your data is damaged or doesn't open,

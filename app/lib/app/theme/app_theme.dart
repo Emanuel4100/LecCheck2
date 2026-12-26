@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../adaptive.dart';
 import 'colors.dart';
+import 'looks.dart';
 import 'motion.dart';
 
 /// Builds the Material 3 (Expressive-styled) theme for a preset.
@@ -14,7 +15,7 @@ abstract final class AppTheme {
   /// the theme picker, which shows every preset, dropped frames rebuilding
   /// them. The inputs are few (presets × brightness, one custom color).
   static final _schemes =
-      <(Color, Brightness, DynamicSchemeVariant), ColorScheme>{};
+      <(ThemeLook?, Color?, Brightness, bool), ColorScheme>{};
 
   /// Whole themes, so app rebuilds that don't change the theme (language,
   /// 24-hour time, a repeated accent-color event) reuse it.
@@ -33,32 +34,38 @@ abstract final class AppTheme {
     return cache[key] = make();
   }
 
-  /// The color scheme a seeded [preset] makes (cached). For
-  /// [ThemePreset.wallpaper] this is its fallback, used when the platform
-  /// gives no colors.
+  /// The color scheme of [preset] (cached). [wallpaperScheme] is what the
+  /// platform gives [ThemePreset.wallpaper]; without it, its fallback.
   static ColorScheme scheme({
     required ThemePreset preset,
     required Brightness brightness,
+    ColorScheme? wallpaperScheme,
     Color? customSeed,
-  }) => seeded(
-    preset == ThemePreset.custom ? customSeed ?? preset.seed : preset.seed,
-    brightness,
-    preset.variant,
-  );
+    bool pureBlack = false,
+  }) {
+    final black = pureBlack && brightness == Brightness.dark;
+    if (preset == ThemePreset.wallpaper && wallpaperScheme != null) {
+      return black ? _blackened(wallpaperScheme) : wallpaperScheme;
+    }
+    final look = preset.look;
+    final seed = look == null ? customSeed ?? ThemePreset.defaultSeed : null;
+    return _cached(_schemes, (look, seed, brightness, black), () {
+      if (look != null) return look.scheme(brightness, pureBlack: black);
+      final scheme = ColorScheme.fromSeed(
+        seedColor: seed!,
+        brightness: brightness,
+      );
+      return black ? _blackened(scheme) : scheme;
+    });
+  }
 
-  /// A cached `ColorScheme.fromSeed`.
-  static ColorScheme seeded(
-    Color seed,
-    Brightness brightness,
-    DynamicSchemeVariant variant,
-  ) => _cached(
-    _schemes,
-    (seed, brightness, variant),
-    () => ColorScheme.fromSeed(
-      seedColor: seed,
-      brightness: brightness,
-      dynamicSchemeVariant: variant,
-    ),
+  static ColorScheme _blackened(ColorScheme scheme) => scheme.copyWith(
+    surface: Colors.black,
+    surfaceContainerLowest: Colors.black,
+    surfaceContainerLow: const Color(0xFF0B0B0D),
+    surfaceContainer: const Color(0xFF111114),
+    surfaceContainerHigh: const Color(0xFF18181C),
+    surfaceContainerHighest: const Color(0xFF212126),
   );
 
   static ThemeData build({
@@ -91,23 +98,13 @@ abstract final class AppTheme {
     Color? customSeed,
     bool pureBlack = false,
   }) {
-    var scheme =
-        wallpaperScheme ??
-        AppTheme.scheme(
-          preset: preset,
-          brightness: brightness,
-          customSeed: customSeed,
-        );
-    if (pureBlack && brightness == Brightness.dark) {
-      scheme = scheme.copyWith(
-        surface: Colors.black,
-        surfaceContainerLowest: Colors.black,
-        surfaceContainerLow: const Color(0xFF0B0B0D),
-        surfaceContainer: const Color(0xFF111114),
-        surfaceContainerHigh: const Color(0xFF18181C),
-        surfaceContainerHighest: const Color(0xFF212126),
-      );
-    }
+    final scheme = AppTheme.scheme(
+      preset: preset,
+      brightness: brightness,
+      wallpaperScheme: wallpaperScheme,
+      customSeed: customSeed,
+      pureBlack: pureBlack,
+    );
 
     final text = _textTheme(scheme);
     final stadium = WidgetStatePropertyAll<OutlinedBorder>(
@@ -287,7 +284,7 @@ abstract final class AppTheme {
       ),
       extensions: [
         StatusColors.build(scheme),
-        CourseColors.build(scheme),
+        CourseColors.build(brightness),
         AppMotion.standard(),
       ],
     );

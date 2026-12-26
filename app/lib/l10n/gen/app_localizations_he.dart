@@ -1183,31 +1183,19 @@ class AppLocalizationsHe extends AppLocalizations {
   String get presetWallpaper => 'טפט';
 
   @override
-  String get presetOcean => 'אוקיינוס';
+  String get presetPaper => 'נייר';
 
   @override
-  String get presetSunset => 'שקיעה';
+  String get presetLagoon => 'לגונה';
+
+  @override
+  String get presetBlossom => 'פריחה';
 
   @override
   String get presetForest => 'יער';
 
   @override
   String get presetGrape => 'ענב';
-
-  @override
-  String get presetRose => 'ורד';
-
-  @override
-  String get presetMono => 'מונוכרום';
-
-  @override
-  String get presetTeal => 'טורקיז';
-
-  @override
-  String get presetAmber => 'אַמְבָּר';
-
-  @override
-  String get presetIndigo => 'אינדיגו';
 
   @override
   String get presetCustom => 'מותאם אישית';
