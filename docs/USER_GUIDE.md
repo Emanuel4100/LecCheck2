@@ -40,7 +40,8 @@
 A chatbot you already use (ChatGPT, Gemini, Claude or another) reads a picture of your
 timetable and writes it in LecCheck's format; LecCheck never sees the picture. Start it
 from **How do you want to add your courses?**, from **Import from a screenshot** on an
-empty Today, or from **Settings → Import timetable with a chatbot**. Four steps:
+empty Today, or from **Settings → Import timetable with a chatbot**. A moving picture on
+each step shows what to do (it stands still with "remove animations"). Four steps:
 
 1. **Get a picture of your timetable**: a screenshot of the whole week, or a PDF, from your
    university's website or app, Google Calendar or anywhere else. Course numbers in it

@@ -36,6 +36,7 @@ class MiniWeek extends StatelessWidget {
     required this.blocks,
     this.hourHeight = 26,
     this.labels = true,
+    this.landing,
   });
 
   /// ISO weekdays, in the order shown.
@@ -45,6 +46,15 @@ class MiniWeek extends StatelessWidget {
 
   /// Day names, hours and course names; a picture has none.
   final bool labels;
+
+  /// Drops the blocks in one after another, day by day, as it runs from 0 to
+  /// 1. Null: they're all there.
+  final Animation<double>? landing;
+
+  /// How long [landing] should take: a moment for each block, but never slow
+  /// with many.
+  static Duration landingTime(int blocks) =>
+      Duration(milliseconds: math.min(500 + 110 * blocks, 2200));
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +111,21 @@ class MiniWeek extends StatelessWidget {
         groupEnd = group.length == 1 ? b.endMin : math.max(groupEnd, b.endMin);
       }
       close();
+    }
+
+    // Each block's turn to land.
+    final turn = List.filled(blocks.length, 0);
+    final order = [for (var i = 0; i < blocks.length; i++) i]
+      ..sort((a, b) {
+        final byDay = days
+            .indexOf(blocks[a].weekday)
+            .compareTo(days.indexOf(blocks[b].weekday));
+        return byDay != 0
+            ? byDay
+            : blocks[a].startMin.compareTo(blocks[b].startMin);
+      });
+    for (final (at, i) in order.indexed) {
+      turn[i] = at;
     }
 
     return LayoutBuilder(
@@ -162,16 +187,60 @@ class MiniWeek extends StatelessWidget {
                       hourHeight < 10 ? 3 : 8,
                       y(b.endMin) - y(b.startMin) - 2,
                     ),
-                    child: _Block(
-                      block: b,
-                      tone: colors.tone(b.colorKey),
-                      tiny: hourHeight < 10,
+                    child: _Landing(
+                      landing: landing,
+                      turn: turn[i],
+                      of: blocks.length,
+                      child: _Block(
+                        block: b,
+                        tone: colors.tone(b.colorKey),
+                        tiny: hourHeight < 10,
+                      ),
                     ),
                   ),
             ],
           ),
         );
       },
+    );
+  }
+}
+
+/// Drops [child] into its place on its [turn] of [of].
+class _Landing extends StatelessWidget {
+  const _Landing({
+    required this.landing,
+    required this.turn,
+    required this.of,
+    required this.child,
+  });
+
+  final Animation<double>? landing;
+  final int turn;
+  final int of;
+  final Widget child;
+
+  /// The part of the whole time one block takes.
+  static const _share = 0.3;
+
+  @override
+  Widget build(BuildContext context) {
+    final landing = this.landing;
+    if (landing == null) return child;
+    final from = of < 2 ? 0.0 : turn / (of - 1) * (1 - _share);
+    return AnimatedBuilder(
+      animation: landing,
+      builder: (context, child) {
+        final t = ((landing.value - from) / _share).clamp(0.0, 1.0);
+        return Opacity(
+          opacity: math.min(1, t * 2),
+          child: Transform.translate(
+            offset: Offset(0, -20 * (1 - Curves.easeOutBack.transform(t))),
+            child: child,
+          ),
+        );
+      },
+      child: child,
     );
   }
 }

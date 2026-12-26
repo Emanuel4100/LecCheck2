@@ -460,6 +460,8 @@ void main() {
     final next = find.widgetWithText(FilledButton, 'Next');
     await tester.tap(next);
     await _settle(tester);
+    // The picture's last moment: the chatbot has answered.
+    await tester.pump(const Duration(seconds: 3));
     await _shot(tester, 'en_light_timetable_chatbot');
     await tester.tap(next);
     await _settle(tester);
@@ -472,6 +474,23 @@ void main() {
     await tester.tap(next);
     await _settle(tester);
     await _shot(tester, 'en_light_timetable_import');
+  });
+
+  testWidgets('the import guide, in Hebrew and dark', (tester) async {
+    final c = await _pumpApp(tester, locale: 'he', mode: ThemeMode.dark);
+    await _go(tester, c, '/timetable-import');
+    await _shot(tester, 'he_dark_timetable_picture');
+    final next = find.byType(FilledButton).last;
+    await tester.tap(next);
+    // The instructions and the picture are in the message.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2600));
+    await _shot(tester, 'he_dark_timetable_chatbot');
+    await tester.tap(next);
+    // The copied answer, beside the button it came from.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1450));
+    await _shot(tester, 'he_dark_timetable_answer');
   });
 
   testWidgets('classes that already happened', (tester) async {

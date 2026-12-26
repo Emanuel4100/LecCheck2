@@ -4178,6 +4178,24 @@ abstract class AppLocalizations {
   /// **'Choose your chatbot: LecCheck copies its instructions and opens it. In the chat, paste them, attach your picture and send.'**
   String get timetableWizChatBody;
 
+  /// No description provided for @timetableMovePaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get timetableMovePaste;
+
+  /// No description provided for @timetableMoveAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach your picture'**
+  String get timetableMoveAttach;
+
+  /// No description provided for @timetableMoveSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get timetableMoveSend;
+
   /// No description provided for @timetableWizChatOther.
   ///
   /// In en, this message translates to:

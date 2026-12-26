@@ -2493,6 +2493,15 @@ class AppLocalizationsHe extends AppLocalizations {
       'בחרו צ׳אטבוט: LecCheck מעתיק בשבילו את ההוראות ופותח אותו. בצ׳אט הדביקו אותן, צרפו את התמונה ושלחו.';
 
   @override
+  String get timetableMovePaste => 'הדבק';
+
+  @override
+  String get timetableMoveAttach => 'צרף את התמונה';
+
+  @override
+  String get timetableMoveSend => 'שלח';
+
+  @override
   String get timetableWizChatOther =>
       'צ׳אטבוט אחר? העתיקו את ההוראות והדביקו אותן שם.';
 

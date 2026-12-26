@@ -76,6 +76,7 @@ abstract final class LecIcons {
   /// The timetable import through the user's own chatbot.
   static const chatbot = Icons.auto_awesome_outlined;
   static const paste = Icons.content_paste_rounded;
+  static const send = Icons.arrow_upward_rounded;
 
   /// Not done yet, on a checklist.
   static const todo = Icons.radio_button_unchecked_rounded;

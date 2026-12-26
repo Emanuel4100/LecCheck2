@@ -12,6 +12,7 @@ import '../../app/format.dart';
 import '../../app/labels.dart';
 import '../../app/providers.dart';
 import '../../app/theme/colors.dart';
+import '../../app/theme/motion.dart';
 import '../../app/widgets/mini_week.dart';
 import '../../core/backup/snapshot_service.dart';
 import '../../core/backup/timetable_import.dart';
@@ -69,11 +70,19 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
     super.dispose();
   }
 
-  void _go(_Step step) => setState(() => _step = step);
+  /// The answer's classes have dropped into the week: once for each answer,
+  /// not again after Back and Next.
+  bool _landed = false;
+
+  void _go(_Step step) => setState(() {
+    if (_step == _Step.check) _landed = true;
+    _step = step;
+  });
 
   void _read(String text) {
     setState(() {
       _draft = null;
+      _landed = false;
       _error = null;
       _pastedInstructions = false;
       _asked.clear();
@@ -262,15 +271,11 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
         tip(l.timetableWizChatQuestions),
       ],
       _Step.answer => [
-        const ChatSketch(copy: true),
-        const SizedBox(height: 28),
-        heading(l.timetableWizAnswerTitle, l.timetableWizAnswerBody),
-        const SizedBox(height: 20),
-        FilledButton.icon(
-          style: FilledButton.styleFrom(minimumSize: const Size(0, 56)),
-          onPressed: _paste,
-          icon: const Icon(LecIcons.paste),
-          label: Text(l.timetableWizPaste),
+        AnswerGuide(
+          text: heading(l.timetableWizAnswerTitle, l.timetableWizAnswerBody),
+          label: l.timetableWizPaste,
+          onPaste: _paste,
+          playing: _text.text.isEmpty,
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
@@ -328,7 +333,7 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
             margin: EdgeInsets.zero,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(8, 12, 12, 12),
-              child: _DraftWeek(draft: draft),
+              child: _DraftWeek(draft: draft, land: !_landed),
             ),
           ),
           const SizedBox(height: 16),
@@ -381,13 +386,14 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
             child: Row(
               children: [
-                Text(
-                  l.stepOf(at + 1, steps),
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                Expanded(
+                  child: Text(
+                    l.stepOf(at + 1, steps),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-                const Spacer(),
                 if (at > 0)
                   TextButton(
                     onPressed: () => _go(_Step.values[at - 1]),
@@ -410,13 +416,44 @@ class _TimetableImportPageState extends ConsumerState<TimetableImportPage> {
 }
 
 /// The chatbot's weekly meetings as a week, beside the user's own timetable.
-class _DraftWeek extends StatelessWidget {
-  const _DraftWeek({required this.draft});
+/// Its classes drop in when it's first shown ([land]).
+class _DraftWeek extends StatefulWidget {
+  const _DraftWeek({required this.draft, required this.land});
 
   final TimetableDraft draft;
+  final bool land;
+
+  @override
+  State<_DraftWeek> createState() => _DraftWeekState();
+}
+
+class _DraftWeekState extends State<_DraftWeek>
+    with SingleTickerProviderStateMixin {
+  late final _landing = AnimationController(
+    vsync: this,
+    duration: MiniWeek.landingTime(widget.draft.meetingCount),
+    value: widget.land ? 0 : 1,
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (AppMotion.of(context).reduced) {
+      _landing.value = 1;
+    } else if (_landing.value == 0) {
+      _landing.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _landing.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final draft = widget.draft;
     final palette = coursePaletteSeeds.keys.toList();
     final blocks = [
       for (final (i, c) in draft.courses.indexed)
@@ -443,7 +480,7 @@ class _DraftWeek extends StatelessWidget {
     final days = [for (var i = 0; i < 7; i++) (draft.weekStart - 1 + i) % 7 + 1]
         .where(used.contains)
         .toList();
-    return MiniWeek(days: days, blocks: blocks);
+    return MiniWeek(days: days, blocks: blocks, landing: _landing);
   }
 }
 

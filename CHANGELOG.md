@@ -20,6 +20,10 @@
 - **Never recorded**: a switch on each lecture, practice or lab for ones that aren't
   recorded, so LecCheck stops looking for them in Panopto. Links already there stay, and
   you can still paste one. It shows once Panopto is in use.
+- **The chatbot import shows what to do**: the picture on each step now moves. It takes a
+  screenshot of the week; pastes, attaches and sends in the chat; and carries the copied
+  answer onto the Paste button. Then your classes drop into the week, one by one. The
+  pictures stand still when your device asks for less motion.
 - **Messages on a computer** ("Marked as Attended", Undo) are a small box in the bottom
   corner, as wide as their text, instead of a bar across the window.
 - **Undo goes after a few seconds**, on phones too. It used to stay until you pressed it.

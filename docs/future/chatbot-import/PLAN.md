@@ -1,6 +1,7 @@
 # A better chatbot import, and pictures that move
 
-**Status:** building for 2.6.0-beta; approved by the owner on 2026-12-26, with animation A.
+**Status:** building for 2.6.0-beta; approved by the owner on 2026-12-26, with animation A
+(built the same day). Still to build: parts 1 to 4.
 **Research:** [RESEARCH.md](RESEARCH.md).
 
 ## In simple words
@@ -75,7 +76,9 @@ https://claude.ai/artifact/8UoEHKNdK3JM8eySazH7iq (private).
    `saveNoClassRange`; the example in the instructions stays tested against the reader.
 3. The check step and the holidays switch: `timetable_import_page.dart`.
 4. Fewer steps, with widget tests.
-5. The animations: `timetable_sketches.dart`. Built first, as the owner asked.
+5. The animations (built first, 2026-12-26): `timetable_sketches.dart`, and the classes
+   landing in `mini_week.dart`. Tests that settle the import page must turn animations
+   off, since the pictures never stop.
 6. Goldens in English and Hebrew, `docs/USER_GUIDE.md`, CHANGELOG, Hebrew for review.
    The import's older Hebrew speaks to several students; the texts touched here speak to one.
 

@@ -2505,6 +2505,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose your chatbot: LecCheck copies its instructions and opens it. In the chat, paste them, attach your picture and send.';
 
   @override
+  String get timetableMovePaste => 'Paste';
+
+  @override
+  String get timetableMoveAttach => 'Attach your picture';
+
+  @override
+  String get timetableMoveSend => 'Send';
+
+  @override
   String get timetableWizChatOther =>
       'Another chatbot? Copy the instructions and paste them there.';
 

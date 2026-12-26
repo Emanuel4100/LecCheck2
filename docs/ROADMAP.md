@@ -347,8 +347,8 @@ before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
    missing on other devices.
 
 8. **A better chatbot import** ([plan](future/chatbot-import/PLAN.md), added by the owner
-   2026-12-26): answers it refuses today, more details, everything shown before adding,
-   and pictures that move.
+   2026-12-26): pictures that move (built 2026-12-26); still to build: answers it refuses
+   today, more details, everything shown before adding, fewer steps.
 
 If there's time: delete old files in `damaged/`, a test for names that must never change.
 

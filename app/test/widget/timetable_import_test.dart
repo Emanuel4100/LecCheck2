@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/app/format.dart';
 import 'package:leccheck/app/theme/app_theme.dart';
 import 'package:leccheck/app/theme/colors.dart';
+import 'package:leccheck/app/widgets/mini_week.dart';
 import 'package:leccheck/core/backup/timetable_import.dart';
+import 'package:leccheck/core/icons/lec_icons.dart';
 import 'package:leccheck/features/settings/timetable_import_page.dart';
 import 'package:leccheck/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,7 +29,18 @@ final _replyBox = find.widgetWithText(TextField, "Chatbot's reply");
 /// The clipboard, as the page sees it.
 String? _clipboard;
 
-Future<void> _open(WidgetTester tester) async {
+/// The page, with its pictures standing still (they'd never settle) unless
+/// they're what's tested.
+Future<void> _open(
+  WidgetTester tester, {
+  bool moving = false,
+  String locale = 'en',
+}) async {
+  if (!moving) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
   tester.view.physicalSize = const Size(1080, 4000);
   tester.view.devicePixelRatio = 2.6;
   addTearDown(tester.view.reset);
@@ -56,8 +69,9 @@ Future<void> _open(WidgetTester tester) async {
           ...GlobalMaterialLocalizations.delegates,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale(locale),
         builder: (context, child) =>
-            FmtScope(fmt: Fmt('en', use24h: true), child: child!),
+            FmtScope(fmt: Fmt(locale, use24h: true), child: child!),
         home: const TimetableImportPage(),
       ),
     ),
@@ -228,5 +242,133 @@ void main() {
 
     expect(day, findsOneWidget);
     expect(_canAdd(tester), isTrue);
+  });
+
+  group('the moving pictures', () {
+    /// On to the next step, without waiting for the pictures to end.
+    Future<void> onward(WidgetTester tester) async {
+      await tester.tap(find.byType(FilledButton).last);
+      await tester.pump();
+    }
+
+    testWidgets('play on every step, and stand still when asked to', (
+      tester,
+    ) async {
+      await _open(tester, moving: true);
+      for (var step = 0; step < 3; step++) {
+        await tester.pump(const Duration(seconds: 9));
+        expect(tester.hasRunningAnimations, isTrue, reason: 'step $step');
+        if (step < 2) await onward(tester);
+      }
+
+      await tester.pumpWidget(const SizedBox());
+      await _open(tester);
+      for (var step = 0; step < 3; step++) {
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.hasRunningAnimations, isFalse, reason: 'step $step');
+        if (step < 2) await onward(tester);
+      }
+    });
+
+    for (final locale in ['en', 'he']) {
+      testWidgets('the answer lands on the Paste button · $locale', (
+        tester,
+      ) async {
+        await _open(tester, moving: true, locale: locale);
+        await onward(tester);
+        await onward(tester);
+        final file = find.text('{ }');
+        final paste = find.byIcon(LecIcons.paste);
+        // Out beside the Copy button, then on the button's icon.
+        await tester.pump(const Duration(milliseconds: 1500));
+        expect(
+          (tester.getCenter(file) -
+                  tester.getCenter(find.byIcon(LecIcons.copy)))
+              .distance,
+          lessThan(70),
+        );
+        await tester.pump(const Duration(milliseconds: 1150));
+        expect(
+          (tester.getCenter(file) - tester.getCenter(paste)).distance,
+          lessThan(3),
+        );
+        // It's only a picture: the button under it still works.
+        _clipboard = timetableExample;
+        await tester.tap(paste);
+        await tester.pump();
+        await tester.pump();
+        expect(find.byType(MiniWeek), findsOneWidget);
+        await tester.pump(const Duration(seconds: 2));
+      });
+    }
+
+    testWidgets('fit a small phone with large text', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(tester, moving: true);
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      // An overflow anywhere fails the test.
+      for (var step = 0; step < 3; step++) {
+        for (var i = 0; i < 16; i++) {
+          await tester.pump(const Duration(milliseconds: 500));
+        }
+        if (step < 2) await onward(tester);
+      }
+      expect(find.text('Step 3 of 4'), findsOneWidget);
+    });
+
+    testWidgets('step 3 stands still once there is an answer', (tester) async {
+      await _open(tester, moving: true);
+      await onward(tester);
+      await onward(tester);
+      _clipboard = 'Sorry, I can only describe it.';
+      await tester.tap(find.text('Paste the answer'));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.textContaining("can't be imported"), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+      await tester.tap(find.byTooltip('Clear'));
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pump(const Duration(seconds: 2));
+      expect(tester.hasRunningAnimations, isTrue);
+    });
+
+    testWidgets('the classes land in the week once', (tester) async {
+      double shown() => tester
+          .widget<Opacity>(
+            find
+                .ancestor(
+                  of: find.descendant(
+                    of: find.byType(MiniWeek),
+                    matching: find.text('Calc').last,
+                  ),
+                  matching: find.byType(Opacity),
+                )
+                .first,
+          )
+          .opacity;
+
+      await _open(tester, moving: true);
+      await onward(tester);
+      await onward(tester);
+      _clipboard = timetableExample;
+      await tester.tap(find.text('Paste the answer'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Check it'), findsOneWidget);
+      expect(shown(), 0);
+      await tester.pump(MiniWeek.landingTime(4));
+      await tester.pump();
+      expect(shown(), 1);
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.hasRunningAnimations, isFalse);
+
+      await tester.tap(find.text('Back'));
+      await tester.pump();
+      await onward(tester);
+      expect(find.text('Check it'), findsOneWidget);
+      expect(shown(), 1);
+    });
   });
 }
