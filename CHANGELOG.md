@@ -13,6 +13,9 @@
   what's missing (a day, the start or the end), and a time you left empty is skipped.
 - **After class**: the reminder has two buttons, Attended and Watch later. Watch later
   only closes it: nothing is marked, and the class waits under Needs marking.
+- **Messages on a computer** ("Marked as Attended", Undo) are a small box in the bottom
+  corner, as wide as their text, instead of a bar across the window. One with Undo now
+  goes after a few seconds; it used to stay until you pressed it.
 
 ## 2.5.0-beta — 2026-12-26
 

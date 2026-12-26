@@ -45,6 +45,7 @@ import 'package:leccheck/features/settings/move_dialog.dart';
 import 'package:leccheck/features/settings/update_dialog.dart';
 import 'package:leccheck/features/week/week_page.dart';
 import 'package:leccheck/features/onboarding/tips.dart';
+import 'package:leccheck/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -908,6 +909,28 @@ void main() {
     await _settle(tester);
     await _shot(tester, 'desktop_week_rtl');
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  for (final locale in ['en', 'he']) {
+    testWidgets('Desktop · Undo message · $locale', (tester) async {
+      final c = await _pumpApp(
+        tester,
+        locale: locale,
+        mode: ThemeMode.light,
+        size: const Size(1440, 900),
+        pixelRatio: 1,
+      );
+      final l = lookupAppLocalizations(Locale(locale));
+      await _go(tester, c, '/week');
+      ScaffoldMessenger.of(tester.element(find.text('10').first)).showSnackBar(
+        SnackBar(
+          content: Text(l.markedAs(l.statusAttended)),
+          action: SnackBarAction(label: l.undo, onPressed: () {}),
+        ),
+      );
+      await _settle(tester);
+      await _shot(tester, 'desktop_undo_$locale');
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  }
 
   testWidgets('Desktop · English · light', (tester) async {
     final c = await _pumpApp(

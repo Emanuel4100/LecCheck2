@@ -332,7 +332,7 @@ before March 7, 2027 ([plan](future/open-beta/PLAN.md)). In this order:
    builder's Hebrew addresses one student, like the rest.
 3. **After-class notification** (built 2026-12-26): only Attended and Watch later; Watch later marks
    nothing and closes it. On every platform with reminders.
-4. **The Undo message on desktop**: a small box in the bottom corner at the end side,
+4. **The Undo message on desktop** (built 2026-12-26): a small box in the bottom corner at the end side,
    as wide as its text. Phones stay as they are.
 5. **A meeting without a recording** ([plan](future/meeting-without-recording/PLAN.md)):
    the only database change (v8).

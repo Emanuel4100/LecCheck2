@@ -14,6 +14,7 @@ import 'theme/theme_cross_fade.dart';
 import 'theme/wallpaper_colors.dart';
 import 'widgets/common.dart';
 import 'window_frame.dart';
+import 'widgets/corner_messages.dart';
 
 class LecCheckApp extends ConsumerWidget {
   const LecCheckApp({super.key});
@@ -85,7 +86,7 @@ class LecCheckApp extends ConsumerWidget {
                       child: Stack(
                         fit: StackFit.expand,
                         children: [
-                          child!,
+                          AppMessenger(child: child!),
                           // "Updating LecCheck…" from an update's Restart.
                           const UpdateClosingCover(),
                         ],
