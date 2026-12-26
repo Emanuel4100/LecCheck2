@@ -261,6 +261,24 @@ void main() {
     await stop(tester, c);
   });
 
+  testWidgets('an update that failed: the data from before it comes back', (
+    tester,
+  ) async {
+    final c = await start(tester, (f) {
+      final raw = sqlite3.open(f.path);
+      raw.userVersion = AppDatabase.currentVersion - 1;
+      raw.close();
+    });
+    expect(find.widgetWithText(FilledButton, 'Try again'), findsOneWidget);
+    expect(find.text('Restore the backup'), findsNothing);
+    expect(find.text('Choose a backup'), findsOneWidget);
+    await tester.tap(find.text('Restore the data from before the update'));
+    await settle(tester, rounds: 25);
+    expect(location(c), '/today');
+    expect(c.read(semestersProvider).value!.single.name, 'Semester A');
+    await stop(tester, c);
+  });
+
   testWidgets("a sound file that doesn't open: Try again comes first, and "
       "says when it didn't help", (tester) async {
     final c = await start(tester, (f) {

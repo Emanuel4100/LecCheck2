@@ -203,6 +203,16 @@ minuteClockProvider (ticks on minute boundaries) → todayProvider
   offers the automatic backups when there are some and no semester (an emptied file looks
   like a new install). Reopening needs `AppDatabase.closeAndRelease`: `close()` waits
   forever for streams Riverpod paused, and drift's shared isolate outlives it for a moment.
+- **A copy before every schema upgrade** (`core/db/upgrade_copy.dart`): drift's `setup`
+  runs `UpgradeCopies.beforeOpen` on whichever isolate opens the file (a notification's
+  button and the widget can be first), before drift reads its version. It makes a checked
+  `VACUUM INTO` copy in app-support `/before-update`, and throws if it can't: no copy, no
+  upgrade. The last two are kept; an upgrade that fails at every start doesn't add more of
+  the same. The steps run in one transaction, all or none (drift saves the version after
+  each step, so a later one failing left a file between two versions). After a failure
+  the recovery page offers the data from before the update (`DataRecovery.beforeUpdate`):
+  the file's own rows, read at their old schema without upgrading it (`OldRows`), or the
+  copy's if they can't be read and no automatic backup is newer.
 - Schema upgrades are drift `stepByStep` migrations, each written against the schema of
   its own version (`app_database.steps.dart`) and tested from every earlier version
   (`test/drift`). Columns added after a release have defaults in the repository's

@@ -277,13 +277,18 @@ Future<void> _seed(
 }
 
 class _FixedRecovery extends DataRecovery {
-  _FixedRecovery(this.canRead);
+  _FixedRecovery(this.canRead, this.updateFailed);
 
   final bool canRead;
+  final bool updateFailed;
 
   @override
   Future<ReadableData?> readable() async =>
       canRead ? const ReadableData({}, []) : null;
+
+  @override
+  Future<ReadableData?> beforeUpdate() async =>
+      updateFailed ? const ReadableData({}, []) : null;
 }
 
 Future<ProviderContainer> _pumpApp(
@@ -1033,6 +1038,7 @@ void main() {
     required String locale,
     required ThemeMode mode,
     required bool readable,
+    bool updateFailed = false,
   }) async {
     final now = DateTime(2026, 11, 10, 7, 45);
     await _pumpApp(
@@ -1040,8 +1046,12 @@ void main() {
       locale: locale,
       mode: mode,
       overrides: [
-        databaseCheckProvider.overrideWith((_) => DatabaseCheck.damaged),
-        dataRecoveryProvider.overrideWith(() => _FixedRecovery(readable)),
+        databaseCheckProvider.overrideWith(
+          (_) => updateFailed ? DatabaseCheck.failed : DatabaseCheck.damaged,
+        ),
+        dataRecoveryProvider.overrideWith(
+          () => _FixedRecovery(readable, updateFailed),
+        ),
         snapshotsProvider.overrideWith(
           (_) => [
             for (var day = 0; day < 3; day++)
@@ -1056,6 +1066,18 @@ void main() {
     );
     await _shot(tester, name);
   }
+
+  testWidgets(
+    'An update that failed · the data from before it',
+    (tester) => recoveryShot(
+      tester,
+      'he_light_recovery_before_update',
+      locale: 'he',
+      mode: ThemeMode.light,
+      readable: false,
+      updateFailed: true,
+    ),
+  );
 
   testWidgets(
     'Damaged data · can be repaired',

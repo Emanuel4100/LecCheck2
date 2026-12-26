@@ -15,11 +15,16 @@ import '../../core/report/report_sender.dart';
 import '../../l10n/gen/app_localizations.dart';
 import 'snapshot_picker.dart';
 
+/// What the database still gives: everything in it, or what it held before
+/// an update that failed.
+typedef _Readable = ({ReadableData? all, ReadableData? beforeUpdate});
+
 /// Shown instead of the app when its database doesn't open
 /// ([DatabaseCheck.damaged], [DatabaseCheck.failed]): it used to stay on the
 /// empty splash. The best way back comes first: a repair when everything can
-/// still be read, else the newest automatic backup. When the file itself
-/// looks fine, trying again comes before both.
+/// still be read, the data from before an update that failed, else the newest
+/// automatic backup. When the file itself looks fine, trying again comes
+/// first.
 class DataRecoveryPage extends ConsumerStatefulWidget {
   const DataRecoveryPage({super.key});
 
@@ -28,14 +33,20 @@ class DataRecoveryPage extends ConsumerStatefulWidget {
 }
 
 class _DataRecoveryPageState extends ConsumerState<DataRecoveryPage> {
-  late Future<ReadableData?> _readable = _read();
+  late Future<_Readable> _readable = _read();
 
   /// The last thing tried didn't work.
   bool _failed = false;
 
   DataRecovery get _recovery => ref.read(dataRecoveryProvider.notifier);
 
-  Future<ReadableData?> _read() => _recovery.readable();
+  Future<_Readable> _read() async {
+    final all = await _recovery.readable();
+    return (
+      all: all,
+      beforeUpdate: all == null ? await _recovery.beforeUpdate() : null,
+    );
+  }
 
   Future<void> _run(Future<void> Function() task) async {
     setState(() => _failed = false);
@@ -107,7 +118,9 @@ class _DataRecoveryPageState extends ConsumerState<DataRecoveryPage> {
               builder: (context, snap) {
                 final waiting =
                     busy || snap.connectionState != ConnectionState.done;
-                final readable = snap.data;
+                final readable = snap.data?.all;
+                final beforeUpdate = snap.data?.beforeUpdate;
+                final offersBackup = readable == null && beforeUpdate == null;
                 VoidCallback? on(VoidCallback action) =>
                     waiting ? null : action;
 
@@ -118,6 +131,11 @@ class _DataRecoveryPageState extends ConsumerState<DataRecoveryPage> {
                     (
                       label: l.recoveryRepair,
                       action: () => _run(() => _recovery.repair(readable)),
+                    )
+                  else if (beforeUpdate != null)
+                    (
+                      label: l.recoveryRestoreBeforeUpdate,
+                      action: () => _run(() => _recovery.repair(beforeUpdate)),
                     )
                   else if (snapshots.isNotEmpty)
                     (
@@ -149,6 +167,8 @@ class _DataRecoveryPageState extends ConsumerState<DataRecoveryPage> {
                         damaged ? l.recoveryDamaged : l.recoveryFailed,
                         if (readable != null)
                           l.recoveryCanRepair
+                        else if (beforeUpdate != null)
+                          l.recoveryBeforeUpdate
                         else if (snapshots.isNotEmpty)
                           l.recoveryHasBackup(
                             snapshotWhen(snapshots.first, fmt),
@@ -186,7 +206,7 @@ class _DataRecoveryPageState extends ConsumerState<DataRecoveryPage> {
                         ),
                       const SizedBox(height: 8),
                     ],
-                    if (snapshots.length > (readable == null ? 1 : 0))
+                    if (snapshots.length > (offersBackup ? 1 : 0))
                       TextButton(
                         onPressed: on(() => _others(snapshots)),
                         child: Text(l.recoveryOtherBackups),

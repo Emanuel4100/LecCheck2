@@ -320,7 +320,7 @@ The way to the **open beta** before March 7, 2027 ([plan](future/open-beta/PLAN.
 
 - **2.5.0-beta, safe data** (no schema change): a recovery page when the database doesn't
   open, with a check at every start (built 2026-12-25); a copy before every database
-  upgrade; what a restore will change (one page for importing a file and restoring an
+  upgrade (built 2026-12-26); what a restore will change (one page for importing a file and restoring an
   automatic backup, which shows nothing today: new, changed and removed courses and
   meetings, and how many marks differ per course); a random sync test.
 - **2.6.0-beta, assignments** ([plan](future/exams-and-assignments/PLAN.md), schema v8):

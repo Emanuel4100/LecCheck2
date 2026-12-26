@@ -5174,6 +5174,18 @@ abstract class AppLocalizations {
   /// **'What you synced to your account comes back too.'**
   String get recoveryAccount;
 
+  /// No description provided for @recoveryBeforeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'LecCheck can go back to your data as it was before the update.'**
+  String get recoveryBeforeUpdate;
+
+  /// No description provided for @recoveryRestoreBeforeUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the data from before the update'**
+  String get recoveryRestoreBeforeUpdate;
+
   /// No description provided for @recoveryRepair.
   ///
   /// In en, this message translates to:

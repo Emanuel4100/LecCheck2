@@ -7,6 +7,10 @@
   when everything in it can still be read, or goes back to an automatic backup; the old
   file is kept. LecCheck checks the file at every start. If the file is lost altogether,
   the welcome screen offers this device's automatic backups.
+- **A copy before every update of your data's format**: when a new version has to change
+  how your data is stored, LecCheck copies it first, and changes nothing if it can't. If
+  the change fails, your data stays as it was, and you can go back to it from the same
+  screen. The last two copies are kept.
 
 ## 2.4.0-beta — 2026-12-23
 

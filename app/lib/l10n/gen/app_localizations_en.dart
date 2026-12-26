@@ -3140,6 +3140,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'What you synced to your account comes back too.';
 
   @override
+  String get recoveryBeforeUpdate =>
+      'LecCheck can go back to your data as it was before the update.';
+
+  @override
+  String get recoveryRestoreBeforeUpdate =>
+      'Restore the data from before the update';
+
+  @override
   String get recoveryRepair => 'Repair';
 
   @override

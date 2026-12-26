@@ -3126,6 +3126,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get recoveryAccount => 'גם הנתונים שסונכרנו לחשבון שלך יחזרו.';
 
   @override
+  String get recoveryBeforeUpdate =>
+      'אפשר לחזור לנתונים שלך כפי שהיו לפני העדכון.';
+
+  @override
+  String get recoveryRestoreBeforeUpdate => 'שחזר את הנתונים מלפני העדכון';
+
+  @override
   String get recoveryRepair => 'תקן';
 
   @override

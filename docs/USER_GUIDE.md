@@ -549,6 +549,9 @@ LecCheck checks its data file at every start. If the file is damaged or doesn't 
 says so and offers, best first:
 
 - **Repair**, when everything in the file can still be read: nothing is lost.
+- **Restore the data from before the update**, when a new version couldn't change how your
+  data is stored. LecCheck copies your data before every such change (the last two copies
+  are in the `before-update` folder beside the database), and changes nothing without one.
 - **Restore the backup** from the newest automatic backup, or **Choose a backup**. Changes
   made after it may be missing; with an account, what you synced comes back too.
 - **Try again**, for example after freeing space on the device.

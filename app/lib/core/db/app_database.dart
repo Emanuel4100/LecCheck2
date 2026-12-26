@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app_database.steps.dart';
 import 'tables.dart';
+import 'upgrade_copy.dart';
 
 part 'app_database.g.dart';
 
@@ -65,6 +66,7 @@ class AppDatabase extends _$AppDatabase {
     native: const DriftNativeOptions(
       shareAcrossIsolates: true,
       databaseDirectory: getApplicationSupportDirectory,
+      setup: UpgradeCopies.beforeOpen,
     ),
   );
 
@@ -99,12 +101,16 @@ class AppDatabase extends _$AppDatabase {
   /// and test/drift checks every upgrade path against the saved schemas.
   /// A file from a newer LecCheck is refused before any step runs
   /// ([NewerDatabase]): drift then leaves its version as it was.
+  ///
+  /// All steps or none: drift saves the version after each one, so a later
+  /// step failing would leave a file between two versions.
+  /// [UpgradeCopies.beforeOpen] copied the file before this.
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
       if (from > to) throw NewerDatabase(from, to);
-      await _upgrade(m, from, to);
+      await transaction(() => _upgrade(m, from, to));
     },
   );
 

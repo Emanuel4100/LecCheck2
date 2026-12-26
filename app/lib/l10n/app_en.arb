@@ -1444,6 +1444,8 @@
   "recoveryCanRepair": "Everything in it can still be read, so LecCheck can repair it without losing anything.",
   "recoveryHasBackup": "You can go back to the automatic backup from {when}. Changes made after it may be missing.",
   "recoveryAccount": "What you synced to your account comes back too.",
+  "recoveryBeforeUpdate": "LecCheck can go back to your data as it was before the update.",
+  "recoveryRestoreBeforeUpdate": "Restore the data from before the update",
   "recoveryRepair": "Repair",
   "recoveryRestore": "Restore the backup",
   "@recoveryHasBackup": {

@@ -1085,6 +1085,8 @@
   "recoveryCanRepair": "עדיין אפשר לקרוא את כל מה שבקובץ, ולכן LecCheck יכול לתקן אותו בלי לאבד כלום.",
   "recoveryHasBackup": "אפשר לחזור לגיבוי האוטומטי מ-{when}. ייתכן ששינויים שנעשו אחריו יחסרו.",
   "recoveryAccount": "גם הנתונים שסונכרנו לחשבון שלך יחזרו.",
+  "recoveryBeforeUpdate": "אפשר לחזור לנתונים שלך כפי שהיו לפני העדכון.",
+  "recoveryRestoreBeforeUpdate": "שחזר את הנתונים מלפני העדכון",
   "recoveryRepair": "תקן",
   "recoveryRestore": "שחזר גיבוי",
   "recoveryTryAgain": "נסה שוב",
