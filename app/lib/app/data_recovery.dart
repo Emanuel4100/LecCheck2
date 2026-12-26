@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,7 +92,15 @@ class DataRecovery extends Notifier<bool> {
 
   Future<void> _startNew() async {
     await ref.read(databaseProvider).closeAndRelease();
-    final kept = await DatabaseFile.setAside();
+    final File? kept;
+    try {
+      kept = await DatabaseFile.setAside();
+    } on Object {
+      // The old file is still in place: opened again, or the page couldn't
+      // read it any more and would offer an older backup, not the repair.
+      await _reopen();
+      rethrow;
+    }
     debugPrint('Database moved to ${kept?.path}; making a new one');
     await _reopen();
     final check = await ref.read(databaseCheckProvider.future);
