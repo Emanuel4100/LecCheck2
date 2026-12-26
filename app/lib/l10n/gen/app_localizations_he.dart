@@ -1394,16 +1394,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'שחזור גיבוי של LecCheck (כולל קבצים מהאפליקציה הישנה)';
 
   @override
-  String importDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'יובאו $count סמסטרים',
-      two: 'יובאו שני סמסטרים',
-      one: 'יובא סמסטר אחד',
-    );
-    return '$_temp0';
-  }
+  String get importDone => 'יובא';
 
   @override
   String get importFailed => 'הקובץ הזה אינו גיבוי של LecCheck.';
@@ -1591,7 +1582,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'במכשיר הזה יש נתונים של חשבון אחר. ההתחברות תחליף אותם בנתונים של החשבון הזה.';
 
   @override
-  String get replace => 'החלפה';
+  String get replace => 'החלף';
 
   @override
   String get syncHint =>
@@ -2220,7 +2211,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changesCourseDetails => 'פרטי הקורס';
 
   @override
-  String get importMerge => 'הוספת החסר';
+  String get importMerge => 'הוסף את החסר';
 
   @override
   String get importNothing => 'כל מה שבגיבוי כבר נמצא כאן.';

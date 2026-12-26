@@ -2381,8 +2381,8 @@ abstract class AppLocalizations {
   /// No description provided for @importDone.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{Imported 1 semester} other{Imported {count} semesters}}'**
-  String importDone(int count);
+  /// **'Imported'**
+  String get importDone;
 
   /// No description provided for @importFailed.
   ///

@@ -1404,15 +1404,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Restore a LecCheck backup (including files from the old app)';
 
   @override
-  String importDone(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Imported $count semesters',
-      one: 'Imported 1 semester',
-    );
-    return '$_temp0';
-  }
+  String get importDone => 'Imported';
 
   @override
   String get importFailed => 'That file isn\'t a LecCheck backup.';

@@ -563,14 +563,7 @@
   "exportDataSubtitle": "שמירת קובץ JSON עם כל הסמסטרים",
   "importData": "ייבוא גיבוי",
   "importDataSubtitle": "שחזור גיבוי של LecCheck (כולל קבצים מהאפליקציה הישנה)",
-  "importDone": "{count, plural, =1{יובא סמסטר אחד} =2{יובאו שני סמסטרים} other{יובאו {count} סמסטרים}}",
-  "@importDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "importDone": "יובא",
   "importFailed": "הקובץ הזה אינו גיבוי של LecCheck.",
   "exportDone": "הגיבוי נשמר",
   "about": "אודות",
@@ -641,7 +634,7 @@
   "linkNotOpened": "אי אפשר לפתוח את הקישור הזה",
   "replaceDataTitle": "להחליף חשבון?",
   "replaceDataBody": "במכשיר הזה יש נתונים של חשבון אחר. ההתחברות תחליף אותם בנתונים של החשבון הזה.",
-  "replace": "החלפה",
+  "replace": "החלף",
   "syncHint": "התחברו כדי לסנכרן עם המכשירים האחרים שלכם. בחינם, והנתונים נשארים פרטיים לחשבון שלכם.",
   "notifications": "התראות",
   "beforeClass": "לפני השיעור",
@@ -847,7 +840,7 @@
   "changesMarks": "{count, plural, =1{סימון אחד} =2{שני סימונים} other{{count} סימונים}}",
   "changesClassDetails": "{count, plural, =1{פרטים של שיעור אחד} =2{פרטים של שני שיעורים} other{פרטים של {count} שיעורים}}",
   "changesCourseDetails": "פרטי הקורס",
-  "importMerge": "הוספת החסר",
+  "importMerge": "הוסף את החסר",
   "importNothing": "כל מה שבגיבוי כבר נמצא כאן.",
   "importSkipped": "{count, plural, =1{פריט אחד לא קריא ולא ייובא.} other{{count} פריטים לא קריאים ולא ייובאו.}}",
   "snapshots": "גיבויים אוטומטיים",

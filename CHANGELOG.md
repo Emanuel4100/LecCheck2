@@ -16,6 +16,8 @@
   added, and how many marks and meetings differ in each course. For a file you can switch
   between **Add missing** and **Replace** and compare. A backup that can't be read, or that
   changes nothing, now says so.
+- **Import backup on desktops that put windows side by side**: choosing the file no longer
+  ends in nothing happening when the file window made LecCheck narrower.
 
 ## 2.4.0-beta — 2026-12-23
 

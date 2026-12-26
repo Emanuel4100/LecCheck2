@@ -1,14 +1,20 @@
 // Restoring an automatic backup and importing a file: the page that shows
 // what will change first.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:drift/native.dart';
+import 'package:file_picker/file_picker.dart';
+// ignore: depend_on_referenced_packages
+import 'package:file_picker_platform_interface/file_picker_platform_interface.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:leccheck/app/app.dart';
 import 'package:leccheck/app/providers.dart';
 import 'package:leccheck/app/router.dart';
+import 'package:leccheck/core/backup/backup_service.dart';
 import 'package:leccheck/core/backup/snapshot_service.dart';
 import 'package:leccheck/core/db/app_database.dart';
 import 'package:leccheck/core/db/backup_changes.dart';
@@ -29,6 +35,55 @@ Future<void> _settle(WidgetTester tester) async {
     );
     await tester.pump(const Duration(milliseconds: 300));
   }
+}
+
+/// Answers "Import backup" with [file], after [before].
+class _Picker extends FilePickerPlatform {
+  _Picker(this.file, this.before);
+
+  final PlatformFile file;
+  final Future<void> Function() before;
+
+  @override
+  Future<PlatformFile?> pickFile({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    int compressionQuality = 0,
+    AndroidOptions androidOptions = const AndroidOptions(),
+    DarwinOptions darwinOptions = const DarwinOptions(),
+    WindowsOptions windowsOptions = const WindowsOptions(),
+    LinuxOptions linuxOptions = const LinuxOptions(),
+    WebOptions webOptions = const WebOptions(),
+  }) async {
+    expect(dialogTitle, 'Import backup');
+    await before();
+    return file;
+  }
+}
+
+final class _File extends PlatformFile {
+  _File(this.bytes);
+
+  final Uint8List bytes;
+
+  @override
+  String get name => 'backup.json';
+  @override
+  Uri get uri => Uri.file('/backup.json');
+  @override
+  int? lengthSync() => bytes.length;
+  @override
+  Future<int?> length() async => bytes.length;
+  @override
+  Future<Uint8List> readAsBytes() async => bytes;
+  @override
+  Stream<Uint8List> readAsByteStream() => Stream.value(bytes);
+  // The rest (xFile) isn't used here.
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
 }
 
 void main() {
@@ -194,6 +249,59 @@ void main() {
     await _settle(tester);
     expect(tester.takeException(), isNull);
     expect(find.widgetWithText(FilledButton, 'Import'), findsOneWidget);
+  });
+
+  testWidgets('an import survives the window changing size meanwhile', (
+    tester,
+  ) async {
+    await pump(tester);
+    // Wide: Settings shows its sections beside each other. The system's file
+    // window then takes half the screen, as on a tiling desktop.
+    tester.view.physicalSize = const Size(1440, 900) * 2.6;
+    await _settle(tester);
+    // One step at a time: the app's own reads finish on the test's fake time.
+    Future<T> step<T>(Future<T> Function() work) async {
+      final result = await tester.runAsync(work);
+      await _settle(tester);
+      return result as T;
+    }
+
+    final json = await step(BackupService(repo).exportJson);
+    final tables = (jsonDecode(json) as Map)['tables'] as Map;
+    final courses = tables['courses'] as List;
+    courses.add({...courses.single as Map, 'id': 'c2', 'name': 'Logic'});
+    final backup = utf8.encode(
+      jsonEncode({
+        'format': BackupService.format,
+        'version': BackupService.version,
+        'tables': tables,
+      }),
+    );
+    final real = FilePickerPlatform.instance;
+    addTearDown(() => FilePickerPlatform.instance = real);
+    final closed = Completer<void>();
+    FilePickerPlatform.instance = _Picker(_File(backup), () => closed.future);
+
+    container.read(routerProvider).go('/settings');
+    await _settle(tester);
+    await tester.tap(find.text('Data'));
+    await _settle(tester);
+    await tester.tap(find.text('Import backup'));
+    await _settle(tester);
+    tester.view.physicalSize = const Size(700, 900) * 2.6;
+    await _settle(tester);
+    closed.complete();
+    await _settle(tester);
+    expect(find.text('Import this backup?'), findsOneWidget);
+    expect(find.text('Logic'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Import'));
+    // (Not by reading the data: that would wait for the import's own lock.)
+    for (var i = 0; i < 20 && find.text('Imported').evaluate().isEmpty; i++) {
+      await _settle(tester);
+    }
+    expect(await names(tester), ['Calculus', 'Logic']);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('a backup that changes nothing says so', (tester) async {

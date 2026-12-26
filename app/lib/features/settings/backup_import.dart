@@ -19,8 +19,16 @@ Future<void> importBackup(BuildContext context, WidgetRef ref) async {
   final l = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final repo = ref.read(repositoryProvider);
-  final file = await FilePicker.pickFile(allowedExtensions: const ['json']);
-  if (file == null || !context.mounted) return;
+  final snapshots = ref.read(snapshotServiceProvider);
+  // Taken before the file window opens: on a tiling desktop it can shrink
+  // LecCheck to its narrow layout, which removes what [context] was.
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final file = await FilePicker.pickFile(
+    // Linux shows it as the file window's title.
+    dialogTitle: l.importData,
+    allowedExtensions: const ['json'],
+  );
+  if (file == null) return;
   final ParsedBackup backup;
   final BackupChanges merge;
   final BackupChanges replace;
@@ -38,10 +46,14 @@ Future<void> importBackup(BuildContext context, WidgetRef ref) async {
     messenger.showSnackBar(SnackBar(content: Text(l.importNothing)));
     return;
   }
-  if (!context.mounted) return;
-  final mode = await showImportChanges(context, merge: merge, replace: replace);
+  if (!navigator.mounted) return;
+  final mode = await showImportChanges(
+    navigator.context,
+    merge: merge,
+    replace: replace,
+  );
   if (mode == null) return;
-  await ref.read(snapshotServiceProvider).take(SnapshotReason.beforeImport);
-  final count = await BackupService(repo).importParsed(backup, mode: mode);
-  messenger.showSnackBar(SnackBar(content: Text(l.importDone(count))));
+  await snapshots.take(SnapshotReason.beforeImport);
+  await BackupService(repo).importParsed(backup, mode: mode);
+  messenger.showSnackBar(SnackBar(content: Text(l.importDone)));
 }

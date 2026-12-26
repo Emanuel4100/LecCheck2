@@ -699,14 +699,7 @@
   "exportDataSubtitle": "Save a JSON file with all semesters",
   "importData": "Import backup",
   "importDataSubtitle": "Restore a LecCheck backup (including files from the old app)",
-  "importDone": "{count, plural, =1{Imported 1 semester} other{Imported {count} semesters}}",
-  "@importDone": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "importDone": "Imported",
   "importFailed": "That file isn't a LecCheck backup.",
   "exportDone": "Backup saved",
   "about": "About",
